@@ -5,7 +5,7 @@ export default defineConfig({
     include: ["test/**/*.test.ts"],
     coverage: {
       provider: "v8",
-      include: ["src/core/**", "src/config/**"],
+      include: ["src/core/**", "src/config/**", "src/io/**", "src/github/**"],
       thresholds: { lines: 90, functions: 90, branches: 85, statements: 90 },
     },
   },

@@ -15,5 +15,11 @@ Every pull request that changes behaviour (`src/`, `templates/`, `INSTALL.md`, `
 - Phase 0 spike scripts and result (`spike/`): GO, 9 of 9 criteria.
 - Docs sync tests: CI fails when a config key, command or agent is missing from the docs.
 - Changelog check in CI, roadmap and design decision log (`docs/roadmap.md`, `docs/decisions.md`).
+- Job store (`src/io/job-store.ts`): `~/.okala/<owner>/<repo>/jobs/<id>/`, atomic writes, fail-fast job locks with stale-lock takeover, `okala.pid` run lock.
+- Merge guards (`src/core/guards.ts`, `src/io/git.ts`): protected paths, binary files, diff size, new dependencies, major bumps, non-semver specs, lockfile-only changes.
+- Checks gate (`src/io/gate.ts`): runs `checks.sh` from the base ref with a minimal environment and a timeout, writes `round-N/checks.md`.
+- Per-job cost (`src/core/cost.ts`, `src/io/cost.ts`) from `claude -p` JSON and subagent transcripts, priced with the session's own rates.
+- GitHub adapter (`src/github/`): `GitHubPort`, an Octokit implementation and an in-memory `FakeGitHub`; merges pinned to the checked sha.
+- `issue.md` builder (`src/core/issue-md.ts`): issue text as quoted data, third-party comments dropped, hidden HTML comments flagged.
 
 [Unreleased]: https://github.com/mikamboo/okala/commits/main
