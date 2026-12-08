@@ -1,0 +1,23 @@
+{"type": "user", "isSidechain": true, "timestamp": "2026-12-08T20:53:05.821Z", "message": {"role": "user", "content": "Write the file out/a.txt containing exactly: A"}}
+{"type": "attachment", "note": "redacted by okala: not read by the cost parser"}
+{"type": "attachment", "note": "redacted by okala: not read by the cost parser"}
+{"type": "data-flow-records", "note": "redacted by okala: not read by the cost parser"}
+{"type": "attachment", "note": "redacted by okala: not read by the cost parser"}
+{"type": "attachment", "note": "redacted by okala: not read by the cost parser"}
+{"type": "attachment", "note": "redacted by okala: not read by the cost parser"}
+{"type": "attachment", "note": "redacted by okala: not read by the cost parser"}
+{"type": "api-request-shape", "note": "redacted by okala: not read by the cost parser"}
+{"type": "api-request-blob", "note": "redacted by okala: not read by the cost parser"}
+{"type": "api-request-blob", "note": "redacted by okala: not read by the cost parser"}
+{"type": "api-request", "note": "redacted by okala: not read by the cost parser"}
+{"type": "assistant", "isSidechain": true, "timestamp": "2026-12-08T20:53:06.843Z", "message": {"id": "msg_011ChpvSgEGwPhCCQYLS7m79", "model": "claude-haiku-5-5", "role": "assistant", "content": [], "usage": {"input_tokens": 2, "cache_creation_input_tokens": 1713, "cache_read_input_tokens": 0, "output_tokens": 89, "output_tokens_details": {"thinking_tokens": 0}, "server_tool_use": {"web_search_requests": 0, "web_fetch_requests": 0}, "service_tier": "standard", "cache_creation": {"ephemeral_1h_input_tokens": 0, "ephemeral_5m_input_tokens": 1713}, "inference_geo": "global", "iterations": [{"input_tokens": 2, "output_tokens": 89, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 1713, "cache_creation": {"ephemeral_5m_input_tokens": 1713, "ephemeral_1h_input_tokens": 0}, "type": "message"}], "speed": "standard", "fallback_credit": null}}}
+{"type": "user", "isSidechain": true, "timestamp": "2026-12-08T20:53:06.870Z", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "redacted", "content": "(redacted)"}]}}
+{"type": "attachment", "note": "redacted by okala: not read by the cost parser"}
+{"type": "attachment", "note": "redacted by okala: not read by the cost parser"}
+{"type": "attachment", "note": "redacted by okala: not read by the cost parser"}
+{"type": "attachment", "note": "redacted by okala: not read by the cost parser"}
+{"type": "api-request-blob", "note": "redacted by okala: not read by the cost parser"}
+{"type": "api-request-blob", "note": "redacted by okala: not read by the cost parser"}
+{"type": "api-request", "note": "redacted by okala: not read by the cost parser"}
+{"type": "assistant", "isSidechain": true, "timestamp": "2026-12-08T20:53:08.363Z", "message": {"id": "msg_011ChpvSkUmC7BQ82ucDZhb6", "model": "claude-haiku-5-5", "role": "assistant", "content": [], "usage": {"input_tokens": 2, "cache_creation_input_tokens": 5385, "cache_read_input_tokens": 1713, "output_tokens": 79, "output_tokens_details": {"thinking_tokens": 76}, "server_tool_use": {"web_search_requests": 0, "web_fetch_requests": 0}, "service_tier": "standard", "cache_creation": {"ephemeral_1h_input_tokens": 0, "ephemeral_5m_input_tokens": 5385}, "inference_geo": "global", "iterations": [{"input_tokens": 2, "output_tokens": 79, "cache_read_input_tokens": 1713, "cache_creation_input_tokens": 5385, "cache_creation": {"ephemeral_5m_input_tokens": 5385, "ephemeral_1h_input_tokens": 0}, "type": "message"}], "speed": "standard", "fallback_credit": null}}}
+{"type": "assistant", "isSidechain": true, "timestamp": "2026-12-08T20:53:08.402Z", "message": {"id": "msg_011ChpvSkUmC7BQ82ucDZhb6", "model": "claude-haiku-5-5", "role": "assistant", "content": [], "usage": {"input_tokens": 2, "cache_creation_input_tokens": 5385, "cache_read_input_tokens": 1713, "output_tokens": 79, "output_tokens_details": {"thinking_tokens": 76}, "server_tool_use": {"web_search_requests": 0, "web_fetch_requests": 0}, "service_tier": "standard", "cache_creation": {"ephemeral_1h_input_tokens": 0, "ephemeral_5m_input_tokens": 5385}, "inference_geo": "global", "iterations": [{"input_tokens": 2, "output_tokens": 79, "cache_read_input_tokens": 1713, "cache_creation_input_tokens": 5385, "cache_creation": {"ephemeral_5m_input_tokens": 5385, "ephemeral_1h_input_tokens": 0}, "type": "message"}], "speed": "standard", "fallback_credit": null}}}

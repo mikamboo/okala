@@ -32,7 +32,7 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 - **Cost:** a project whose checks need a secret must fetch it itself; okala will not pass it through.
 
 ### 013 · Cost without a price list
-- **Decision:** per-job cost = subagent tokens (from transcripts) × the session's own per-model rate (`costUSD` ÷ weighted tokens from `claude -p` JSON). Tokens are weighted by Anthropic's stable price ratios (output 5×, cache write 1.25×, cache read 0.1× input). Without per-model data, the session total is spread over all known tokens.
+- **Decision:** per-job cost = subagent tokens (from transcripts) × the session's own per-model rate (`costUSD` ÷ weighted tokens from `claude -p` JSON). Tokens are weighted by Anthropic's stable price ratios (output 5×, cache write 1.25× for 5 min or 2× for 1 h, cache read 0.1× input). Checked on the real spike output: the subagents' haiku cost is reproduced exactly. Without per-model data, the session total is spread over all known tokens.
 - **Why:** prices change and new models appear; a hardcoded table would drift silently. The session already knows what it cost.
 - **Limit:** an estimate. The phase 2 move to OpenTelemetry replaces it.
 

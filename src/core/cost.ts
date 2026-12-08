@@ -18,7 +18,10 @@ export interface Usage {
   readonly input: number;
   readonly output: number;
   readonly cacheRead: number;
+  /** Cache writes with the default 5 minute lifetime. */
   readonly cacheWrite: number;
+  /** Cache writes with the 1 hour lifetime, priced higher. */
+  readonly cacheWrite1h: number;
 }
 
 export interface SessionResult {
@@ -44,15 +47,15 @@ export interface CostAttribution {
   readonly warnings: readonly string[];
 }
 
-const ZERO: Usage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
+const ZERO: Usage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, cacheWrite1h: 0 };
 
 /**
  * Tokens weighted by their price relative to an input token: output 5x,
- * cache write (5 min) 1.25x, cache read 0.1x. These ratios hold across the
- * Claude model families; absolute prices come from the session itself.
+ * cache write 1.25x (5 min) or 2x (1 h), cache read 0.1x. These ratios hold
+ * across the Claude model families; absolute prices come from the session.
  */
 export function weightedUnits(usage: Usage): number {
-  return usage.input + 5 * usage.output + 1.25 * usage.cacheWrite + 0.1 * usage.cacheRead;
+  return usage.input + 5 * usage.output + 1.25 * usage.cacheWrite + 2 * usage.cacheWrite1h + 0.1 * usage.cacheRead;
 }
 
 function add(a: Usage, b: Usage): Usage {
@@ -61,6 +64,7 @@ function add(a: Usage, b: Usage): Usage {
     output: a.output + b.output,
     cacheRead: a.cacheRead + b.cacheRead,
     cacheWrite: a.cacheWrite + b.cacheWrite,
+    cacheWrite1h: a.cacheWrite1h + b.cacheWrite1h,
   };
 }
 
@@ -72,19 +76,29 @@ const apiUsage = z
     output_tokens: count,
     cache_read_input_tokens: count,
     cache_creation_input_tokens: count,
+    cache_creation: z
+      .object({ ephemeral_5m_input_tokens: count, ephemeral_1h_input_tokens: count })
+      .optional()
+      .catch(undefined),
   })
-  .transform((u): Usage => ({
-    input: u.input_tokens,
-    output: u.output_tokens,
-    cacheRead: u.cache_read_input_tokens,
-    cacheWrite: u.cache_creation_input_tokens,
-  }));
+  .transform((u): Usage => {
+    // Without the split, every cache write is assumed to be a 5 minute one.
+    const oneHour = u.cache_creation?.ephemeral_1h_input_tokens ?? 0;
+    return {
+      input: u.input_tokens,
+      output: u.output_tokens,
+      cacheRead: u.cache_read_input_tokens,
+      cacheWrite: Math.max(0, u.cache_creation_input_tokens - oneHour),
+      cacheWrite1h: oneHour,
+    };
+  });
 
 const modelUsage = z.object({
   inputTokens: count,
   outputTokens: count,
   cacheReadInputTokens: count,
   cacheCreationInputTokens: count,
+  cacheCreationEphemeral1hInputTokens: count,
   costUSD: count,
 });
 
@@ -113,7 +127,13 @@ export function parseSessionResult(text: string): { session: SessionResult | nul
   const models: Record<string, { usage: Usage; costUsd: number }> = {};
   for (const [model, u] of Object.entries(raw.modelUsage ?? {})) {
     models[model] = {
-      usage: { input: u.inputTokens, output: u.outputTokens, cacheRead: u.cacheReadInputTokens, cacheWrite: u.cacheCreationInputTokens },
+      usage: {
+        input: u.inputTokens,
+        output: u.outputTokens,
+        cacheRead: u.cacheReadInputTokens,
+        cacheWrite: Math.max(0, u.cacheCreationInputTokens - u.cacheCreationEphemeral1hInputTokens),
+        cacheWrite1h: u.cacheCreationEphemeral1hInputTokens,
+      },
       costUsd: u.costUSD,
     };
   }

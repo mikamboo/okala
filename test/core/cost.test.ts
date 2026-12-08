@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   attributeCost,
@@ -51,7 +53,64 @@ function transcript(jobFolder: string | null, entries: { id: string; model: stri
 
 describe("weightedUnits", () => {
   it("weights tokens like Anthropic prices them relative to input", () => {
-    expect(weightedUnits({ input: 100, output: 10, cacheRead: 1000, cacheWrite: 100 })).toBe(100 + 50 + 100 + 125);
+    expect(weightedUnits({ input: 100, output: 10, cacheRead: 1000, cacheWrite: 100, cacheWrite1h: 10 })).toBe(
+      100 + 50 + 100 + 125 + 20,
+    );
+  });
+});
+
+describe("real spike output (claude -p 2.1.339, redacted)", () => {
+  const fixture = (name: string) => readFileSync(join(import.meta.dirname, "..", "fixtures", "spike", name), "utf8");
+  const real = parseSessionResult(fixture("result.json"));
+  const a = parseTranscript(fixture("agent-a.jsonl"));
+  const b = parseTranscript(fixture("agent-b.jsonl"));
+  const session = real.session;
+  if (session === null) throw new Error("spike fixture did not parse");
+  const haiku = session.models["claude-haiku-5-5"]?.costUsd ?? Number.NaN;
+
+  it("parses the session result, splitting 5 min and 1 h cache writes", () => {
+    expect(real.warnings).toEqual([]);
+    expect(real.session?.totalCostUsd).toBeCloseTo(0.4603, 4);
+    expect(real.session?.models["claude-opus-5-5"]?.usage).toEqual({
+      input: 14,
+      output: 1372,
+      cacheRead: 330192,
+      cacheWrite: 0,
+      cacheWrite1h: 45618,
+    });
+  });
+
+  it("sums transcript usage once per message, matching the session's haiku total", () => {
+    const sum = [a, b].reduce(
+      (acc, t) => {
+        const u = t.usage["claude-haiku-5-5"];
+        return u === undefined
+          ? acc
+          : { input: acc.input + u.input, output: acc.output + u.output, cacheRead: acc.cacheRead + u.cacheRead, cacheWrite: acc.cacheWrite + u.cacheWrite };
+      },
+      { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+    );
+    expect(sum).toEqual({ input: 8, output: 260, cacheRead: 4543, cacheWrite: 13079 });
+    expect(a.warnings).toEqual([]);
+  });
+
+  it("leaves spike transcripts unattributed: their prompts had no Job folder header", () => {
+    expect(a.jobId).toBeNull();
+    const result = attributeCost(session, [a, b]);
+    expect(result.perJob).toEqual({});
+    expect(result.unattributedUsd).toBeCloseTo(0.4603, 4);
+  });
+
+  it("prices headed transcripts at the session's haiku cost exactly", () => {
+    const headed = (text: string, job: string) =>
+      parseTranscript(text.replace(/"content": "Write the file/, `"content": "Job folder: /x/jobs/${job}\\nWrite the file`));
+    const result = attributeCost(session, [
+      headed(fixture("agent-a.jsonl"), "issue-1"),
+      headed(fixture("agent-b.jsonl"), "issue-2"),
+    ]);
+    expect((result.perJob["issue-1"] ?? 0) + (result.perJob["issue-2"] ?? 0)).toBeCloseTo(haiku, 12);
+    expect(result.unattributedUsd).toBeCloseTo(session.totalCostUsd - haiku, 12);
+    expect(result.warnings).toEqual([]);
   });
 });
 
@@ -61,7 +120,7 @@ describe("parseSessionResult", () => {
     expect(warnings).toEqual([]);
     expect(session).toMatchObject({ sessionId: "sess-1", totalCostUsd: 1.2, isError: false });
     expect(session?.models[SONNET]).toEqual({
-      usage: { input: 1000, output: 1000, cacheRead: 0, cacheWrite: 0 },
+      usage: { input: 1000, output: 1000, cacheRead: 0, cacheWrite: 0, cacheWrite1h: 0 },
       costUsd: 0.6,
     });
   });
@@ -88,7 +147,7 @@ describe("parseTranscript", () => {
     ]);
     expect(parseTranscript(text)).toEqual({
       jobId: "issue-12",
-      usage: { [SONNET]: { input: 150, output: 15, cacheRead: 0, cacheWrite: 0 } },
+      usage: { [SONNET]: { input: 150, output: 15, cacheRead: 0, cacheWrite: 0, cacheWrite1h: 0 } },
       warnings: [],
     });
   });
@@ -167,7 +226,7 @@ describe("attributeCost", () => {
   });
 
   it("handles a session with zero usage", () => {
-    const empty = { ...session, usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, models: {} };
+    const empty = { ...session, usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, cacheWrite1h: 0 }, models: {} };
     expect(attributeCost(empty, []).perJob).toEqual({});
   });
 });
