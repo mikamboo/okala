@@ -1,5 +1,21 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { GitError, collectChangeSet, showFile } from "../../src/io/git.js";
+import { mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+  GitError,
+  addWorktree,
+  collectChangeSet,
+  fetchRemote,
+  git,
+  hasChanges,
+  headSha,
+  isAncestor,
+  isClean,
+  mergeBase,
+  pushBranch,
+  showFile,
+} from "../../src/io/git.js";
 import { fixtureRepo, type FixtureRepo } from "./fixture-repo.js";
 
 let repo: FixtureRepo;
@@ -62,5 +78,55 @@ describe("collectChangeSet", () => {
     await repo.git("checkout", "-q", "agent/issue-1");
     const changes = await collectChangeSet(repo.dir, "main");
     expect(changes.files.map((f) => f.path)).toEqual(["src/b.ts"]);
+  });
+});
+
+describe("worktree helpers", () => {
+  it("creates a job worktree on a fresh branch, pushes it and tracks cleanliness", async () => {
+    await repo.git("checkout", "-q", "main");
+    const bare = await repo.withRemote();
+    const tree = join(await mkdtemp(join(tmpdir(), "okala-wt-")), "issue-1");
+    await addWorktree(repo.dir, tree, "agent/issue-1", "origin/main");
+    expect(await isClean(tree)).toBe(true);
+    expect(await hasChanges(tree, "origin/main")).toBe(false);
+
+    await writeFile(join(tree, "new.ts"), "x\n");
+    expect(await isClean(tree)).toBe(false);
+    await git(tree, ["add", "-A"]);
+    await git(tree, ["-c", "user.email=a@b.invalid", "-c", "user.name=a", "commit", "-q", "-m", "work"]);
+    expect(await isClean(tree)).toBe(true);
+    expect(await hasChanges(tree, "origin/main")).toBe(true);
+
+    await pushBranch(tree, "origin", "agent/issue-1");
+    const remoteSha = (await git(bare, ["rev-parse", "agent/issue-1"])).trim();
+    expect(remoteSha).toBe(await headSha(tree));
+  });
+
+  it("merges the moved base into the branch, or aborts on conflict", async () => {
+    await repo.git("checkout", "-q", "main");
+    await repo.withRemote();
+    const tree = join(await mkdtemp(join(tmpdir(), "okala-wt-")), "issue-2");
+    await addWorktree(repo.dir, tree, "agent/issue-2", "origin/main");
+    const commit = async (cwd: string, file: string, content: string) => {
+      await writeFile(join(cwd, file), content);
+      await git(cwd, ["add", "-A"]);
+      await git(cwd, ["-c", "user.email=a@b.invalid", "-c", "user.name=a", "commit", "-q", "-m", file]);
+    };
+    await commit(tree, "src/a.ts", "branch\n");
+    expect(await isAncestor(tree, "origin/main", "HEAD")).toBe(true);
+
+    await commit(repo.dir, "other.ts", "main moved\n");
+    await repo.git("push", "-q", "origin", "main");
+    await fetchRemote(tree, "origin");
+    expect(await isAncestor(tree, "origin/main", "HEAD")).toBe(false);
+    expect(await mergeBase(tree, "origin/main")).toEqual({ merged: true });
+    expect(await isAncestor(tree, "origin/main", "HEAD")).toBe(true);
+
+    await commit(repo.dir, "src/a.ts", "main conflicting\n");
+    await repo.git("push", "-q", "origin", "main");
+    await fetchRemote(tree, "origin");
+    const result = await mergeBase(tree, "origin/main");
+    expect(result.merged).toBe(false);
+    expect(await isClean(tree)).toBe(true);
   });
 });

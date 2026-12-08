@@ -1,6 +1,6 @@
 # okala user documentation
 
-> okala is in early development (v0.0.x). Pages mark each feature as **available** or **planned**. Only `okala config validate` is usable today; the rest describes the target v0.1.0 behaviour that the code is being built against.
+> okala is in early development (v0.0.x). Pages mark each feature as **available** or **planned**. Usable today: `okala config validate` and the spine commands `okala job …` (driven by hand, see the [M2 manual test](testing-m2.md)). The rest describes the target v0.1.0 behaviour that the code is being built against.
 
 | Page | What it covers |
 |---|---|
@@ -11,6 +11,7 @@
 | [Configuration](configuration.md) | Every key of `.okala/config.yml`, defaults, validation |
 | [Commands and labels](commands.md) | Slash commands you type on issues and PRs, labels okala uses |
 | [Agent output contract](agent-output.md) | The file each agent must write, and why okala rejects malformed ones |
+| [Manual test M2](testing-m2.md) | Drive the spine by hand on a sandbox repository, step by step |
 | [Security model](security.md) | Trust boundaries, tokens, prompt injection, what okala will never do |
 
 ## Quick start (planned for v0.1.0)

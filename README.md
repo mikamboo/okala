@@ -39,7 +39,7 @@ In Claude Code, at the root of your project:
 ```bash
 pnpm install
 pnpm test        # vitest
-pnpm coverage    # coverage thresholds on src/core, src/config, src/io, src/github
+pnpm coverage    # coverage thresholds on src/core, src/config, src/io, src/github, src/spine
 pnpm lint && pnpm typecheck
 pnpm build
 ```

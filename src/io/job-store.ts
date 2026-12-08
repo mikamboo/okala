@@ -147,6 +147,10 @@ export interface JobStore {
   list(): Promise<Job[]>;
   /** Writes a file inside the job folder, atomically. */
   writeFile(id: string, relativePath: string, content: string): Promise<void>;
+  /** Reads a file inside the job folder; `null` if it does not exist. */
+  readFile(id: string, relativePath: string): Promise<string | null>;
+  /** Renames a file inside the job folder; no-op if it does not exist. */
+  moveFile(id: string, from: string, to: string): Promise<void>;
   /** Runs `fn` while holding the job's lock; fails fast if it is held. */
   withLock<T>(id: string, fn: () => Promise<T>): Promise<T>;
   /** Locks the whole repository for one `okala run` (`okala.pid`). */
@@ -162,6 +166,13 @@ export function jobStore(options: { home: string; owner: string; repo: string })
     return join(jobsRoot, id);
   };
   const jobFile = (id: string): string => join(jobDir(id), "job.json");
+  const inJob = (id: string, relativePath: string): string => {
+    const normalized = normalize(relativePath);
+    if (isAbsolute(normalized) || normalized === ".." || normalized.startsWith(`..${sep}`)) {
+      throw new StoreError(`path ${relativePath} escapes the job folder`);
+    }
+    return join(jobDir(id), normalized);
+  };
   const serialize = (job: Job): string => `${JSON.stringify(job, null, 2)}\n`;
 
   const exists = async (id: string): Promise<boolean> => {
@@ -230,12 +241,24 @@ export function jobStore(options: { home: string; owner: string; repo: string })
     },
 
     async writeFile(id, relativePath, content) {
-      const dir = jobDir(id);
-      const normalized = normalize(relativePath);
-      if (isAbsolute(normalized) || normalized === ".." || normalized.startsWith(`..${sep}`)) {
-        throw new StoreError(`path ${relativePath} escapes the job folder`);
+      await writeAtomic(inJob(id, relativePath), content);
+    },
+
+    async readFile(id, relativePath) {
+      try {
+        return await readFile(inJob(id, relativePath), "utf8");
+      } catch (error) {
+        if (isErrno(error, "ENOENT")) return null;
+        throw error;
       }
-      await writeAtomic(join(dir, normalized), content);
+    },
+
+    async moveFile(id, from, to) {
+      const target = inJob(id, to);
+      await mkdir(dirname(target), { recursive: true });
+      await rename(inJob(id, from), target).catch((error: unknown) => {
+        if (!isErrno(error, "ENOENT")) throw error;
+      });
     },
 
     async withLock(id, fn) {

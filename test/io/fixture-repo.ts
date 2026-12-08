@@ -9,6 +9,8 @@ const exec = promisify(execFile);
 
 export interface FixtureRepo {
   readonly dir: string;
+  /** Adds a bare `origin` and pushes `main` to it; returns the bare repo path. */
+  withRemote(): Promise<string>;
   git(...args: string[]): Promise<string>;
   write(files: Record<string, string>): Promise<void>;
   commit(message: string, files: Record<string, string>): Promise<void>;
@@ -34,6 +36,14 @@ export async function fixtureRepo(): Promise<FixtureRepo> {
     dir,
     git,
     write,
+    async withRemote() {
+      const bare = await mkdtemp(join(tmpdir(), "okala-remote-"));
+      await exec("git", ["init", "-q", "--bare", "-b", "main", bare]);
+      await git("remote", "add", "origin", bare);
+      await git("push", "-q", "origin", "main");
+      await git("fetch", "-q", "origin");
+      return bare;
+    },
     async commit(message, files) {
       await write(files);
       await git("add", "-A");

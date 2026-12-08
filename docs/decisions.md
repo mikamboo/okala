@@ -4,6 +4,8 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 
 | # | Date | Decision | Status |
 |---|---|---|---|
+| 017 | 2026-12-08 | Owners can reject a job at any stage; rejection never needs a routing decision | Accepted |
+| 016 | 2026-12-08 | `okala job advance` decides the target from evidence; agents never name the next stage | Accepted |
 | 015 | 2026-12-08 | Locks fail fast instead of waiting | Accepted |
 | 014 | 2026-12-08 | Checks run with a minimal environment and a process-group timeout | Accepted |
 | 013 | 2026-12-08 | Cost is priced with the session's own per-model rates, no price list | Accepted |
@@ -21,6 +23,14 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 | 001 | 2026-11-29 | Labels and commands follow Kubernetes/Prow conventions | Accepted |
 
 ---
+
+### 017 · Rejection at any stage
+- **Decision:** `/reject` (and a closed issue) ends a job wherever it is: the spine escalates to `needs-human`, then rejects. The state machine no longer requires a routing decision to reject.
+- **Why:** an owner must always be able to stop the factory; found by the lot 5 scenarios (a job closed at intake could not be rejected).
+
+### 016 · Evidence decides the move
+- **Decision:** `advance` reads the agents' files, the gate result, the guards and GitHub, and picks the next stage itself; an optional `to` is only an assertion. Escalations (G1, G2, G3, blocked builder, max rounds) are moves the spine makes, with a comment saying how to unblock.
+- **Why:** the orchestrator is an LLM; letting it name targets invites wrong or manipulated moves. Asking it only "advance" keeps every decision deterministic and testable.
 
 ### 015 · Locks fail fast
 - **Decision:** a job lock or the `okala.pid` run lock that is held makes the command fail at once (`LockHeld`); a lock whose pid is dead is taken over, a lock whose owner cannot be read is never stolen.
