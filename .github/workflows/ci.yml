@@ -24,8 +24,15 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm typecheck
-      - run: pnpm coverage
-      - run: pnpm build
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: pnpm lint
+      - name: Typecheck
+        run: pnpm typecheck
+      # `pnpm coverage` is `vitest run --coverage`: it runs the whole test
+      # suite and fails if src/core or src/config drops below the thresholds.
+      - name: Tests with coverage thresholds
+        run: pnpm coverage
+      - name: Build
+        run: pnpm build
