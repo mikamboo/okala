@@ -4,6 +4,7 @@
 
 | Page | What it covers |
 |---|---|
+| [Architecture](architecture.md) | The components, the sudo boundary, how the orchestrator evolves |
 | [Concepts](concepts.md) | The pipeline, stages, gates, risk routing, agents, who decides what |
 | [Configuration](configuration.md) | Every key of `.okala/config.yml`, defaults, validation |
 | [Commands and labels](commands.md) | Slash commands you type on issues and PRs, labels okala uses |

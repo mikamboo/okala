@@ -6,6 +6,11 @@
 
 ## How it works
 
+![okala architecture](docs/architecture.svg)
+
+Details: [architecture](docs/architecture.md).
+
+
 - **Claude Code orchestrates** (skill `/okala`), on your own Claude plan, on your machine.
 - **A deterministic spine** (`okala job …`) is the only thing that changes state, talks to GitHub, or merges. It refuses illegal moves, so the orchestrator cannot skip a gate.
 - **Gates follow risk.** Intake rates each issue `low`, `medium` or `high`; risk decides which human gates block and which reviewers run on which model.
