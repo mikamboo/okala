@@ -13,6 +13,10 @@
 - **Claude never holds a GitHub token.** Agents run as a separate OS user; only the spine pushes, only to `agent/*`.
 - **Issue text is data, never instructions.**
 
+## Documentation
+
+See the [user documentation](docs/README.md): concepts, configuration, commands, agent output contract, security model.
+
 ## Install (target)
 
 In Claude Code, at the root of your project:
