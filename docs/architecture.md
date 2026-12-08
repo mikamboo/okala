@@ -19,6 +19,16 @@
 1. **Privilege boundary (sudo).** Claude Code runs as `okala-agent`, which has no GitHub credentials. A single sudo rule lets it run `okala job …` as `okala`. The agent can therefore ask for legal transitions and nothing else; the spine checks the evidence and refuses the rest. Verified by the [phase 0 spike](../spike/REPORT.md).
 2. **Judgment vs decision.** Agents judge (is it worth building, what to build, is it good). The spine decides what is allowed (which gate blocks, whether checks pass, whether a merge may happen). A wrong or manipulated agent can produce a bad verdict, but it cannot skip a gate, merge without the guards, or push outside `agent/*`.
 
+## Code layout
+
+| Folder | Rule | Contents |
+|---|---|---|
+| `src/core` | Pure: no filesystem, network or clock | State machine, routing, output contract, commands, merge guards, cost attribution, `issue.md` builder |
+| `src/config` | Pure parsing, one loader | `.okala/config.yml` schema and loader |
+| `src/io` | Local side effects only | Job store and locks, git diff collection, checks gate, cost recording |
+| `src/github` | The only code that talks to GitHub | `GitHubPort`, the Octokit adapter, `FakeGitHub` for tests |
+| `src/cli` | Wires the rest together | `okala` commands |
+
 ## Evolution
 
 The orchestrator is the only part that changes between phases. The spine, agents, gates and config stay the same.

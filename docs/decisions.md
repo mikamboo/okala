@@ -4,6 +4,9 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 
 | # | Date | Decision | Status |
 |---|---|---|---|
+| 015 | 2026-12-08 | Locks fail fast instead of waiting | Accepted |
+| 014 | 2026-12-08 | Checks run with a minimal environment and a process-group timeout | Accepted |
+| 013 | 2026-12-08 | Cost is priced with the session's own per-model rates, no price list | Accepted |
 | 012 | 2026-12-08 | Docs, changelog and roadmap evolve in the same PR as the code; CI enforces it | Accepted |
 | 011 | 2026-12-08 | TypeScript 6.0, not 7.0 | Accepted |
 | 010 | 2026-12-08 | MIT license | Accepted |
@@ -18,6 +21,20 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 | 001 | 2026-11-29 | Labels and commands follow Kubernetes/Prow conventions | Accepted |
 
 ---
+
+### 015 · Locks fail fast
+- **Decision:** a job lock or the `okala.pid` run lock that is held makes the command fail at once (`LockHeld`); a lock whose pid is dead is taken over, a lock whose owner cannot be read is never stolen.
+- **Why:** the caller is an LLM orchestrator that retries anyway; waiting would hide deadlocks and burn session time.
+
+### 014 · Checks environment
+- **Decision:** `.okala/checks.sh` runs with an allowlisted environment (`PATH`, `HOME`, `USER`, locale, `TMPDIR`, `SHELL`, `TERM`, `CI=true`) and is killed with its whole process group at the timeout.
+- **Why:** the checks execute code an agent wrote, inside the spine's OS user, which holds the GitHub token. Nothing secret may be in its environment.
+- **Cost:** a project whose checks need a secret must fetch it itself; okala will not pass it through.
+
+### 013 · Cost without a price list
+- **Decision:** per-job cost = subagent tokens (from transcripts) × the session's own per-model rate (`costUSD` ÷ weighted tokens from `claude -p` JSON). Tokens are weighted by Anthropic's stable price ratios (output 5×, cache write 1.25×, cache read 0.1× input). Without per-model data, the session total is spread over all known tokens.
+- **Why:** prices change and new models appear; a hardcoded table would drift silently. The session already knows what it cost.
+- **Limit:** an estimate. The phase 2 move to OpenTelemetry replaces it.
 
 ### 012 · Docs evolve with the code
 - **Decision:** a PR that changes behaviour updates `CHANGELOG.md` and the affected docs. Tests in `test/docs/` fail when a config key, command or agent is undocumented; a CI job fails when `src/`, `templates/`, `INSTALL.md` or `labels.yml` change without a changelog entry (waivable with the `skip-changelog` label). `CLAUDE.md` gives the same rule to any agent working on okala, okala itself included.

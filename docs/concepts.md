@@ -53,8 +53,9 @@ A **round** is one build → gate → review pass. After `max_rounds` failed rou
 **Merge is automatic unless you decide otherwise.** The approver merges what it is sure of. Deterministic guards override it and always escalate:
 
 - protected paths (`.okala/**`, `.claude/**`, `CLAUDE.md`, `AGENTS.md`, `.github/workflows/**` by default);
-- a new dependency, or a major version bump;
-- a diff larger than `merge.max_changed_lines`;
+- a new dependency, a major version bump (a minor bump below 1.0), or a dependency spec that is not a semver version (git URL, tag, path);
+- a lockfile that changes while no `package.json` does;
+- a binary file, or a diff larger than `merge.max_changed_lines`;
 - `max_rounds` reached, or the job's budget exceeded.
 
 > **Merging is not deploying.** If merging to your base branch deploys to production, add a release gate (for example a separate production branch) before using `merge.mode: auto`.
@@ -76,8 +77,11 @@ Surfaces add reviewers on top of the code reviewer: `ui` adds a UX reviewer (son
 - Visible state lives on GitHub: one `status/<stage>` label at a time, plus `needs-human` or `needs-info` while a job waits.
 - Detailed state lives on your machine under `~/.okala/<owner>/<repo>/jobs/<id>/`: `job.json`, the quoted issue, every agent's file, check logs, cost.
 - Specs and designs are committed on the job branch: they are project deliverables, not logs.
+- Every write to `job.json` is atomic, and each job has a lock: two spine commands can never update the same job at once (the second fails fast and the orchestrator retries). `okala.pid` stops two `okala run` sessions on the same repository.
 - You can kill `okala run` at any time; the next run resumes every job from its stage.
 
 ## Cost
 
-Each job records the API-equivalent cost of its agents, per stage, round and model. On a subscription plan this shows where your usage goes, not what you pay. `budget.max_usd_per_job` escalates a job that overspends; `budget.max_usd_per_run` caps one orchestration session.
+Each job records the API-equivalent cost of its agents. On a subscription plan this shows where your usage goes, not what you pay.
+
+How it is measured: after each orchestration session okala reads the session's JSON result (total cost, and cost per model) and the transcript of every subagent. Each subagent prompt starts with `Job folder: <path>`, which tells okala which job the tokens belong to. Tokens are priced with the session's own per-model rates, so okala carries no price list that could go stale. What no job claims (the orchestrator's own turns) is reported as session overhead. If Claude Code changes these formats, okala warns and keeps going. `budget.max_usd_per_job` escalates a job that overspends; `budget.max_usd_per_run` caps one orchestration session.

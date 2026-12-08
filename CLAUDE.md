@@ -7,14 +7,14 @@ okala is an agentic SDLC factory. Read `docs/architecture.md` and `docs/decision
 ```bash
 pnpm install
 pnpm test          # vitest, includes the docs sync tests in test/docs/
-pnpm coverage      # coverage thresholds on src/core and src/config
+pnpm coverage      # coverage thresholds on src/core, src/config, src/io, src/github
 pnpm lint && pnpm typecheck
 pnpm build
 ```
 
 ## Rules
 
-- **Test first.** Every change to `src/core` or `src/config` starts with a failing test. Coverage thresholds are enforced in CI.
+- **Test first.** Every change to `src/core`, `src/config`, `src/io` or `src/github` starts with a failing test. I/O tests use temporary folders, fixture git repos and `FakeGitHub`, never the network. Coverage thresholds are enforced in CI.
 - **Docs move with the code, in the same PR:**
   - user-visible behaviour → the matching page in `docs/`;
   - a new config key, command or agent → `docs/configuration.md`, `docs/commands.md` or `docs/agent-output.md` (the tests in `test/docs/` fail otherwise);
