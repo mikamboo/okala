@@ -10,6 +10,9 @@ import { KINDS, RISKS, type Kind, type Risk } from "./types.js";
 
 export const OKALA_MARKER = "<!-- okala -->";
 
+/** Every slash command okala understands, as typed by a user. */
+export const COMMAND_NAMES = ["approve", "revise", "hold", "retry", "reject", "risk", "kind"] as const;
+
 export type Command =
   | { readonly type: "approve" }
   | { readonly type: "retry" }

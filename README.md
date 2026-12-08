@@ -28,14 +28,11 @@ In Claude Code, at the root of your project:
 
 > Install okala in this project by following https://github.com/mikamboo/okala/blob/v0.1.0/INSTALL.md
 
-## Roadmap
+## Roadmap and changes
 
-| Phase | Scope |
-|---|---|
-| 0 | Spike: headless `claude -p` + background subagents + spine via sudo |
-| 1 | v0.1.0: spine, agents, skill, installer, local dashboard |
-| 2 | Hardening: sandbox, evals, OpenTelemetry, Hermes Agent as an alternative orchestrator |
-| 3+ | Scale: `okala serve` daemon, webhooks, cloud runners, AI gateway |
+- [Roadmap](docs/roadmap.md): phase 0 done (spike GO), phase 1 in progress.
+- [Design decisions](docs/decisions.md): why okala is built this way.
+- [Changelog](CHANGELOG.md).
 
 ## Development
 

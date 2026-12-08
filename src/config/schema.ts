@@ -22,7 +22,7 @@ const riskRoute = z
   })
   .strict();
 
-const rawSchema = z
+export const configFileSchema = z
   .object({
     owners: z.array(z.string().min(1)).min(1),
     base_branch: z.string().min(1).default("main"),
@@ -75,7 +75,7 @@ const rawSchema = z
   })
   .strict();
 
-type RawConfig = z.infer<typeof rawSchema>;
+type RawConfig = z.infer<typeof configFileSchema>;
 
 export type Risk = "low" | "medium" | "high";
 export type RiskRoute = z.infer<typeof riskRoute>;
@@ -146,7 +146,7 @@ export function parseConfig(text: string): OkalaConfig {
     }
     throw error;
   }
-  const result = rawSchema.safeParse(document ?? {});
+  const result = configFileSchema.safeParse(document ?? {});
   if (!result.success) {
     throw new ConfigError(`invalid okala config: ${formatIssues(result.error)}`);
   }

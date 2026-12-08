@@ -4,6 +4,8 @@
 
 | Page | What it covers |
 |---|---|
+| [Roadmap](roadmap.md) | Phases and lots, with their status |
+| [Design decisions](decisions.md) | Why okala is built this way, newest first |
 | [Architecture](architecture.md) | The components, the sudo boundary, how the orchestrator evolves |
 | [Concepts](concepts.md) | The pipeline, stages, gates, risk routing, agents, who decides what |
 | [Configuration](configuration.md) | Every key of `.okala/config.yml`, defaults, validation |
@@ -28,3 +30,7 @@ okala config validate .okala/config.yml
 ```
 
 `okala config validate` prints the resolved configuration (defaults filled in) or exits with code 2 and a message naming the offending key.
+
+## Keeping these docs current
+
+Docs change in the same pull request as the code. `test/docs/` fails when a config key, command or agent is undocumented, and CI fails when behaviour changes without a [changelog](../CHANGELOG.md) entry.

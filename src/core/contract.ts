@@ -72,6 +72,9 @@ export interface AgentOutput<Meta extends AgentMeta = AgentMeta> {
 
 const REVIEWER = /^reviewer-[a-z][a-z0-9-]*$/;
 
+/** Agents with a fixed name; reviewers follow the `reviewer-<name>` pattern. */
+export const AGENT_NAMES = ["intake", "spec-writer", "architect", "builder", "approver"] as const;
+
 function schemaFor(agent: string): z.ZodType<AgentMeta> {
   switch (agent) {
     case "intake":
