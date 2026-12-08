@@ -1,0 +1,43 @@
+{
+  "name": "okala",
+  "version": "0.0.1",
+  "description": "Agentic SDLC factory: GitHub issues in, merged pull requests out. Claude Code orchestrates, a deterministic spine enforces the workflow.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "okala": "./dist/cli/index.js"
+  },
+  "files": [
+    "dist",
+    "templates",
+    "labels.yml",
+    "INSTALL.md"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage",
+    "prepare": "pnpm run build"
+  },
+  "dependencies": {
+    "commander": "15.1.0",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "^22",
+    "@vitest/coverage-v8": "5.1.1",
+    "eslint": "10.15.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.1"
+  }
+}
