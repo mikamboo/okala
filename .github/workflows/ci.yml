@@ -20,11 +20,14 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: pnpm
+      # pnpm comes from corepack (bundled with Node 22) at the version pinned
+      # in package.json "packageManager": no third-party action needed, which
+      # the repository's Actions policy (GitHub and verified actions only) requires.
+      - name: Enable pnpm
+        run: corepack enable && pnpm --version
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Lint
