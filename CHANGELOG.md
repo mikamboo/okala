@@ -27,6 +27,7 @@ Every pull request that changes behaviour (`src/`, `templates/`, `INSTALL.md`, `
 - Documentation site on GitHub Pages (https://mikamboo.github.io/okala/), built with VitePress from `docs/`; CI fails on broken internal links.
 
 ### Fixed
+- CI and the docs deploy install pnpm with corepack instead of `pnpm/action-setup`, which the repository's Actions policy (GitHub-owned and verified actions only) blocks.
 - The state machine refused to reject a job that had no routing decision yet (for example a job escalated at intake).
 
 [Unreleased]: https://github.com/mikamboo/okala/commits/main
