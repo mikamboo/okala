@@ -156,16 +156,16 @@ function nextRound(job: Job, ctx: AdvanceContext): number {
 }
 
 function checkFromNeedsHuman(job: Job, to: Stage, evidence: Evidence): Patch {
-  const routing = requireRouting(job);
-  const gate = job.pendingGate;
-  const approved = evidence.humanApproval === true;
-  const feedback = evidence.feedback === true;
-
   if (to === "rejected") {
     const reason = evidence.rejectReason?.trim();
     if (reason === undefined || reason === "") refuse("rejecting a job needs a reason");
     return { pendingGate: null, reason };
   }
+
+  const routing = requireRouting(job);
+  const gate = job.pendingGate;
+  const approved = evidence.humanApproval === true;
+  const feedback = evidence.feedback === true;
 
   if (gate === "g1") {
     if (feedback) {
@@ -317,5 +317,29 @@ export function advance(job: Job, to: Stage, evidence: Evidence, ctx: AdvanceCon
     stage: to,
     updatedAt: ctx.now,
     history: [...job.history, transition],
+  };
+}
+
+const REROUTABLE: ReadonlySet<Stage> = new Set<Stage>(["spec", "design"]);
+
+/**
+ * Applies `/risk` or `/kind` from an owner: replaces the routing decision.
+ * Only before build, where a different risk can still change which gates
+ * block; afterwards the work already done would not match the new route.
+ */
+export function reroute(job: Job, routing: RouteDecision, kind: Kind, now: string): Job {
+  const waitingAtPlanningGate = job.stage === "needs-human" && (job.pendingGate === "g1" || job.pendingGate === "g2");
+  if (!REROUTABLE.has(job.stage) && !waitingAtPlanningGate) {
+    refuse(`risk and kind can change only before build and after intake (${job.id} is ${job.stage})`);
+  }
+  return {
+    ...job,
+    kind,
+    routing,
+    updatedAt: now,
+    history: [
+      ...job.history,
+      { from: job.stage, to: job.stage, at: now, reason: `rerouted: risk ${routing.risk}, kind ${kind}` },
+    ],
   };
 }

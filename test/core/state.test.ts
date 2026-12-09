@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advance, newJob, Refused, type AdvanceContext, type Job } from "../../src/core/state.js";
+import { advance, newJob, reroute, Refused, type AdvanceContext, type Job } from "../../src/core/state.js";
 import type { RouteDecision } from "../../src/core/types.js";
 
 const ctx: AdvanceContext = {
@@ -326,5 +326,33 @@ describe("advance: missing routing", () => {
 
   it("refuses a gate→build move on a passing gate", () => {
     expectRefused(() => advance(job({ stage: "gate", round: 1 }), "build", { gateVerdict: "PASS" }, ctx), /FAIL/);
+  });
+});
+
+describe("reroute", () => {
+  it("replaces routing and kind before build, and records why", () => {
+    const j = reroute(job({ stage: "spec", routing: highFeature, kind: "feature" }), lowChore, "chore", ctx.now);
+    expect(j.routing).toEqual(lowChore);
+    expect(j.kind).toBe("chore");
+    expect(j.stage).toBe("spec");
+    expect(j.history.at(-1)).toEqual({ from: "spec", to: "spec", at: ctx.now, reason: "rerouted: risk low, kind chore" });
+  });
+
+  it("lets an owner lower the risk while a job waits at G1 or G2", () => {
+    const waiting = job({ stage: "needs-human", pendingGate: "g1", routing: highFeature });
+    expect(reroute(waiting, lowChore, "chore", ctx.now).routing).toEqual(lowChore);
+  });
+
+  it("refuses once the build started, or at intake before any routing", () => {
+    expectRefused(() => reroute(job({ stage: "build", routing: lowChore }), highFeature, "feature", ctx.now), /before build/);
+    expectRefused(() => reroute(job({ stage: "needs-human", pendingGate: "g3", routing: lowChore }), highFeature, "feature", ctx.now), /before build/);
+    expectRefused(() => reroute(job({ stage: "intake" }), lowChore, "chore", ctx.now), /before build/);
+  });
+});
+
+describe("rejecting an unrouted job", () => {
+  it("lets a job escalated at intake be rejected without a routing decision", () => {
+    const waiting = advance(job({ stage: "intake" }), "needs-human", { reason: "issue closed" }, ctx);
+    expect(advance(waiting, "rejected", { rejectReason: "issue closed" }, ctx).stage).toBe("rejected");
   });
 });

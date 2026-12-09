@@ -99,6 +99,12 @@ describe("jobStore", () => {
     expect(await readFile(join(store.jobDir("issue-7"), "round-1", "checks.md"), "utf8")).toBe(
       "## Summary\nok\n",
     );
+    expect(await store.readFile("issue-7", "round-1/checks.md")).toBe("## Summary\nok\n");
+    expect(await store.readFile("issue-7", "missing.md")).toBeNull();
+    await store.moveFile("issue-7", "round-1/checks.md", "old/checks-1.md");
+    expect(await store.readFile("issue-7", "old/checks-1.md")).toBe("## Summary\nok\n");
+    await store.moveFile("issue-7", "nope.md", "other.md");
+    await expect(store.readFile("issue-7", "../x")).rejects.toThrow(StoreError);
     await expect(store.writeFile("issue-7", "../escape.md", "x")).rejects.toThrow(StoreError);
     await expect(store.writeFile("issue-7", "/etc/passwd", "x")).rejects.toThrow(StoreError);
   });

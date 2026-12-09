@@ -64,3 +64,53 @@ export async function collectChangeSet(cwd: string, base: string, head = "HEAD")
   }
   return { files, manifests };
 }
+
+export async function fetchRemote(cwd: string, remote: string): Promise<void> {
+  await git(cwd, ["fetch", "--quiet", "--prune", remote]);
+}
+
+/** Creates (or resets) `branch` at `startRef` in a new worktree at `path`. */
+export async function addWorktree(repoDir: string, path: string, branch: string, startRef: string): Promise<void> {
+  await git(repoDir, ["worktree", "add", "--quiet", "-B", branch, path, startRef]);
+}
+
+export async function headSha(cwd: string): Promise<string> {
+  return (await git(cwd, ["rev-parse", "HEAD"])).trim();
+}
+
+/** No staged, unstaged or untracked changes. */
+export async function isClean(cwd: string): Promise<boolean> {
+  return (await git(cwd, ["status", "--porcelain"])).trim() === "";
+}
+
+/** The branch has commits whose diff against its merge base with `base` is not empty. */
+export async function hasChanges(cwd: string, base: string): Promise<boolean> {
+  const mergeBaseSha = (await git(cwd, ["merge-base", base, "HEAD"])).trim();
+  return (await git(cwd, ["diff", "--name-only", mergeBaseSha, "HEAD"])).trim() !== "";
+}
+
+export async function isAncestor(cwd: string, ancestor: string, descendant: string): Promise<boolean> {
+  try {
+    await git(cwd, ["merge-base", "--is-ancestor", ancestor, descendant]);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Pushes HEAD to `refs/heads/<branch>`; okala only ever pushes `agent/*`. */
+export async function pushBranch(cwd: string, remote: string, branch: string): Promise<void> {
+  if (!branch.startsWith("agent/")) throw new GitError(`okala pushes only agent/* branches, not ${branch}`);
+  await git(cwd, ["push", "--quiet", remote, `HEAD:refs/heads/${branch}`]);
+}
+
+/** Merges `ref` into the current branch; on conflict, aborts and reports it. */
+export async function mergeBase(cwd: string, ref: string): Promise<{ merged: true } | { merged: false; detail: string }> {
+  try {
+    await git(cwd, ["-c", "user.name=okala", "-c", "user.email=okala@localhost", "merge", "--no-edit", "--quiet", ref]);
+    return { merged: true };
+  } catch (error) {
+    await git(cwd, ["merge", "--abort"]).catch(() => undefined);
+    return { merged: false, detail: error instanceof Error ? error.message : String(error) };
+  }
+}

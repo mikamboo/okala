@@ -21,5 +21,11 @@ Every pull request that changes behaviour (`src/`, `templates/`, `INSTALL.md`, `
 - Per-job cost (`src/core/cost.ts`, `src/io/cost.ts`) from `claude -p` JSON and subagent transcripts, priced with the session's own rates.
 - GitHub adapter (`src/github/`): `GitHubPort`, an Octokit implementation and an in-memory `FakeGitHub`; merges pinned to the checked sha.
 - `issue.md` builder (`src/core/issue-md.ts`): issue text as quoted data, third-party comments dropped, hidden HTML comments flagged.
+- Spine CLI `okala job queue|create|route|advance|gate|merge|sync|feedback|reject|summary` (`src/spine`, `src/cli/job.ts`): evidence-driven moves, labels and comments, draft PR on first build, G3 resync + CI wait + sha-pinned merge, owner slash commands applied by `sync`.
+- `reroute` in the state machine for `/risk` and `/kind` before build.
+- Manual test guide for the spine (`docs/testing-m2.md`).
+
+### Fixed
+- The state machine refused to reject a job that had no routing decision yet (for example a job escalated at intake).
 
 [Unreleased]: https://github.com/mikamboo/okala/commits/main

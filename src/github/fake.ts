@@ -32,6 +32,15 @@ export class FakeGitHub implements GitHubPort {
   /** Every write, in order, for assertions. */
   readonly log: string[] = [];
 
+  /**
+   * Resolves a branch to its real head sha (e.g. from a fixture git remote),
+   * so merges pinned to a sha behave as on GitHub. Without it, the fake
+   * invents shas.
+   */
+  headResolver: ((branch: string) => Promise<string>) | undefined;
+
+  /** Pull requests are issues on GitHub too (labels, comments). */
+  private readonly pullNumbers = new Set<number>();
   private nextNumber = 1;
   private nextCommentId = 1;
   private shaCounter = 0;
@@ -95,7 +104,9 @@ export class FakeGitHub implements GitHubPort {
   }
 
   async listOpenIssues(label: string): Promise<Issue[]> {
-    return [...this.issues.values()].filter((i) => i.state === "open" && i.labels.includes(label));
+    return [...this.issues.values()].filter(
+      (i) => i.state === "open" && i.labels.includes(label) && !this.pullNumbers.has(i.number),
+    );
   }
 
   async getIssue(number: number): Promise<Issue> {
@@ -136,7 +147,9 @@ export class FakeGitHub implements GitHubPort {
   }
 
   async getPullRequest(number: number): Promise<PullRequest> {
-    return { ...this.requirePull(number) };
+    const pr = this.requirePull(number);
+    await this.refreshHead(pr);
+    return { ...pr };
   }
 
   async createPullRequest(input: { head: string; base: string; title: string; body: string; draft: boolean }): Promise<PullRequest> {
@@ -156,6 +169,9 @@ export class FakeGitHub implements GitHubPort {
       url: `https://github.com/${this.repo}/pull/${String(number)}`,
     };
     this.pulls.set(number, pr);
+    this.pullNumbers.add(number);
+    this.issues.set(number, { number, title: input.title, body: input.body, author: this.login, labels: [], state: "open", url: pr.url });
+    this.comments.set(number, []);
     this.log.push(`pr #${String(number)} ${input.draft ? "draft" : "open"}`);
     return { ...pr };
   }
@@ -176,6 +192,7 @@ export class FakeGitHub implements GitHubPort {
 
   async merge(number: number, options: { method: "squash" | "merge" | "rebase"; sha: string; title?: string }): Promise<MergeResult> {
     const pr = this.requirePull(number);
+    await this.refreshHead(pr);
     if (pr.merged || pr.state !== "open") {
       return { merged: false, sha: null, message: "Pull Request is not mergeable" };
     }
@@ -186,6 +203,10 @@ export class FakeGitHub implements GitHubPort {
     Object.assign(pr, { merged: true, mergedBy: this.login, state: "closed" });
     this.log.push(`merge #${String(number)} ${options.method}`);
     return { merged: true, sha: this.newSha(), message: "Pull Request successfully merged" };
+  }
+
+  private async refreshHead(pr: MutablePullRequest): Promise<void> {
+    if (this.headResolver !== undefined && pr.state === "open") pr.headSha = await this.headResolver(pr.head);
   }
 
   private newSha(): string {

@@ -19,7 +19,8 @@ Goal: an issue labeled `okala` on `okala-sandbox` goes to a merged PR without he
 | 2 | Pure core: state machine, routing, output contract, commands | ✅ |
 | 3 | Local I/O: job store, merge guards, checks gate, cost | ✅ |
 | 4 | GitHub adapter, `issue.md` builder (anti-injection) | ✅ |
-| 5 | Spine CLI `okala job …` | ⏳ |
+| 5 | Spine CLI `okala job …` | ✅ |
+| M2 | Manual test of the spine on `okala-sandbox` ([guide](testing-m2.md)) | ⏳ |
 | 6 | Operations CLI: `init`, `auth`, `setup-users`, `doctor`, `run`, `schedule`, `status`, `chat` | 💤 |
 | 7 | Harness: `/okala` skill, 8 agents, settings, hooks, `INSTALL.md`, dashboard | 💤 |
 | 8 | End-to-end on `okala-sandbox`, release `v0.1.0` | 💤 |

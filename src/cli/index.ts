@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /**
- * okala CLI entry point. Lot 1 ships `config validate`; the spine commands
- * (`okala job …`) and the operations commands arrive in later lots.
+ * okala CLI entry point: `config validate` and the spine commands
+ * (`okala job …`). The operations commands arrive in lot 6.
  */
 import { readFileSync } from "node:fs";
 import { Command } from "commander";
 import { loadConfig, DEFAULT_CONFIG_PATH } from "../config/load.js";
 import { ConfigError } from "../config/schema.js";
+import { registerJobCommands, UsageError } from "./job.js";
 
 function packageVersion(): string {
   const raw = readFileSync(new URL("../../package.json", import.meta.url), "utf8");
@@ -30,8 +31,15 @@ program
     process.stdout.write(`${JSON.stringify(config, null, 2)}\n`);
   });
 
+registerJobCommands(program, {
+  out: (line) => process.stdout.write(`${line}\n`),
+  setExitCode: (code) => {
+    process.exitCode = code;
+  },
+});
+
 program.parseAsync().catch((error: unknown) => {
-  if (error instanceof ConfigError) {
+  if (error instanceof ConfigError || error instanceof UsageError) {
     process.stderr.write(`okala: ${error.message}\n`);
     process.exitCode = 2;
     return;
