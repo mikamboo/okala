@@ -4,6 +4,7 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 
 | # | Date | Decision | Status |
 |---|---|---|---|
+| 018 | 2026-12-09 | Docs site with VitePress on GitHub Pages, built from `docs/` as is | Accepted |
 | 017 | 2026-12-08 | Owners can reject a job at any stage; rejection never needs a routing decision | Accepted |
 | 016 | 2026-12-08 | `okala job advance` decides the target from evidence; agents never name the next stage | Accepted |
 | 015 | 2026-12-08 | Locks fail fast instead of waiting | Accepted |
@@ -23,6 +24,10 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 | 001 | 2026-11-29 | Labels and commands follow Kubernetes/Prow conventions | Accepted |
 
 ---
+
+### 018 · Docs site
+- **Decision:** publish `docs/` with VitePress (a pnpm dev dependency) to GitHub Pages through an Actions workflow on `main`. The Markdown files stay the source and stay readable on GitHub; `docs/README.md` is the home page. Links that leave `docs/` point to github.com.
+- **Why:** same toolchain as the code (Node, pnpm), no second language to install; CI builds the site on every PR, so a broken internal link fails before merge.
 
 ### 017 · Rejection at any stage
 - **Decision:** `/reject` (and a closed issue) ends a job wherever it is: the spine escalates to `needs-human`, then rejects. The state machine no longer requires a routing decision to reject.

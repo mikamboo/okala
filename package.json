@@ -24,7 +24,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
-    "prepare": "pnpm run build"
+    "prepare": "pnpm run build",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs"
   },
   "dependencies": {
     "@octokit/rest": "22.0.1",
@@ -41,6 +44,7 @@
     "eslint": "10.15.0",
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0",
+    "vitepress": "1.6.4",
     "vitest": "5.1.1"
   }
 }

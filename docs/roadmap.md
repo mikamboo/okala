@@ -6,7 +6,7 @@ Legend: ✅ done · 🚧 in progress · ⏳ next · 💤 later
 
 ## Phase 0: spike ✅
 
-Prove `claude -p` headless + background subagents + spine via sudo, on a Claude plan. **GO on 2026-12-08, 9/9 criteria** ([report](../spike/REPORT.md)).
+Prove `claude -p` headless + background subagents + spine via sudo, on a Claude plan. **GO on 2026-12-08, 9/9 criteria** ([report](https://github.com/mikamboo/okala/blob/main/spike/REPORT.md)).
 
 ## Phase 1: v0.1.0, the prototype 🚧
 

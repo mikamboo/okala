@@ -24,6 +24,7 @@ Every pull request that changes behaviour (`src/`, `templates/`, `INSTALL.md`, `
 - Spine CLI `okala job queue|create|route|advance|gate|merge|sync|feedback|reject|summary` (`src/spine`, `src/cli/job.ts`): evidence-driven moves, labels and comments, draft PR on first build, G3 resync + CI wait + sha-pinned merge, owner slash commands applied by `sync`.
 - `reroute` in the state machine for `/risk` and `/kind` before build.
 - Manual test guide for the spine (`docs/testing-m2.md`).
+- Documentation site on GitHub Pages (https://mikamboo.github.io/okala/), built with VitePress from `docs/`; CI fails on broken internal links.
 
 ### Fixed
 - The state machine refused to reject a job that had no routing decision yet (for example a job escalated at intake).

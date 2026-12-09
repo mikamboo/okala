@@ -32,6 +32,10 @@ okala config validate .okala/config.yml
 
 `okala config validate` prints the resolved configuration (defaults filled in) or exits with code 2 and a message naming the offending key.
 
+## Reading these docs
+
+They are published at **https://mikamboo.github.io/okala/**, rebuilt on every merge to `main`. Locally: `pnpm docs:dev`.
+
 ## Keeping these docs current
 
-Docs change in the same pull request as the code. `test/docs/` fails when a config key, command or agent is undocumented, and CI fails when behaviour changes without a [changelog](../CHANGELOG.md) entry.
+Docs change in the same pull request as the code. `test/docs/` fails when a config key, command or agent is undocumented, and CI fails when behaviour changes without a [changelog](https://github.com/mikamboo/okala/blob/main/CHANGELOG.md) entry.
