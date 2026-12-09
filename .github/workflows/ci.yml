@@ -32,11 +32,14 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
       # `pnpm coverage` is `vitest run --coverage`: it runs the whole test
-      # suite and fails if src/core or src/config drops below the thresholds.
+      # suite and fails if a covered folder drops below the thresholds.
       - name: Tests with coverage thresholds
         run: pnpm coverage
       - name: Build
         run: pnpm build
+      # Fails on a broken internal link, so the published site never has one.
+      - name: Docs site
+        run: pnpm docs:build
 
   changelog:
     name: Changelog updated

@@ -16,7 +16,7 @@
 
 ## The two boundaries that matter
 
-1. **Privilege boundary (sudo).** Claude Code runs as `okala-agent`, which has no GitHub credentials. A single sudo rule lets it run `okala job …` as `okala`. The agent can therefore ask for legal transitions and nothing else; the spine checks the evidence and refuses the rest. Verified by the [phase 0 spike](../spike/REPORT.md).
+1. **Privilege boundary (sudo).** Claude Code runs as `okala-agent`, which has no GitHub credentials. A single sudo rule lets it run `okala job …` as `okala`. The agent can therefore ask for legal transitions and nothing else; the spine checks the evidence and refuses the rest. Verified by the [phase 0 spike](https://github.com/mikamboo/okala/blob/main/spike/REPORT.md).
 2. **Judgment vs decision.** Agents judge (is it worth building, what to build, is it good). The spine decides what is allowed (which gate blocks, whether checks pass, whether a merge may happen). A wrong or manipulated agent can produce a bad verdict, but it cannot skip a gate, merge without the guards, or push outside `agent/*`.
 
 ## Code layout

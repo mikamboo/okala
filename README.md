@@ -20,7 +20,7 @@ Details: [architecture](docs/architecture.md).
 
 ## Documentation
 
-See the [user documentation](docs/README.md): concepts, configuration, commands, agent output contract, security model.
+Read it at **https://mikamboo.github.io/okala/**, or in [docs/](docs/README.md): concepts, configuration, commands, agent output contract, security model, manual test guide.
 
 ## Install (target)
 

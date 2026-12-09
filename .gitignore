@@ -4,3 +4,5 @@ coverage/
 *.log
 .env*
 spike/out/
+docs/.vitepress/cache/
+docs/.vitepress/dist/
