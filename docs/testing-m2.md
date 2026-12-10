@@ -87,6 +87,8 @@ commit_in() {
 
 For each step below, compare the output with the expected line, then look at the issue or PR on GitHub.
 
+**You play every agent.** No agent runs in M2: no Claude Code, no subagent, no skill. Before each `okala job route` or `okala job advance`, write the file that agent would write with `af` (and, for the builder, commit with `commit_in`). The spine only reads those files. Run each command of a cell, in order, on its own line.
+
 ## 1. Low-risk chore to auto-merge
 
 On GitHub, open an issue titled **Add a greet function** with the labels `okala` and `kind/chore`. Labels that don't exist yet are created on the fly. Assume it is #1; adjust the numbers otherwise.
@@ -197,6 +199,8 @@ okala job create 1
 ```
 
 Nothing is left on GitHub: `create` pushes no branch and adds the `status/intake` label last. If that label is there, leave it; `create` sets it again.
+
+**`refused issue-N: waiting for <agent>: <file> is missing`.** The spine found no file from that agent: the `af …` command before `okala job route` or `advance` was skipped, or failed. `af` and `$J` exist only in a terminal where you ran section 0.4: if `af` prints `command not found`, run 0.4 again in this terminal. Then write the file and repeat the command, for example `af issue-1 spec.md "agent: spec-writer"` then `okala job advance issue-1`. Nothing changed on the job: a refusal never moves it.
 
 ## Cleanup
 
