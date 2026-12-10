@@ -4,7 +4,11 @@ You play the orchestrator and the agents. You write the agents' files yourself a
 
 Time: about one hour. Where: WSL, on the `okala-sandbox` repository.
 
-> **What M2 does not test yet.** Everything runs as your own user. The `okala` / `okala-agent` separation (sudo boundary) arrives with `okala setup-users` in lot 6, and the agents with lot 7.
+> **What M2 does not test yet.** The `okala` / `okala-agent` separation (sudo boundary) arrives with `okala setup-users` in lot 6, and the agents with lot 7.
+
+### Which user runs this test
+
+Your own user is fine here, and that is what the steps below assume: no LLM runs, you write every file and the `checks.sh` yourself, and the token only reaches `okala-sandbox` for 7 days. Don't reuse that setup for a real repository: there, the spine runs as a dedicated, unprivileged `okala` user, never `root`. To rehearse that now, follow [Which OS user runs okala](os-users.md), then run this guide from a `sudo -iu okala` shell (the paths become `/home/okala/…`).
 
 ## 0. Setup (15 min)
 

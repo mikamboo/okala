@@ -12,6 +12,11 @@ okala runs autonomous agents on your code with write access to your repository. 
 | Workflow | Every state change goes through the spine, which refuses illegal moves: no skipping a gate, no merge without APPROVE, guard results and no hold. *(core)* |
 | Checks | Read from the base branch, never from the job branch, so a branch cannot change what judges it. Protected paths fail the gate. The script runs with a minimal environment (`PATH`, `HOME`, locale, `CI=true`; no tokens) and a hard timeout that kills its whole process group. *(core)* |
 
+## OS users
+
+- The spine runs as a dedicated, unprivileged OS user `okala`, never `root` and never an admin. Claude runs as `okala-agent`, without a GitHub token. Setup and checks: [Which OS user runs okala](os-users.md).
+- Your own account is acceptable only for the M2 manual test on a sandbox. For anything else it exposes everything your user can read (ssh keys, `gh` login, cloud credentials, other repositories) to the code okala runs: the checks script and, soon, the agents.
+
 ## Tokens
 
 - **Claude never holds a GitHub token.** The token is readable only by the OS user `okala`. Agents run as `okala-agent`, which can call the spine only through a narrow `sudo` rule (`okala job …`), so it can trigger legal transitions and nothing else.

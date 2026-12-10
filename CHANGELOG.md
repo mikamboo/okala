@@ -7,6 +7,7 @@ Every pull request that changes behaviour (`src/`, `templates/`, `INSTALL.md`, `
 ## [Unreleased]
 
 ### Added
+- `docs/os-users.md`: which OS user runs okala (your own for the M2 test, a dedicated unprivileged `okala` user otherwise, never `root`), setup on Linux, WSL and macOS, and the risks of using your own account. Linked from the M2 guide and the security model.
 - `docs/github-token.md`: what `OKALA_GITHUB_TOKEN` is for, least-privilege permissions, how to create and set it, security caveats.
 - Project scaffold: TypeScript strict, vitest with coverage thresholds, eslint `strictTypeChecked`, CI, MIT license.
 - `okala config validate [path]`: validates `.okala/config.yml` and prints the resolved values.
