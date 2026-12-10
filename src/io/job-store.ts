@@ -11,7 +11,7 @@ import { mkdir, open, readFile, readdir, rename, rm, unlink } from "node:fs/prom
 import { dirname, isAbsolute, join, normalize, sep } from "node:path";
 import { z } from "zod";
 import type { Job } from "../core/state.js";
-import { KINDS, STAGES } from "../core/types.js";
+import { KINDS, PAUSE_CAUSES, STAGES } from "../core/types.js";
 
 export class StoreError extends Error {
   override readonly name = "StoreError";
@@ -46,6 +46,8 @@ const jobSchema = z.object({
     .optional(),
   approvals: z.object({ g1: z.literal(true).optional(), g2: z.literal(true).optional() }),
   pendingGate: z.enum(["g1", "g2", "g3"]).nullable(),
+  pause: z.object({ at: z.enum(STAGES), cause: z.enum(PAUSE_CAUSES), file: z.string().optional() }).optional(),
+  gatedSha: z.string().regex(/^[0-9a-f]{40}$/).optional(),
   costUsd: z.number().min(0),
   createdAt: z.string(),
   updatedAt: z.string(),
