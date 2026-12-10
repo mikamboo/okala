@@ -4,6 +4,7 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 
 | # | Date | Decision | Status |
 |---|---|---|---|
+| 021 | 2026-12-10 | A paused job resumes at the step where it stopped when nothing about the code was judged ([draft](proposals/021-resume-in-place.md)) | Proposed |
 | 020 | 2026-12-10 | With a fine-grained token, CI is read from commit statuses and Actions workflow runs | Accepted |
 | 019 | 2026-12-10 | git fetch and push use the factory token only, never the OS user's credentials | Accepted |
 | 018 | 2026-12-09 | Docs site with VitePress on GitHub Pages, built from `docs/` as is | Accepted |
@@ -26,6 +27,11 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 | 001 | 2026-11-29 | Labels and commands follow Kubernetes/Prow conventions | Accepted |
 
 ---
+
+### 021 · Resume in place (proposed)
+- **Proposal:** `/retry` resumes a paused job at the stage where it stopped, in the same round, when the pause says nothing about the code (an invalid agent file, an empty build, a merge blocked by a hold, CI or GitHub). Otherwise it goes back to build in a new round, as today. A resume past the gate requires the HEAD the gate passed on. Options and analysis: [draft record](proposals/021-resume-in-place.md).
+- **Why:** in M2, one malformed reviewer file cost a full round. The study also found that an invalid `spec.md` or `design.md` followed by `/retry` skips G1/G2, and that an invalid `intake.md` can only be rejected.
+- **Status:** waiting for the owner's choice between options A, B and C.
 
 ### 020 · Reading CI with a personal token
 - **Decision:** `ciState` reads commit statuses and check runs; when the check-runs API answers `403` (it serves GitHub App tokens only, and fine-grained tokens have no "Checks" permission), it reads the commit's GitHub Actions workflow runs instead, with `Actions: Read`. If that fails too, it errors; it never treats unreadable CI as green.

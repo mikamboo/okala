@@ -47,6 +47,7 @@ export default defineConfig({
         items: [
           { text: "Roadmap", link: "/roadmap" },
           { text: "Design decisions", link: "/decisions" },
+          { text: "Draft: resume in place (021)", link: "/proposals/021-resume-in-place" },
         ],
       },
     ],
