@@ -79,6 +79,10 @@ af() {
 # commit_in <job> <file> <content>: commits in the job worktree, as the builder would.
 commit_in() {
   local id=$1 file=$2 content=$3
+  if [ ! -e "$WT/$id/.git" ]; then
+    echo "commit_in: $id has no worktree; run okala job create first (okala job summary lists the jobs)" >&2
+    return 1
+  fi
   mkdir -p "$(dirname "$WT/$id/$file")"
   printf '%s\n' "$content" > "$WT/$id/$file"
   git -C "$WT/$id" add -A && git -C "$WT/$id" commit -qm "M2: $file"
@@ -88,6 +92,8 @@ commit_in() {
 For each step below, compare the output with the expected line, then look at the issue or PR on GitHub.
 
 **You play every agent.** No agent runs in M2: no Claude Code, no subagent, no skill. Before each `okala job route` or `okala job advance`, write the file that agent would write with `af` (and, for the builder, commit with `commit_in`). The spine only reads those files. Run each command of a cell, in order, on its own line.
+
+**Issue numbers shift.** GitHub numbers issues and pull requests in one sequence, and scenario 1 opens a PR. So the issue of scenario 2 is probably #3, not #2, and so on. After opening each issue, run `okala job queue`: it prints `new #N <title>`. Use that N in `okala job create N` and `issue-N` everywhere in the scenario.
 
 ## 1. Low-risk chore to auto-merge
 
@@ -108,7 +114,7 @@ On GitHub, open an issue titled **Add a greet function** with the labels `okala`
 
 ## 2. High-risk feature: G1 and G2
 
-Open issue **Add a slugify helper** with label `okala` (#2).
+Open issue **Add a slugify helper** with label `okala`. The tables say #2 / `issue-2`; use the number `okala job queue` shows.
 
 | Step | Expected |
 |---|---|
@@ -123,11 +129,20 @@ Open issue **Add a slugify helper** with label `okala` (#2).
 
 ## 3. Protected path fails the gate
 
-Issue **Tweak checks** with labels `okala`, `kind/chore` (#3). Create and route it as low/chore, write `spec.md`, then advance to build.
+Issue **Tweak checks** with labels `okala`, `kind/chore`. The table says `issue-3`; use the number `okala job queue` shows. First bring the job to build, as in scenario 1:
+
+```bash
+okala job create 3
+af issue-3 intake.md "agent: intake" "verdict: ACCEPT" "risk: low" "kind: chore"
+okala job route issue-3          # ok issue-3 spec
+af issue-3 spec.md "agent: spec-writer"
+okala job advance issue-3        # ok issue-3 build
+af issue-3 round-1/build.md "agent: builder" "verdict: READY"
+```
 
 | Step | Expected |
 |---|---|
-| `commit_in issue-3 .okala/checks.sh 'exit 0'`, build.md READY, `okala job advance issue-3` | `ok issue-3 gate` |
+| `commit_in issue-3 .okala/checks.sh 'exit 0'`, then `okala job advance issue-3` | `ok issue-3 gate` |
 | `okala job gate issue-3` | `ok issue-3 build`. Comment: `.okala/checks.sh is a protected path`. `okala/checks` red. The gate ran **main's** checks.sh, not the branch's. |
 | `okala job reject issue-3 --reason "M2 done"` | `ok issue-3 rejected` |
 
@@ -207,6 +222,8 @@ Nothing is left on GitHub: `create` pushes no branch and adds the `status/intake
 **You removed `needs-human` (or another okala label) by hand on GitHub.** Nothing breaks, and nothing changes: labels only display the state. The state lives in `$J/<job>/job.json`, so the job stays paused and keeps refusing moves. Resume with a command on the issue (`/retry`, `/revise …`, or `/approve` at G1/G2) and `okala job sync`; okala puts the right labels back.
 
 **Which round am I in?** `okala job summary` prints `round=N`. Builder, review and approve files go to `round-N/`. Every `/retry` or `/revise` back to build starts a new round, even when only a reviewer file was wrong: rewrite `round-N/build.md`, then redo the gate, review and approve steps under the same `round-N/`.
+
+**`fatal: not a git repository` from `commit_in`.** The job has no worktree: `okala job create` was not run for that number, or the issue has another number (see "Issue numbers shift"). With the old helper, `commit_in` also left a stray folder: remove it (`rm -rf "$WT/issue-3"`, only if `okala job summary` does not list `issue-3`), re-run section 0.4 for the new helper, then create the job with the right number.
 
 ## Cleanup
 
