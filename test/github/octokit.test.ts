@@ -189,6 +189,41 @@ describe("OctokitGitHub", () => {
     }
   });
 
+  it("falls back to workflow runs when the token cannot read check runs (fine-grained PAT)", async () => {
+    const forbidden = { message: "Resource not accessible by personal access token" };
+    const cases: [unknown[], string][] = [
+      [[{ name: "CI", status: "completed", conclusion: "success" }], "success"],
+      [[{ name: "CI", status: "in_progress", conclusion: null }], "pending"],
+      [[{ name: "CI", status: "completed", conclusion: "success" }, { name: "Docs", status: "completed", conclusion: "failure" }], "failure"],
+      [[], "none"],
+    ];
+    for (const [runs, expected] of cases) {
+      const { github, calls } = adapter([
+        on("GET", /\/commits\/abc\/status/, 200, { state: "x", statuses: [] }),
+        on("GET", /\/commits\/abc\/check-runs/, 403, forbidden),
+        on("GET", /\/actions\/runs\?.*head_sha=abc/, 200, { total_count: runs.length, workflow_runs: runs }),
+      ]);
+      expect(await github.ciState("abc")).toBe(expected);
+      expect(calls.some((c) => c.path.startsWith("/repos/o/r/actions/runs"))).toBe(true);
+    }
+  });
+
+  it("names the missing permission when it can read neither check runs nor workflow runs", async () => {
+    const forbidden = { message: "Resource not accessible by personal access token" };
+    const { github } = adapter([
+      on("GET", /\/commits\/abc\/status/, 200, { state: "x", statuses: [] }),
+      on("GET", /\/commits\/abc\/check-runs/, 403, forbidden),
+      on("GET", /\/actions\/runs/, 403, forbidden),
+    ]);
+    await expect(github.ciState("abc")).rejects.toThrow(/Actions: Read/);
+
+    const broken = adapter([
+      on("GET", /\/commits\/abc\/status/, 200, { state: "x", statuses: [] }),
+      on("GET", /\/commits\/abc\/check-runs/, 500, { message: "boom" }),
+    ]);
+    await expect(broken.github.ciState("abc")).rejects.toThrow(GitHubError);
+  });
+
   it("merges only at the expected sha and reports refusals", async () => {
     const ok = adapter([on("PUT", /\/pulls\/5\/merge$/, 200, { merged: true, sha: "def", message: "merged" })]);
     expect(await ok.github.merge(5, { method: "squash", sha: "abc", title: "T (#5)" })).toEqual({ merged: true, sha: "def", message: "merged" });

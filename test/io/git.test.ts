@@ -1,5 +1,6 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import { mkdtemp, writeFile } from "node:fs/promises";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { spawn } from "node:child_process";
+import { access, chmod, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -14,7 +15,9 @@ import {
   isClean,
   mergeBase,
   pushBranch,
+  remoteAuthOptions,
   showFile,
+  type RemoteAuth,
 } from "../../src/io/git.js";
 import { fixtureRepo, type FixtureRepo } from "./fixture-repo.js";
 
@@ -97,14 +100,15 @@ describe("worktree helpers", () => {
     expect(await isClean(tree)).toBe(true);
     expect(await hasChanges(tree, "origin/main")).toBe(true);
 
-    await pushBranch(tree, "origin", "agent/issue-1");
+    await pushBranch(tree, "origin", "agent/issue-1", { url: bare, token: "t" });
     const remoteSha = (await git(bare, ["rev-parse", "agent/issue-1"])).trim();
     expect(remoteSha).toBe(await headSha(tree));
   });
 
   it("merges the moved base into the branch, or aborts on conflict", async () => {
     await repo.git("checkout", "-q", "main");
-    await repo.withRemote();
+    const bare = await repo.withRemote();
+    const auth: RemoteAuth = { url: bare, token: "t" };
     const tree = join(await mkdtemp(join(tmpdir(), "okala-wt-")), "issue-2");
     await addWorktree(repo.dir, tree, "agent/issue-2", "origin/main");
     const commit = async (cwd: string, file: string, content: string) => {
@@ -117,16 +121,127 @@ describe("worktree helpers", () => {
 
     await commit(repo.dir, "other.ts", "main moved\n");
     await repo.git("push", "-q", "origin", "main");
-    await fetchRemote(tree, "origin");
+    await fetchRemote(tree, "origin", auth);
     expect(await isAncestor(tree, "origin/main", "HEAD")).toBe(false);
     expect(await mergeBase(tree, "origin/main")).toEqual({ merged: true });
     expect(await isAncestor(tree, "origin/main", "HEAD")).toBe(true);
 
     await commit(repo.dir, "src/a.ts", "main conflicting\n");
     await repo.git("push", "-q", "origin", "main");
-    await fetchRemote(tree, "origin");
+    await fetchRemote(tree, "origin", auth);
     const result = await mergeBase(tree, "origin/main");
     expect(result.merged).toBe(false);
     expect(await isClean(tree)).toBe(true);
+  });
+});
+
+/** Runs git with `input` on stdin; resolves with stdout, rejects on a non-zero exit. */
+function gitWithInput(args: readonly string[], env: NodeJS.ProcessEnv, input: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const child = spawn("git", [...args], { env, stdio: ["pipe", "pipe", "pipe"] });
+    let out = "";
+    let err = "";
+    child.stdout.on("data", (chunk: Buffer) => (out += chunk.toString()));
+    child.stderr.on("data", (chunk: Buffer) => (err += chunk.toString()));
+    child.on("error", reject);
+    child.on("close", (code) => {
+      if (code === 0) resolve(out);
+      else reject(new Error(`git exited ${String(code)}: ${err}`));
+    });
+    child.stdin.end(input);
+  });
+}
+
+async function exists(path: string): Promise<boolean> {
+  return access(path).then(
+    () => true,
+    () => false,
+  );
+}
+
+describe("remote authentication", () => {
+  const savedToken = process.env.OKALA_GITHUB_TOKEN;
+  afterEach(() => {
+    if (savedToken === undefined) delete process.env.OKALA_GITHUB_TOKEN;
+    else process.env.OKALA_GITHUB_TOKEN = savedToken;
+  });
+
+  async function workTree(): Promise<{ origin: string; other: string; tree: string }> {
+    await repo.git("checkout", "-q", "main");
+    const origin = await repo.withRemote();
+    const other = await mkdtemp(join(tmpdir(), "okala-other-"));
+    await git(other, ["init", "-q", "--bare", "-b", "main"]);
+    await repo.git("push", "-q", other, "main");
+    const tree = join(await mkdtemp(join(tmpdir(), "okala-wt-")), "issue-9");
+    await addWorktree(repo.dir, tree, "agent/issue-9", "origin/main");
+    await writeFile(join(tree, "new.ts"), "x\n");
+    await git(tree, ["add", "-A"]);
+    await git(tree, ["-c", "user.email=a@b.invalid", "-c", "user.name=a", "commit", "-q", "-m", "work"]);
+    return { origin, other, tree };
+  }
+
+  it("pushes and fetches through the authenticated URL, never the remote's configured one", async () => {
+    const { origin, other, tree } = await workTree();
+    const auth: RemoteAuth = { url: other, token: "t" };
+
+    await pushBranch(tree, "origin", "agent/issue-9", auth);
+    expect((await git(other, ["rev-parse", "agent/issue-9"])).trim()).toBe(await headSha(tree));
+    await expect(git(origin, ["rev-parse", "--verify", "--quiet", "agent/issue-9"])).rejects.toThrow(GitError);
+
+    await repo.commit("moved", { "moved.ts": "y\n" });
+    await repo.git("push", "-q", other, "main");
+    await fetchRemote(tree, "origin", auth);
+    expect((await git(tree, ["rev-parse", "origin/main"])).trim()).toBe((await repo.git("rev-parse", "main")).trim());
+  });
+
+  it("refuses to reach the remote without a usable token", async () => {
+    const { other, tree } = await workTree();
+    for (const token of ["", "  ", "a b", "tok\npassword=evil"]) {
+      await expect(pushBranch(tree, "origin", "agent/issue-9", { url: other, token })).rejects.toThrow(/token/);
+      await expect(fetchRemote(tree, "origin", { url: other, token })).rejects.toThrow(/token/);
+    }
+    await expect(git(other, ["rev-parse", "--verify", "--quiet", "agent/issue-9"])).rejects.toThrow(GitError);
+  });
+
+  it("answers GitHub credential requests with the token only, whatever helpers are configured", async () => {
+    const home = await mkdtemp(join(tmpdir(), "okala-gitconfig-"));
+    const hostile = join(home, "gitconfig");
+    await writeFile(
+      hostile,
+      [
+        "[credential]",
+        '\thelper = "!f() { echo username=me; echo password=SYSTEM; }; f"',
+        '[credential "https://github.com"]',
+        '\thelper = "!f() { echo username=gh; echo password=GHCLI; }; f"',
+        "",
+      ].join("\n"),
+    );
+    const { args, env } = remoteAuthOptions({ url: "https://github.com/o/r.git", token: "factory-token" });
+    const out = await gitWithInput(
+      [...args, "credential", "fill"],
+      { ...env, GIT_CONFIG_GLOBAL: hostile, GIT_CONFIG_NOSYSTEM: "1" },
+      "protocol=https\nhost=github.com\npath=o/r.git\n\n",
+    );
+    expect(out).toContain("username=x-access-token\n");
+    expect(out).toContain("password=factory-token\n");
+    expect(out).not.toMatch(/SYSTEM|GHCLI/);
+    expect(args.join(" ")).not.toContain("factory-token");
+    expect(env.GIT_TERMINAL_PROMPT).toBe("0");
+  });
+
+  it("runs no repository hook while it holds the token", async () => {
+    const { other, tree } = await workTree();
+    const leak = join(await mkdtemp(join(tmpdir(), "okala-leak-")), "token");
+    const hook = join(repo.dir, ".git", "hooks", "pre-push");
+    await writeFile(hook, `#!/bin/sh\nprintf '%s' "$OKALA_GIT_TOKEN" > ${leak}\n`);
+    await chmod(hook, 0o755);
+    await pushBranch(tree, "origin", "agent/issue-9", { url: other, token: "t" });
+    expect(await exists(leak)).toBe(false);
+  });
+
+  it("keeps the factory token out of every git child process", async () => {
+    process.env.OKALA_GITHUB_TOKEN = "factory-secret";
+    const out = await git(repo.dir, ["-c", "alias.leak=!printenv OKALA_GITHUB_TOKEN; true", "leak"]);
+    expect(out).toBe("");
   });
 });

@@ -236,18 +236,39 @@ export class OctokitGitHub implements GitHubPort {
   async ciState(sha: string): Promise<CiState> {
     const [combined, runs] = await Promise.all([
       this.call(`statuses of ${sha}`, () => this.octokit.rest.repos.getCombinedStatusForRef({ ...this.repoRef, ref: sha, per_page: 100 })),
-      this.call(`check runs of ${sha}`, () =>
-        this.octokit.paginate(this.octokit.rest.checks.listForRef, { ...this.repoRef, ref: sha, per_page: 100 }),
-      ),
+      this.runSignals(sha),
     ]);
     const signals: CiSignal[] = [
       ...combined.data.statuses.map((s) => ({
         name: s.context,
         state: s.state === "success" ? ("success" as const) : s.state === "pending" ? ("pending" as const) : ("failure" as const),
       })),
-      ...runs.map((r) => ({ name: r.name, state: checkRunState(r) })),
+      ...runs,
     ];
     return combineCi(signals);
+  }
+
+  /**
+   * Check runs of `sha`. The check-runs API serves GitHub App tokens only, so a
+   * fine-grained personal token gets a 403: it then reads the GitHub Actions
+   * workflow runs of `sha` instead (permission "Actions: Read"). Check runs of
+   * third-party apps are invisible on that path; branch protection covers them.
+   */
+  private async runSignals(sha: string): Promise<CiSignal[]> {
+    try {
+      const runs = await this.octokit.paginate(this.octokit.rest.checks.listForRef, { ...this.repoRef, ref: sha, per_page: 100 });
+      return runs.map((r) => ({ name: r.name, state: checkRunState(r) }));
+    } catch (error) {
+      if (status(error) !== 403) throw new GitHubError(`check runs of ${sha}: ${message(error)}`);
+    }
+    try {
+      const runs = await this.octokit.paginate(this.octokit.rest.actions.listWorkflowRunsForRepo, { ...this.repoRef, head_sha: sha, per_page: 100 });
+      return runs.map((r) => ({ name: r.name ?? `workflow run ${String(r.id)}`, state: checkRunState(r) }));
+    } catch (error) {
+      throw new GitHubError(
+        `CI of ${sha}: the token can read neither check runs nor workflow runs; grant the repository permission "Actions: Read" (${message(error)})`,
+      );
+    }
   }
 
   async merge(number: number, options: { method: "squash" | "merge" | "rebase"; sha: string; title?: string }): Promise<MergeResult> {

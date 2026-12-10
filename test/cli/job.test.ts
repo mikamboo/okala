@@ -73,6 +73,8 @@ describe("okala job", () => {
       process.chdir(h.repo.dir);
       await h.repo.write({ ".okala/config.yml": "owners: [mikamboo]\n" });
       await expect(spineFromEnvironment(".okala/config.yml")).rejects.toThrow(/OKALA_GITHUB_TOKEN/);
+      process.env.OKALA_GITHUB_TOKEN = "two words";
+      await expect(spineFromEnvironment(".okala/config.yml")).rejects.toThrow(/OKALA_GITHUB_TOKEN/);
       process.env.OKALA_GITHUB_TOKEN = "t";
       await expect(spineFromEnvironment(".okala/config.yml")).rejects.toThrow(/not a github.com remote/);
       await h.repo.git("remote", "set-url", "origin", "https://github.com/o/r.git");

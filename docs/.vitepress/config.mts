@@ -37,6 +37,7 @@ export default defineConfig({
           { text: "Configuration", link: "/configuration" },
           { text: "Commands and labels", link: "/commands" },
           { text: "Agent output contract", link: "/agent-output" },
+          { text: "GitHub token", link: "/github-token" },
           { text: "Manual test M2", link: "/testing-m2" },
         ],
       },

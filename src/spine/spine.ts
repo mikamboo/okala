@@ -28,6 +28,7 @@ import {
   isClean,
   mergeBase,
   pushBranch,
+  type RemoteAuth,
 } from "../io/git.js";
 import type { JobStore } from "../io/job-store.js";
 
@@ -40,7 +41,10 @@ export interface SpineDeps {
   /** Parent folder of the per-job worktrees. */
   readonly worktreesDir: string;
   readonly now: () => string;
+  /** Name of the remote-tracking refs (`origin/main`...). */
   readonly remote?: string;
+  /** URL and token of every fetch and push; git never uses ambient credentials. */
+  readonly remoteAuth: RemoteAuth;
 }
 
 export type OutcomeKind = "ok" | "refused" | "waiting";
@@ -167,7 +171,7 @@ export class Spine {
       await this.deps.store.create(job);
       await this.writeIssue(job, issue);
       await this.writeMeta(id, { pr: null, lastCommentId: await this.latestCommentId(issueNumber) });
-      await fetchRemote(this.deps.repoDir, this.remote);
+      await fetchRemote(this.deps.repoDir, this.remote, this.deps.remoteAuth);
       await addWorktree(this.deps.repoDir, this.worktree(id), this.branch(id), this.baseRef);
       await this.deps.github.addLabels(issueNumber, [STATUS_LABEL.intake ?? "status/intake"]);
       return { kind: "ok", line: `ok ${id} intake worktree=${this.worktree(id)}` };
@@ -238,12 +242,12 @@ export class Spine {
       if (await this.onHold(job, meta.pr)) throw new Escalate(`the PR is on hold (${HOLD_LABEL})`, "g3");
 
       const tree = this.worktree(id);
-      await fetchRemote(tree, this.remote);
+      await fetchRemote(tree, this.remote, this.deps.remoteAuth);
       let pushed = false;
       if (!(await isAncestor(tree, this.baseRef, "HEAD"))) {
         const merged = await mergeBase(tree, this.baseRef);
         if (!merged.merged) throw new Escalate(`${this.config.baseBranch} moved and conflicts with the branch; resolve it by hand`);
-        await pushBranch(tree, this.remote, this.branch(id));
+        await pushBranch(tree, this.remote, this.branch(id), this.deps.remoteAuth);
         pushed = true;
         const result = await this.runGate(job);
         if (result.verdict === "FAIL") throw new Escalate(`after syncing with ${this.config.baseBranch}: ${result.summary}`);
@@ -454,7 +458,7 @@ export class Spine {
           return this.escalation(job, { gate: "g3", reason: `approver: ${approver.meta.question ?? "escalated"}` }, `The approver wants your decision (G3): ${approver.meta.question ?? ""}\n\n${bullets(approver)}\n\nMerge the PR yourself, or reply **/revise <feedback>**.`);
         }
         const tree = this.worktree(id);
-        await fetchRemote(tree, this.remote);
+        await fetchRemote(tree, this.remote, this.deps.remoteAuth);
         const changesSet = await collectChangeSet(tree, this.baseRef);
         const violations = evaluateGuards(changesSet, { protectedPaths: this.config.protectedPaths, maxChangedLines: this.config.merge.maxChangedLines }).map((v) => v.message);
         const meta = await this.readMeta(id);
@@ -488,9 +492,9 @@ export class Spine {
   private async publish(job: Job, build: AgentOutput): Promise<Outcome> {
     const tree = this.worktree(job.id);
     if (!(await isClean(tree))) throw new Refused(`the worktree of ${job.id} has uncommitted changes; the builder must commit`);
-    await fetchRemote(tree, this.remote);
+    await fetchRemote(tree, this.remote, this.deps.remoteAuth);
     if (!(await hasChanges(tree, this.baseRef))) throw new Escalate("the builder reported READY but the branch changes nothing");
-    await pushBranch(tree, this.remote, this.branch(job.id));
+    await pushBranch(tree, this.remote, this.branch(job.id), this.deps.remoteAuth);
     const meta = await this.readMeta(job.id);
     if (meta.pr === null) {
       const issue = await this.deps.github.getIssue(job.issue);
@@ -510,7 +514,7 @@ export class Spine {
 
   private async runGate(job: Job): Promise<{ verdict: "PASS" | "FAIL"; summary: string }> {
     const tree = this.worktree(job.id);
-    await fetchRemote(tree, this.remote);
+    await fetchRemote(tree, this.remote, this.deps.remoteAuth);
     const result = await runChecksGate({
       worktree: tree,
       baseRef: this.baseRef,
