@@ -204,6 +204,10 @@ Nothing is left on GitHub: `create` pushes no branch and adds the `status/intake
 
 **`refused issue-N: issue-N is waiting (needs-human)` where the table expects no gate** (scenario 1, for example). The spine paused the job and said why in a comment on the issue: `okala paused this job: <reason>`. Usual reasons in M2: `the builder reported READY but the branch changes nothing` (`commit_in` was skipped), or `invalid agent output` (an `af` line with a typo). To resume, comment **`/retry`** on the issue (from an owner account), then run `okala job sync`: the job goes back to build **in the next round**, so the builder files of the following steps move to `round-2/` (`af issue-1 round-2/build.md …`, `round-2/review-code.md`, `round-2/approve.md`). To start over instead: `okala job reject issue-1 --reason "M2 restart"`, then open a new issue and use its number.
 
+**You removed `needs-human` (or another okala label) by hand on GitHub.** Nothing breaks, and nothing changes: labels only display the state. The state lives in `$J/<job>/job.json`, so the job stays paused and keeps refusing moves. Resume with a command on the issue (`/retry`, `/revise …`, or `/approve` at G1/G2) and `okala job sync`; okala puts the right labels back.
+
+**Which round am I in?** `okala job summary` prints `round=N`. Builder, review and approve files go to `round-N/`. Every `/retry` or `/revise` back to build starts a new round, even when only a reviewer file was wrong: rewrite `round-N/build.md`, then redo the gate, review and approve steps under the same `round-N/`.
+
 ## Cleanup
 
 ```bash
