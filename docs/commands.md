@@ -35,7 +35,7 @@ This comment sends a two-line feedback, then puts the PR on hold.
 
 ## Spine commands (`okala job …`)
 
-The orchestrator moves jobs only through these commands; you can run them by hand too (that is how the [manual test](testing-m2.md) works). They run as the OS user `okala`, need `OKALA_GITHUB_TOKEN`, and work on the repository in the current directory (`origin` must be a github.com remote). Each prints one line per result and exits `0` (ok or waiting), `3` (refused by the spine, with the reason) or `1` (unexpected error).
+The orchestrator moves jobs only through these commands; you can run them by hand too (that is how the [manual test](testing-m2.md) works). They run as the OS user `okala`, need [`OKALA_GITHUB_TOKEN`](github-token.md), and work on the repository in the current directory (`origin` must be a github.com remote). Each prints one line per result and exits `0` (ok or waiting), `3` (refused by the spine, with the reason) or `1` (unexpected error).
 
 | Command | What it does |
 |---|---|

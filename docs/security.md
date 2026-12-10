@@ -15,8 +15,9 @@ okala runs autonomous agents on your code with write access to your repository. 
 ## Tokens
 
 - **Claude never holds a GitHub token.** The token is readable only by the OS user `okala`. Agents run as `okala-agent`, which can call the spine only through a narrow `sudo` rule (`okala job …`), so it can trigger legal transitions and nothing else.
+- **git uses the factory token, and only it.** Every fetch and push targets `https://github.com/<owner>/<repo>.git` with okala's own credential helper, after clearing every helper from the git config; ssh keys, `gh` logins and keychains of the OS user are never used. Repository hooks are off and prompts are disabled while the token is in git's environment, and no other git command sees the token. *(core)*
 - Only the spine pushes, and only to `agent/*` branches. Only the spine merges, and only at the commit it checked (`sha` pinned on the merge call), so a push after the gate cannot slip in.
-- v0.1.0 uses a fine-grained personal access token scoped to one repository. A GitHub App (`okala[bot]`, short-lived tokens, separate identity) is planned for phase 2.
+- v0.1.0 uses a fine-grained personal access token scoped to one repository, read from `OKALA_GITHUB_TOKEN`: permissions, setup and caveats in [GitHub token](github-token.md). It is never a GitHub Actions secret. A GitHub App (`okala[bot]`, short-lived tokens, separate identity) is planned for phase 2.
 
 ## Claude Code harness
 
@@ -31,6 +32,8 @@ okala runs autonomous agents on your code with write access to your repository. 
 - Deploy. okala stops at the merge. If your base branch deploys on merge, add a release gate first (see [Concepts](concepts.md#gates)).
 
 ## Residual risks
+
+- The personal token acts as you: okala's comments, PRs and merges carry your identity until the GitHub App lands. Anyone who reads the token can write to its repository until it expires; keep it short-lived and revoke it at the first doubt.
 
 - On a private repository without GitHub Pro, branch protection is unavailable: "only okala merges, after the gates" is enforced by design, not by GitHub. With branch protection, require the `okala/checks` status on the base branch.
 - An agent can still write bad code that passes your checks and the reviewers. Your checks and the approver's escalation rules are the safety net; start with `concurrency: 1` and read every merged PR until you trust the factory.

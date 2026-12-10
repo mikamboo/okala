@@ -10,7 +10,7 @@ Time: about one hour. Where: WSL, on the `okala-sandbox` repository.
 
 ### 0.1 A token for the factory
 
-Create a [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new) limited to `mikamboo/okala-sandbox`, expiring in 7 days, with these repository permissions:
+Create a [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new) limited to `mikamboo/okala-sandbox`, expiring in 7 days, with these repository permissions (why each one, and the caveats: [GitHub token](github-token.md)):
 
 | Permission | Access |
 |---|---|
@@ -20,6 +20,8 @@ Create a [fine-grained personal access token](https://github.com/settings/person
 | Commit statuses | Read and write |
 | Checks | Read (if offered) |
 | Metadata | Read (mandatory) |
+
+The spine fetches and pushes with this token only, never with your own git credentials: a push it is not allowed to make fails, even if your ssh key or `gh` login could make it.
 
 ### 0.2 Build okala
 

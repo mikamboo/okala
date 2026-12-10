@@ -4,6 +4,7 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 
 | # | Date | Decision | Status |
 |---|---|---|---|
+| 019 | 2026-12-10 | git fetch and push use the factory token only, never the OS user's credentials | Accepted |
 | 018 | 2026-12-09 | Docs site with VitePress on GitHub Pages, built from `docs/` as is | Accepted |
 | 017 | 2026-12-08 | Owners can reject a job at any stage; rejection never needs a routing decision | Accepted |
 | 016 | 2026-12-08 | `okala job advance` decides the target from evidence; agents never name the next stage | Accepted |
@@ -24,6 +25,11 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 | 001 | 2026-11-29 | Labels and commands follow Kubernetes/Prow conventions | Accepted |
 
 ---
+
+### 019 · git credentials
+- **Decision:** the spine fetches and pushes to `https://github.com/<owner>/<repo>.git` with `OKALA_GITHUB_TOKEN` through its own credential helper, after clearing every configured helper. Hooks are off and prompts disabled during those calls; every other git command runs without the token in its environment. Completes 004.
+- **Why:** `git push origin` used whatever the OS user had (ssh key, `gh`, keychain), often a credential far wider than the one-repository token. The token boundary of 004 only holds if the token is the spine's *only* way to GitHub.
+- **Cost:** the remote must be reachable over https; `origin` may still be ssh, it only names the repository. The token sits in git's environment during fetch and push, so hooks are disabled there.
 
 ### 018 · Docs site
 - **Decision:** publish `docs/` with VitePress (a pnpm dev dependency) to GitHub Pages through an Actions workflow on `main`. The Markdown files stay the source and stay readable on GitHub; `docs/README.md` is the home page. Links that leave `docs/` point to github.com.

@@ -46,7 +46,9 @@ export async function harness(configYaml = ""): Promise<Harness> {
   const config = parseConfig(`owners: [mikamboo]\n${configYaml}`);
   let tick = 0;
   const now = (): string => new Date(Date.UTC(2026, 11, 9, 8, 0, tick++)).toISOString();
-  const spine = new Spine({ config, store, github, repoDir: repo.dir, worktreesDir, now });
+  // The fixture remote is a local bare repo: the credential helper is never asked, but every fetch and push
+  // still goes through the authenticated path, as in production.
+  const spine = new Spine({ config, store, github, repoDir: repo.dir, worktreesDir, now, remoteAuth: { url: bare, token: "test-token" } });
 
   const commitIn = async (cwd: string, files: Record<string, string>, message: string): Promise<void> => {
     for (const [path, content] of Object.entries(files)) {

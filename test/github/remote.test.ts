@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseGitHubRemote } from "../../src/github/remote.js";
+import { githubHttpsUrl, parseGitHubRemote } from "../../src/github/remote.js";
 
 describe("parseGitHubRemote", () => {
   it.each([
@@ -15,5 +15,11 @@ describe("parseGitHubRemote", () => {
   it("refuses other hosts and shapes", () => {
     expect(() => parseGitHubRemote("https://gitlab.com/o/r.git")).toThrow(/not a github.com remote/);
     expect(() => parseGitHubRemote("/tmp/bare")).toThrow(/not a github.com remote/);
+  });
+});
+
+describe("githubHttpsUrl", () => {
+  it("builds the canonical https URL the spine pushes to, whatever the origin shape", () => {
+    expect(githubHttpsUrl({ owner: "mikamboo", repo: "okala.sandbox" })).toBe("https://github.com/mikamboo/okala.sandbox.git");
   });
 });

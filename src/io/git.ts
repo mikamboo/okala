@@ -11,9 +11,60 @@ export class GitError extends Error {
 
 const MAX_BUFFER = 64 * 1024 * 1024;
 
-export async function git(cwd: string, args: readonly string[]): Promise<string> {
+/** The factory token as `okala job` reads it. Never handed to a git child process. */
+export const FACTORY_TOKEN_ENV = "OKALA_GITHUB_TOKEN";
+/** The variable the credential helper reads; set only for authenticated fetch and push. */
+const GIT_TOKEN_ENV = "OKALA_GIT_TOKEN";
+
+/**
+ * How the spine reaches GitHub over git: the canonical https URL of the
+ * repository and the factory's token. Every fetch and push goes through it, so
+ * git never falls back to the OS user's own credentials (ssh keys, `gh`,
+ * a keychain) and never reaches a URL the repository's config chose.
+ */
+export interface RemoteAuth {
+  readonly url: string;
+  readonly token: string;
+}
+
+/**
+ * Answers `get` with the token from the environment; ignores `store` and
+ * `erase`. Only the variable's name is on the command line, never its value.
+ */
+const CREDENTIAL_HELPER = `!f() { test "$1" = get || exit 0; echo username=x-access-token; echo "password=$${GIT_TOKEN_ENV}"; }; f`;
+
+/** A GitHub token is one printable word: whitespace or a newline could inject credential fields. */
+export function isWellFormedToken(token: string): boolean {
+  return /^[\x21-\x7e]+$/.test(token);
+}
+
+/** The environment of every git child: the caller's, minus any okala token. */
+function gitEnv(): NodeJS.ProcessEnv {
+  return Object.fromEntries(
+    Object.entries(process.env).filter(([name]) => name !== FACTORY_TOKEN_ENV && name !== GIT_TOKEN_ENV),
+  );
+}
+
+/**
+ * The git arguments and environment of an authenticated call. The empty
+ * `credential.helper` clears every helper from the system, global and
+ * repository config before okala's own is added; `core.hooksPath=/dev/null`
+ * keeps repository hooks from running while the token is in the environment;
+ * `GIT_TERMINAL_PROMPT=0` turns a refused token into an error, not a prompt.
+ */
+export function remoteAuthOptions(auth: RemoteAuth): { args: string[]; env: NodeJS.ProcessEnv } {
+  if (!isWellFormedToken(auth.token)) {
+    throw new GitError("refusing to reach the remote: the GitHub token is empty or malformed");
+  }
+  return {
+    args: ["-c", "credential.helper=", "-c", `credential.helper=${CREDENTIAL_HELPER}`, "-c", "core.hooksPath=/dev/null"],
+    env: { ...gitEnv(), [GIT_TOKEN_ENV]: auth.token, GIT_TERMINAL_PROMPT: "0", GIT_ASKPASS: "", SSH_ASKPASS: "" },
+  };
+}
+
+export async function git(cwd: string, args: readonly string[], env: NodeJS.ProcessEnv = gitEnv()): Promise<string> {
   try {
-    const { stdout } = await exec("git", [...args], { cwd, maxBuffer: MAX_BUFFER, encoding: "utf8" });
+    const { stdout } = await exec("git", [...args], { cwd, env, maxBuffer: MAX_BUFFER, encoding: "utf8" });
     return stdout;
   } catch (error) {
     const stderr = (error as { stderr?: unknown }).stderr;
@@ -65,8 +116,13 @@ export async function collectChangeSet(cwd: string, base: string, head = "HEAD")
   return { files, manifests };
 }
 
-export async function fetchRemote(cwd: string, remote: string): Promise<void> {
-  await git(cwd, ["fetch", "--quiet", "--prune", remote]);
+/**
+ * Fetches every branch of `auth.url` into `refs/remotes/<remote>/*`, as
+ * `git fetch <remote>` would, but with the factory's credentials only.
+ */
+export async function fetchRemote(cwd: string, remote: string, auth: RemoteAuth): Promise<void> {
+  const { args, env } = remoteAuthOptions(auth);
+  await git(cwd, [...args, "fetch", "--quiet", "--prune", auth.url, `+refs/heads/*:refs/remotes/${remote}/*`], env);
 }
 
 /** Creates (or resets) `branch` at `startRef` in a new worktree at `path`. */
@@ -98,10 +154,16 @@ export async function isAncestor(cwd: string, ancestor: string, descendant: stri
   }
 }
 
-/** Pushes HEAD to `refs/heads/<branch>`; okala only ever pushes `agent/*`. */
-export async function pushBranch(cwd: string, remote: string, branch: string): Promise<void> {
+/**
+ * Pushes HEAD to `refs/heads/<branch>` of `auth.url` with the factory's
+ * credentials, then records it under `refs/remotes/<remote>/<branch>`.
+ * okala only ever pushes `agent/*`.
+ */
+export async function pushBranch(cwd: string, remote: string, branch: string, auth: RemoteAuth): Promise<void> {
   if (!branch.startsWith("agent/")) throw new GitError(`okala pushes only agent/* branches, not ${branch}`);
-  await git(cwd, ["push", "--quiet", remote, `HEAD:refs/heads/${branch}`]);
+  const { args, env } = remoteAuthOptions(auth);
+  await git(cwd, [...args, "push", "--quiet", auth.url, `HEAD:refs/heads/${branch}`], env);
+  await git(cwd, ["update-ref", `refs/remotes/${remote}/${branch}`, "HEAD"]);
 }
 
 /** Merges `ref` into the current branch; on conflict, aborts and reports it. */

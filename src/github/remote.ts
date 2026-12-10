@@ -8,3 +8,11 @@ export function parseGitHubRemote(url: string): { owner: string; repo: string } 
   }
   return { owner: match[1], repo: match[2] };
 }
+
+/**
+ * The canonical https URL of a repository. The spine fetches and pushes here
+ * with its own token, whatever URL (ssh, embedded credentials...) `origin` has.
+ */
+export function githubHttpsUrl({ owner, repo }: { owner: string; repo: string }): string {
+  return `https://github.com/${owner}/${repo}.git`;
+}

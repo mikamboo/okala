@@ -8,8 +8,8 @@ import type { Command } from "commander";
 import { DEFAULT_CONFIG_PATH, loadConfig } from "../config/load.js";
 import { STAGES, type Stage } from "../core/types.js";
 import { OctokitGitHub } from "../github/octokit.js";
-import { parseGitHubRemote } from "../github/remote.js";
-import { git } from "../io/git.js";
+import { githubHttpsUrl, parseGitHubRemote } from "../github/remote.js";
+import { FACTORY_TOKEN_ENV, git, isWellFormedToken } from "../io/git.js";
 import { jobStore } from "../io/job-store.js";
 import { Spine, type Outcome } from "../spine/spine.js";
 
@@ -27,17 +27,22 @@ export interface JobIo {
 /** Builds the spine for the repository in the current directory. */
 export async function spineFromEnvironment(configPath: string): Promise<Spine> {
   const config = await loadConfig(configPath);
-  const token = process.env.OKALA_GITHUB_TOKEN;
-  if (token === undefined || token.trim() === "") {
-    throw new UsageError("OKALA_GITHUB_TOKEN is not set; the spine needs the factory's GitHub token");
+  const token = process.env[FACTORY_TOKEN_ENV]?.trim() ?? "";
+  if (token === "") {
+    throw new UsageError(`${FACTORY_TOKEN_ENV} is not set; the spine needs the factory's GitHub token`);
+  }
+  if (!isWellFormedToken(token)) {
+    throw new UsageError(`${FACTORY_TOKEN_ENV} is malformed: a GitHub token is one word without spaces`);
   }
   const repoDir = process.cwd();
-  const { owner, repo } = parseGitHubRemote(await git(repoDir, ["remote", "get-url", "origin"]));
+  const remote = parseGitHubRemote(await git(repoDir, ["remote", "get-url", "origin"]));
+  const { owner, repo } = remote;
   const store = jobStore({ home: homedir(), owner, repo });
   return new Spine({
     config,
     store,
-    github: new OctokitGitHub({ owner, repo, token: token.trim() }),
+    github: new OctokitGitHub({ owner, repo, token }),
+    remoteAuth: { url: githubHttpsUrl(remote), token },
     repoDir,
     worktreesDir: join(store.root, "worktrees"),
     now: () => new Date().toISOString(),
