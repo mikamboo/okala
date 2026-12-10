@@ -4,7 +4,7 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 
 | # | Date | Decision | Status |
 |---|---|---|---|
-| 021 | 2026-12-10 | A paused job resumes at the step where it stopped when nothing about the code was judged ([draft](proposals/021-resume-in-place.md)) | Proposed |
+| 021 | 2026-12-10 | A paused job resumes at the step where it stopped when nothing about the code was judged | Accepted |
 | 020 | 2026-12-10 | With a fine-grained token, CI is read from commit statuses and Actions workflow runs | Accepted |
 | 019 | 2026-12-10 | git fetch and push use the factory token only, never the OS user's credentials | Accepted |
 | 018 | 2026-12-09 | Docs site with VitePress on GitHub Pages, built from `docs/` as is | Accepted |
@@ -28,10 +28,10 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 
 ---
 
-### 021 · Resume in place (proposed)
-- **Proposal:** `/retry` resumes a paused job at the stage where it stopped, in the same round, when the pause says nothing about the code (an invalid agent file, an empty build, a merge blocked by a hold, CI or GitHub). Otherwise it goes back to build in a new round, as today. A resume past the gate requires the HEAD the gate passed on. Options and analysis: [draft record](proposals/021-resume-in-place.md).
+### 021 · Resume in place
+- **Decision:** option C of the [study](proposals/021-resume-in-place.md). `/retry` resumes a paused job at the stage where it stopped, in the same round, when the pause says nothing about the code (an invalid agent file, an empty build, a merge blocked by a hold, CI or GitHub). Otherwise it goes back to build in a new round, as before. The spine records a typed cause with every non-gate pause, and the pause comment says what `/retry` will do. The gate records the commit it passed (`gatedSha`); nothing moves past the gate, merge included, on another HEAD. A job paused before build goes back to that stage, never to build. Rejected: keeping `/retry` as is (a typo cost a round and counted toward `max_rounds`), and a separate `/resume` (two near-synonyms for a decision the evidence already makes, and Prow's `/retry` already means re-running what failed).
 - **Why:** in M2, one malformed reviewer file cost a full round. The study also found that an invalid `spec.md` or `design.md` followed by `/retry` skips G1/G2, and that an invalid `intake.md` can only be rejected.
-- **Status:** waiting for the owner's choice between options A, B and C.
+- **Cost:** `/retry`'s outcome depends on the cause, so the comment must say it; `job.json` gains two optional fields. Jobs paused before this change have no recorded cause: `/retry` restarts them like `/revise`, at the stage they paused before build, else in a new build round.
 
 ### 020 · Reading CI with a personal token
 - **Decision:** `ciState` reads commit statuses and check runs; when the check-runs API answers `403` (it serves GitHub App tokens only, and fine-grained tokens have no "Checks" permission), it reads the commit's GitHub Actions workflow runs instead, with `Actions: Read`. If that fails too, it errors; it never treats unreadable CI as green.

@@ -1,6 +1,6 @@
-# 021 · Resume a paused job at the step where it stopped (draft)
+# 021 · Resume a paused job at the step where it stopped
 
-**Status:** Proposed, waiting for the owner's choice. Nothing here is implemented. Once an option is chosen, the decision log gets entry 021 as Accepted and the implementation follows, test first.
+**Status:** Accepted on 2026-12-10: option C, implemented. This page keeps the study behind [decision 021](../decisions.md). Where the implementation differs from the design below, the code and `docs/commands.md` are right.
 
 ## The problem
 
@@ -107,7 +107,7 @@ readonly gatedSha?: string;    // HEAD the last PASS gate ran on, cleared when a
 **Spine**
 
 - Every `Escalate` and `ContractError` site passes its cause. `ContractError` gets the file path (`agentFile` knows it).
-- `/retry` re-validates the evidence that caused the pause before resuming. If the file now parses, it is kept. If it is still invalid, it moves to `history/<round>/<name>.<comment-id>.invalid.md`, so the orchestrator re-runs that agent. For `no-diff`, `build.md` moves aside the same way if the branch still changes nothing.
+- `/retry` re-validates the evidence that caused the pause before resuming. If the file now parses, it is kept. If it is still invalid, it moves to `history/<round>/<name>.<timestamp>.invalid.md`, so the orchestrator re-runs that agent. For `no-diff`, `build.md` moves aside the same way if the branch still changes nothing.
 - `merge` refuses with an escalation when `HEAD !== gatedSha`. A gate run after syncing with the base updates `gatedSha`.
 
 **Audit trail.** The transition reason reads `resumed at review by /retry from @owner (cause invalid-output: round-1/review-code.md)`. The archived file keeps the bad version. The comment that resumed the job is identified by its id. Nothing is appended to `feedback.md` for a resume in place, because no agent needs guidance.
@@ -124,8 +124,8 @@ readonly gatedSha?: string;    // HEAD the last PASS gate ran on, cleared when a
 4. `src/spine/spine.ts`: causes at every escalation, the `/retry` handler, the `gatedSha` write and check.
 5. Docs in the same PR: `commands.md`, `concepts.md` (round definition), `testing-m2.md` (drop the "redo round 2" workaround), `decisions.md` entry 021 Accepted, `CHANGELOG.md`.
 
-## Open questions for the owner
+## Outcome
 
-1. Option A, B or C?
-2. Should the two bug fixes ship first in their own small PR? Recommended: they weaken G1/G2 today.
-3. G3 out of scope: should `/approve` at G3 mean "merge anyway"? Today only a manual merge or `/revise` gets out.
+1. Option C chosen.
+2. The two bug fixes shipped in the same PR, as separate commits.
+3. Still open: should `/approve` at G3 mean "merge anyway"? Today only a manual merge or `/revise` gets out.
