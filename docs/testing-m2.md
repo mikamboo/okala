@@ -119,7 +119,7 @@ Open issue **Add a slugify helper** with label `okala` (#2).
 | Comment `/revise Keep it under 20 lines.` then `okala job sync` | `ok issue-2 design (revise → design)`. `okala job feedback issue-2` shows `feedback.md` |
 | `okala job advance issue-2` (design.md is still there) | `needs-human (g2)` again |
 | Comment `/approve`, then `okala job sync` | `ok issue-2 build (G2 approved)` |
-| `okala job reject issue-2 --reason "M2 done"` | `ok issue-2 rejected` |
+| `okala job reject issue-2 --reason "M2 done"` | `ok issue-2 rejected`, comment "okala closed this job: M2 done.". The issue **stays open** (no PR yet at this stage): close it by hand |
 
 ## 3. Protected path fails the gate
 

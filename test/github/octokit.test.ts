@@ -162,6 +162,15 @@ describe("OctokitGitHub", () => {
     expect(calls.filter((c) => c.path === "/graphql")).toHaveLength(1);
   });
 
+  it("closes a pull request without merging it", async () => {
+    const { github, calls } = adapter([on("PATCH", /\/pulls\/5$/, 200, rawPull({ state: "closed" }))]);
+    await github.closePullRequest(5);
+    expect(calls[0]).toMatchObject({ method: "PATCH", path: "/repos/o/r/pulls/5", body: { state: "closed" } });
+
+    const broken = adapter([on("PATCH", /\/pulls\/5$/, 403, { message: "Resource not accessible" })]);
+    await expect(broken.github.closePullRequest(5)).rejects.toThrow(GitHubError);
+  });
+
   it("publishes okala/checks and truncates long descriptions", async () => {
     const { github, calls } = adapter([on("POST", /\/statuses\/abc$/, 201, {})]);
     await github.setCommitStatus("abc", "failure", "x".repeat(200));

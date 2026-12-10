@@ -176,6 +176,11 @@ export class FakeGitHub implements GitHubPort {
     return { ...pr };
   }
 
+  async closePullRequest(number: number): Promise<void> {
+    this.requirePull(number).state = "closed";
+    this.log.push(`close #${String(number)}`);
+  }
+
   async markReadyForReview(number: number): Promise<void> {
     this.requirePull(number).draft = false;
     this.log.push(`ready #${String(number)}`);

@@ -271,6 +271,21 @@ describe("spine scenarios", () => {
     expect(await c.spine.sync()).toEqual(["ok issue-1 rejected"]);
   });
 
+  it("closes the job's open pull request when it rejects the job", async () => {
+    const h = await harness();
+    await startJob(h);
+    await acceptAs(h, "low", "chore");
+    await h.agent(ID, "spec.md", "agent: spec-writer");
+    expect((await h.spine.advance(ID)).line).toBe("ok issue-1 build");
+    await buildAndReview(h);
+    expect(h.github.pulls.get(2)?.state).toBe("open");
+
+    expect((await h.spine.reject(ID, "M2 done")).line).toBe("ok issue-1 rejected");
+    expect(h.github.pulls.get(2)?.state).toBe("closed");
+    expect(h.github.log).toContain("close #2");
+    expect(h.github.issues.get(1)?.state).toBe("open");
+  });
+
   it("re-routes on /risk before build and refuses after", async () => {
     const h = await harness();
     await startJob(h);

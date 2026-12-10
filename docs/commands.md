@@ -11,7 +11,7 @@ Type them in a comment on the issue or its PR. Status: **available** through `ok
 | `/hold` | Adds `do-not-merge/hold`: okala will not merge the PR. |
 | `/hold cancel` | Removes the hold. |
 | `/retry` | Restarts a job that okala paused after a failure (blocked builder, failed CI, max rounds): back to build with a note in `feedback.md`. |
-| `/reject <reason>` | Ends the job and closes its PR. The reason is required. |
+| `/reject <reason>` | Ends the job and closes its PR, if one is open. The issue stays open: close it yourself, or work on it by hand. The reason is required. |
 | `/risk low\|medium\|high` | Corrects the risk rated by intake; the job is re-routed. Only after intake and before build. |
 | `/kind feature\|bug\|chore\|docs` | Corrects the kind. |
 
@@ -47,7 +47,7 @@ The orchestrator moves jobs only through these commands; you can run them by han
 | `okala job merge <id>` | G3: syncs with the base (escalates on conflict), re-runs the gate, waits for CI (`waiting …`), marks the PR ready and merges at the checked commit. |
 | `okala job sync` | For every active job: owner commands, author replies to `needs-info`, PRs merged by hand, issues closed. |
 | `okala job feedback <id>` | Says where the owner feedback (`feedback.md`) for a job is. |
-| `okala job reject <id> --reason <text>` | Ends a job. |
+| `okala job reject <id> --reason <text>` | Ends a job, as `/reject` does: comments, closes its open PR, leaves the issue open. |
 | `okala job summary` | Every job with stage, round and cost. |
 
 ### Where agents write

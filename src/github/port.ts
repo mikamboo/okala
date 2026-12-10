@@ -73,6 +73,8 @@ export interface GitHubPort {
   getPullRequest(number: number): Promise<PullRequest>;
   createPullRequest(input: { head: string; base: string; title: string; body: string; draft: boolean }): Promise<PullRequest>;
   markReadyForReview(number: number): Promise<void>;
+  /** Closes a pull request without merging it. */
+  closePullRequest(number: number): Promise<void>;
   setCommitStatus(sha: string, state: CommitState, description: string, context?: string): Promise<void>;
   /** CI on a commit, ignoring okala's own `okala/checks` status. */
   ciState(sha: string): Promise<CiState>;
