@@ -225,6 +225,18 @@ Nothing is left on GitHub: `create` pushes no branch and adds the `status/intake
 
 **`fatal: not a git repository` from `commit_in`.** The job has no worktree: `okala job create` was not run for that number, or the issue has another number (see "Issue numbers shift"). With the old helper, `commit_in` also left a stray folder: remove it (`rm -rf "$WT/issue-3"`, only if `okala job summary` does not list `issue-3`), re-run section 0.4 for the new helper, then create the job with the right number.
 
+**`refused issue-N: issue-N is needs-human, not intake` after a bad `intake.md`.** An invalid intake file (a typo such as `risk: lo`) paused the job before any routing decision. Today neither `okala job route` nor `/retry` can resume it (`/retry` answers `no routing decision`), so delete the job and create it again with the same number:
+
+```bash
+cd ~/m2/okala-sandbox
+git worktree remove --force "$WT/issue-N" && git worktree prune
+git branch -D agent/issue-N
+rm -rf "$J/issue-N"
+okala job create N               # then write intake.md again, without the typo
+```
+
+Remove the leftover `needs-human` label from the issue by hand. A proper way to resume in place is being designed (decision 021, proposed).
+
 ## Cleanup
 
 ```bash
