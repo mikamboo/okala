@@ -7,7 +7,7 @@
  * persist the returned job, never to this module.
  */
 import { Refused } from "./errors.js";
-import type { GateId, Kind, RouteDecision, Stage } from "./types.js";
+import { RESUMABLE_CAUSES, type GateId, type Kind, type Pause, type PauseCause, type RouteDecision, type Stage } from "./types.js";
 
 export { Refused };
 
@@ -35,6 +35,10 @@ export interface Job {
   readonly approvals: { readonly g1?: true; readonly g2?: true };
   /** The human gate a `needs-human` job is waiting on, if any. */
   readonly pendingGate: GateId | null;
+  /** Where and why a `needs-human` job paused outside a human gate (decision 021). */
+  readonly pause?: Pause;
+  /** The commit the last passing gate ran on; nothing past the gate moves on another one. */
+  readonly gatedSha?: string;
   /** API-equivalent cost of every agent run so far, in USD. */
   readonly costUsd: number;
   readonly createdAt: string;
@@ -65,6 +69,14 @@ export interface Evidence {
   readonly feedback?: boolean;
   /** Escalate at this human gate. */
   readonly gate?: GateId;
+  /** Why the spine pauses the job, when it is not a human gate. */
+  readonly cause?: PauseCause;
+  /** The agent file behind an `invalid-output` pause. */
+  readonly file?: string;
+  /** `/retry` asked to resume at the stage where the job paused. */
+  readonly resume?: boolean;
+  /** HEAD of the job worktree, read by the caller. */
+  readonly headSha?: string;
   readonly reason?: string;
   readonly rejectReason?: string;
 }
@@ -90,13 +102,19 @@ const TRANSITIONS: Readonly<Record<Stage, readonly Stage[]>> = {
   review: ["approve", "build"],
   approve: ["merging"],
   merging: [],
-  "needs-human": ["spec", "design", "build", "rejected"],
+  "needs-human": ["intake", "spec", "design", "build", "gate", "review", "approve", "merging", "rejected"],
   merged: [],
   rejected: [],
 };
 
 /** The stage at which each human gate is checked. */
 const GATE_STAGE: Readonly<Record<GateId, Stage>> = { g1: "spec", g2: "design", g3: "approve" };
+
+/** Stages that act on gated code: a resume there needs HEAD to be the gated commit. */
+const PAST_GATE: ReadonlySet<Stage> = new Set<Stage>(["review", "approve", "merging"]);
+
+/** Stages before any code exists: feedback after a pause there goes back to them, never to build. */
+const PRE_BUILD: ReadonlySet<Stage> = new Set<Stage>(["intake", "spec", "design"]);
 
 /** Stages that are always reachable, regardless of budget. */
 const BUDGET_EXEMPT: ReadonlySet<Stage> = new Set<Stage>(["needs-human", "merged", "rejected"]);
@@ -125,9 +143,15 @@ function requireRouting(job: Job): RouteDecision {
   return job.routing ?? refuse(`${job.id} has no routing decision; run \`okala job route\` first`);
 }
 
-type Patch = Partial<Pick<Job, "round" | "routing" | "approvals" | "pendingGate">> & {
+type Patch = Partial<Pick<Job, "round" | "routing" | "approvals" | "pendingGate" | "pause" | "gatedSha">> & {
   readonly reason?: string;
+  /** Optional fields to remove from the job. */
+  readonly drop?: readonly ("pause" | "gatedSha")[];
 };
+
+function short(sha: string | undefined): string {
+  return sha?.slice(0, 7) ?? "unknown";
+}
 
 function checkEscalation(job: Job, evidence: Evidence): Patch {
   if (evidence.gate !== undefined) {
@@ -141,7 +165,60 @@ function checkEscalation(job: Job, evidence: Evidence): Patch {
   }
   const reason = evidence.reason?.trim();
   if (reason === undefined || reason === "") refuse("escalating to needs-human needs a reason or a gate");
-  return { pendingGate: null, reason };
+  if (evidence.cause === undefined || job.stage === "needs-human") return { pendingGate: null, reason };
+  const pause: Pause = evidence.file === undefined
+    ? { at: job.stage, cause: evidence.cause }
+    : { at: job.stage, cause: evidence.cause, file: evidence.file };
+  return { pendingGate: null, pause, reason };
+}
+
+/** The stage a `needs-human` job paused at: its recorded pause, else its last move into needs-human. */
+export function pausedAt(job: Job): Stage | undefined {
+  if (job.stage !== "needs-human") return undefined;
+  if (job.pause !== undefined) return job.pause.at;
+  return [...job.history].reverse().find((t) => t.to === "needs-human" && t.from !== "needs-human")?.from;
+}
+
+/** Where `/revise` sends a waiting job: its gate's stage, the stage it paused at before build, else build. */
+export function reviseTarget(job: Job): Stage {
+  if (job.pendingGate === "g1") return "spec";
+  if (job.pendingGate === "g2") return "design";
+  const at = pausedAt(job);
+  return at !== undefined && PRE_BUILD.has(at) ? at : "build";
+}
+
+export type RetryPlan =
+  | { readonly kind: "resume"; readonly to: Stage }
+  | { readonly kind: "rebuild"; readonly to: Stage; readonly why: string };
+
+/**
+ * What `/retry` does for a job paused outside a human gate (decision 021):
+ * resume at the stage where it stopped when the cause says nothing about the
+ * code and, past the gate, HEAD is still the gated commit; otherwise restart
+ * like `/revise` (a new build round, or the planning stage it paused at).
+ */
+export function retryPlan(job: Job, headSha?: string): RetryPlan {
+  if (job.stage !== "needs-human" || job.pendingGate !== null) refuse("nothing failed; use /approve or /revise at a gate");
+  const pause = job.pause;
+  if (pause !== undefined && RESUMABLE_CAUSES.has(pause.cause)) {
+    if (!PAST_GATE.has(pause.at) || (job.gatedSha !== undefined && headSha === job.gatedSha)) {
+      return { kind: "resume", to: pause.at };
+    }
+    return { kind: "rebuild", to: "build", why: "HEAD moved since the gate passed" };
+  }
+  const why = pause === undefined ? "no recorded pause" : `${pause.cause} is a verdict on the code`;
+  return { kind: "rebuild", to: reviseTarget(job), why };
+}
+
+function checkResume(job: Job, to: Stage, evidence: Evidence): Patch {
+  if (job.pendingGate !== null) refuse(`${job.id} waits at ${job.pendingGate.toUpperCase()}; use /approve or /revise`);
+  const pause = job.pause ?? refuse(`${job.id} has no recorded pause to resume`);
+  if (!RESUMABLE_CAUSES.has(pause.cause)) refuse(`${pause.cause} is a verdict on the code; it cannot resume in place`);
+  if (to !== pause.at) refuse(`${job.id} paused at ${pause.at}; it resumes only there`);
+  if (PAST_GATE.has(to) && (job.gatedSha === undefined || evidence.headSha !== job.gatedSha)) {
+    refuse(`HEAD ${short(evidence.headSha)} is not the commit the gate passed (${short(job.gatedSha)})`);
+  }
+  return { pendingGate: null, reason: evidence.reason ?? `resumed at ${to}` };
 }
 
 function firstRound(job: Job): number {
@@ -161,13 +238,14 @@ function checkFromNeedsHuman(job: Job, to: Stage, evidence: Evidence): Patch {
     if (reason === undefined || reason === "") refuse("rejecting a job needs a reason");
     return { pendingGate: null, reason };
   }
+  if (evidence.resume === true) return checkResume(job, to, evidence);
 
-  const routing = requireRouting(job);
   const gate = job.pendingGate;
   const approved = evidence.humanApproval === true;
   const feedback = evidence.feedback === true;
 
   if (gate === "g1") {
+    const routing = requireRouting(job);
     if (feedback) {
       if (to !== "spec") refuse("feedback at G1 goes back to spec");
       return { pendingGate: null, reason: "revise spec" };
@@ -194,9 +272,15 @@ function checkFromNeedsHuman(job: Job, to: Stage, evidence: Evidence): Patch {
   }
 
   // Escalated outside G1/G2 (G3, failed rounds, blocked builder…): only feedback restarts it.
-  if (!feedback) refuse("this job restarts only with an owner's feedback (/revise)");
+  if (!feedback) refuse("this job restarts only with an owner's feedback (/revise) or /retry");
+  const at = pausedAt(job);
+  if (gate === null && at !== undefined && PRE_BUILD.has(at)) {
+    // Paused before any code exists: going to build would skip the stages and gates after `at`.
+    if (to !== at) refuse(`feedback on a job paused at ${at} goes back to ${at}`);
+    return { pendingGate: null, reason: "owner feedback" };
+  }
   if (to !== "build") refuse("feedback on an escalated job goes to build");
-  return { pendingGate: null, round: job.round + 1, reason: "owner feedback" };
+  return { pendingGate: null, round: job.round + 1, drop: ["gatedSha"], reason: "owner feedback" };
 }
 
 function check(job: Job, to: Stage, evidence: Evidence, ctx: AdvanceContext): Patch {
@@ -262,10 +346,11 @@ function check(job: Job, to: Stage, evidence: Evidence, ctx: AdvanceContext): Pa
     case "gate": {
       if (to === "review") {
         if (evidence.gateVerdict !== "PASS") refuse("review needs a PASS from the gate");
-        return {};
+        if (evidence.headSha === undefined) refuse("review needs the gated commit (headSha)");
+        return { gatedSha: evidence.headSha };
       }
       if (evidence.gateVerdict !== "FAIL") refuse("back to build needs a FAIL from the gate");
-      return { round: nextRound(job, ctx) };
+      return { round: nextRound(job, ctx), drop: ["gatedSha"] };
     }
     case "review": {
       const routing = requireRouting(job);
@@ -280,7 +365,7 @@ function check(job: Job, to: Stage, evidence: Evidence, ctx: AdvanceContext): Pa
         return {};
       }
       if (changes.length === 0) refuse("back to build needs at least one CHANGES verdict");
-      return { round: nextRound(job, ctx) };
+      return { round: nextRound(job, ctx), drop: ["gatedSha"] };
     }
     case "approve": {
       if (evidence.approverVerdict !== "APPROVE") refuse("merging needs an APPROVE from the approver");
@@ -290,6 +375,9 @@ function check(job: Job, to: Stage, evidence: Evidence, ctx: AdvanceContext): Pa
       }
       if (evidence.hold === true) refuse("the PR is on hold (do-not-merge/hold)");
       if (ctx.mergeMode === "manual") refuse("merge.mode is manual; escalate at G3");
+      if (job.gatedSha === undefined || evidence.headSha !== job.gatedSha) {
+        refuse(`HEAD ${short(evidence.headSha)} is not the commit the gate passed (${short(job.gatedSha)})`);
+      }
       return {};
     }
     case "merging":
@@ -306,17 +394,40 @@ export function advance(job: Job, to: Stage, evidence: Evidence, ctx: AdvanceCon
     refuse(`${job.id} is over budget ($${job.costUsd.toFixed(2)} > $${ctx.maxUsdPerJob}); escalate`);
   }
 
-  const { reason, ...patch } = check(job, to, evidence, ctx);
+  const { reason, drop = [], ...patch } = check(job, to, evidence, ctx);
   const transition: Transition = reason === undefined
     ? { from: job.stage, to, at: ctx.now }
     : { from: job.stage, to, at: ctx.now, reason };
 
-  return {
+  const next: Job = {
     ...job,
     ...patch,
     stage: to,
     updatedAt: ctx.now,
     history: [...job.history, transition],
+  };
+  const leavingPause = job.stage === "needs-human" && to !== "needs-human";
+  return omit(next, leavingPause ? [...drop, "pause"] : drop);
+}
+
+function omit(job: Job, keys: readonly ("pause" | "gatedSha")[]): Job {
+  if (keys.length === 0) return job;
+  const copy: Record<string, unknown> = { ...job };
+  for (const key of keys) Reflect.deleteProperty(copy, key);
+  return copy as unknown as Job;
+}
+
+/**
+ * Records the commit a gate re-run passed on while merging (after syncing
+ * with the base branch), so the merge only goes ahead on that commit.
+ */
+export function recordGate(job: Job, sha: string, now: string): Job {
+  if (job.stage !== "merging") refuse(`the gate is re-recorded only while merging (${job.id} is ${job.stage})`);
+  return {
+    ...job,
+    gatedSha: sha,
+    updatedAt: now,
+    history: [...job.history, { from: "merging", to: "merging", at: now, reason: `gate passed on ${short(sha)}` }],
   };
 }
 

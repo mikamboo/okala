@@ -37,3 +37,42 @@ export interface RouteDecision {
   /** Reviewer name (e.g. `code`, `ux`) to model alias. */
   readonly reviewers: Readonly<Record<string, string>>;
 }
+
+/**
+ * Why the spine paused a job outside a human gate (decision 021). The cause
+ * decides what `/retry` does: resume at the stage where the job stopped, or
+ * go back to build in a new round.
+ */
+export const PAUSE_CAUSES = [
+  // Nothing about the code was judged: resumable in place.
+  "invalid-output",
+  "no-diff",
+  "merge-hold",
+  "merge-ci",
+  "merge-refused",
+  "merge-no-pr",
+  // A verdict on the code: back to build, new round.
+  "builder-blocked",
+  "max-rounds",
+  "base-conflict",
+  "sync-checks-failed",
+  "head-moved",
+] as const;
+export type PauseCause = (typeof PAUSE_CAUSES)[number];
+
+export const RESUMABLE_CAUSES: ReadonlySet<PauseCause> = new Set<PauseCause>([
+  "invalid-output",
+  "no-diff",
+  "merge-hold",
+  "merge-ci",
+  "merge-refused",
+  "merge-no-pr",
+]);
+
+/** Where and why a job paused, recorded on the move into `needs-human`. */
+export interface Pause {
+  readonly at: Stage;
+  readonly cause: PauseCause;
+  /** The offending agent file, for `invalid-output`, e.g. `round-1/review-code.md`. */
+  readonly file?: string;
+}
