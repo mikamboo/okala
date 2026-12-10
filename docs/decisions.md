@@ -4,6 +4,7 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 
 | # | Date | Decision | Status |
 |---|---|---|---|
+| 020 | 2026-12-10 | With a fine-grained token, CI is read from commit statuses and Actions workflow runs | Accepted |
 | 019 | 2026-12-10 | git fetch and push use the factory token only, never the OS user's credentials | Accepted |
 | 018 | 2026-12-09 | Docs site with VitePress on GitHub Pages, built from `docs/` as is | Accepted |
 | 017 | 2026-12-08 | Owners can reject a job at any stage; rejection never needs a routing decision | Accepted |
@@ -25,6 +26,11 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 | 001 | 2026-11-29 | Labels and commands follow Kubernetes/Prow conventions | Accepted |
 
 ---
+
+### 020 · Reading CI with a personal token
+- **Decision:** `ciState` reads commit statuses and check runs; when the check-runs API answers `403` (it serves GitHub App tokens only, and fine-grained tokens have no "Checks" permission), it reads the commit's GitHub Actions workflow runs instead, with `Actions: Read`. If that fails too, it errors; it never treats unreadable CI as green.
+- **Why:** with a fine-grained token, `okala job merge` failed on every private repository. Actions runs are the CI most projects have.
+- **Cost:** check runs of third-party apps are invisible until the GitHub App of phase 2; branch protection with required checks covers them.
 
 ### 019 · git credentials
 - **Decision:** the spine fetches and pushes to `https://github.com/<owner>/<repo>.git` with `OKALA_GITHUB_TOKEN` through its own credential helper, after clearing every configured helper. Hooks are off and prompts disabled during those calls; every other git command runs without the token in its environment. Completes 004.

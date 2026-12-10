@@ -9,7 +9,7 @@ Status: **available**. The spine reads the variable today. Storing it for the OS
 | Component | Use |
 |---|---|
 | `okala job …` (`src/cli/job.ts`) | Reads the variable once, refuses to start if it is missing or not a single word, and hands it to the two adapters below. |
-| GitHub adapter (`src/github/octokit.ts`) | Issues, comments, labels, pull requests, the `okala/checks` commit status, CI state, the pinned squash merge. |
+| GitHub adapter (`src/github/octokit.ts`) | Issues, comments, labels, pull requests, the `okala/checks` commit status, CI state (commit statuses and GitHub Actions runs), the pinned squash merge. |
 | git (`src/io/git.ts`) | `fetch` and `push` to `https://github.com/<owner>/<repo>.git`, authenticated with this token only. |
 
 Nothing else gets it. Every git child process runs with `OKALA_GITHUB_TOKEN` removed from its environment, and the checks script runs with no token at all ([security model](security.md)).
@@ -24,13 +24,14 @@ Use a **fine-grained personal access token**, never a classic one, limited to **
 | Issues | Read and write | read issues and comments, post comments, add, remove and create labels |
 | Pull requests | Read and write | open draft PRs, mark them ready for review, merge |
 | Commit statuses | Read and write | set `okala/checks`, read the combined status before merging |
-| Checks | Read | read other CI check runs before merging |
+| Actions | Read | read the GitHub Actions runs of the commit before merging (see below) |
 | Metadata | Read | mandatory, granted automatically |
 
 Grant nothing else. In particular:
 
 - **Workflows**: not needed. okala refuses to merge changes to workflows on its own (protected paths), so it never needs to push them.
-- **Administration**, **Secrets**, **Actions**, account permissions: never.
+- **Checks**: fine-grained tokens don't offer it. The check-runs API serves GitHub App tokens only.
+- **Actions: Read and write**, **Administration**, **Secrets**, account permissions: never.
 
 Expiration: 7 days for a test, 90 days at most for a long-lived factory. Rotate before it expires.
 
@@ -69,6 +70,17 @@ The spine never relies on the git credentials of the OS user it runs as (ssh key
 
 The result: a push or fetch can only do what the fine-grained token allows, on the one repository it is scoped to.
 
+## How okala reads CI
+
+Before merging, the spine needs every CI result on the commit it will merge. It reads two sources:
+
+- **commit statuses** (`Commit statuses: Read`), which include `okala/checks` and older CI integrations;
+- **check runs**, through the check-runs API. GitHub serves that API to GitHub App tokens only, so a fine-grained token gets `403`. The spine then reads the commit's **GitHub Actions workflow runs** instead (`Actions: Read`).
+
+Limit: on that path, check runs posted by third-party GitHub Apps (not Actions, not commit statuses) are invisible to okala. If you rely on one, make it a required check in branch protection, so GitHub itself refuses the merge while it is red. The GitHub App planned for phase 2 reads every check run.
+
+If the token can read neither, `okala job merge` stops with an error naming the missing permission instead of merging blind.
+
 ## Security caveats
 
 - **The token acts as you.** Comments, PRs and merges appear under your account. "Only okala merges, after the gates" holds by design, not by GitHub identity. A GitHub App (`okala[bot]`, short-lived tokens, its own identity) replaces the token in phase 2.
@@ -84,4 +96,5 @@ The result: a push or fetch can only do what the fine-grained token allows, on t
 | `OKALA_GITHUB_TOKEN is malformed` | It contains a space or a line break: paste it again. |
 | `git push … failed: … 403` or `Write access to repository not granted` | Contents is not *Read and write*, the token targets another repository, or an organization has not approved it. |
 | `Resource not accessible by personal access token` | A permission in the table above is missing. |
+| `the token can read neither check runs nor workflow runs` | `Actions: Read` is missing. |
 | `Bad credentials` | The token expired or was revoked. |

@@ -18,7 +18,7 @@ Create a [fine-grained personal access token](https://github.com/settings/person
 | Issues | Read and write |
 | Pull requests | Read and write |
 | Commit statuses | Read and write |
-| Checks | Read (if offered) |
+| Actions | Read |
 | Metadata | Read (mandatory) |
 
 The spine fetches and pushes with this token only, never with your own git credentials: a push it is not allowed to make fails, even if your ssh key or `gh` login could make it.
