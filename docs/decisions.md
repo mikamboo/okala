@@ -4,6 +4,7 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 
 | # | Date | Decision | Status |
 |---|---|---|---|
+| 021 | 2026-12-10 | Rejecting a job closes okala's PR but leaves the issue open | Accepted |
 | 020 | 2026-12-10 | With a fine-grained token, CI is read from commit statuses and Actions workflow runs | Accepted |
 | 019 | 2026-12-10 | git fetch and push use the factory token only, never the OS user's credentials | Accepted |
 | 018 | 2026-12-09 | Docs site with VitePress on GitHub Pages, built from `docs/` as is | Accepted |
@@ -26,6 +27,11 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 | 001 | 2026-11-29 | Labels and commands follow Kubernetes/Prow conventions | Accepted |
 
 ---
+
+### 021 · Reject leaves the issue open
+- **Decision:** rejecting a job (`/reject`, `okala job reject`, intake REJECT) comments on the issue and closes the job's open, unmerged PR. It never closes the issue.
+- **Why:** rejecting the job is not rejecting the need. The issue belongs to the people who track it: they may do the work by hand, or close it with the reason they choose. Chosen by the owner on 2026-12-10.
+- **Cost:** a rejected job's issue stays open and labeled `okala`; okala does not pick it up again (the job exists), so closing or relabeling it is a manual step.
 
 ### 020 · Reading CI with a personal token
 - **Decision:** `ciState` reads commit statuses and check runs; when the check-runs API answers `403` (it serves GitHub App tokens only, and fine-grained tokens have no "Checks" permission), it reads the commit's GitHub Actions workflow runs instead, with `Actions: Read`. If that fails too, it errors; it never treats unreadable CI as green.
