@@ -29,6 +29,7 @@ Every pull request that changes behaviour (`src/`, `templates/`, `INSTALL.md`, `
 - Documentation site on GitHub Pages (https://mikamboo.github.io/okala/), built with VitePress from `docs/`; CI fails on broken internal links.
 
 ### Fixed
+- A failed `okala job create` (for example a token without `Issues: Read and write`) left a half-made job, so every retry said `job issue-N already exists`. It now rolls back the job folder, the worktree and the local `agent/*` branch before reporting the error. The M2 guide gains a troubleshooting section.
 - `okala job merge` failed with a fine-grained token: the check-runs API serves GitHub App tokens only. On `403` the spine now reads the commit's GitHub Actions workflow runs (`Actions: Read`), and names the missing permission if it can read neither. The token docs list `Actions: Read` instead of `Checks`, which fine-grained tokens don't offer.
 - The spine pushed and fetched with the OS user's own git credentials (ssh key, `gh`, keychain) instead of `OKALA_GITHUB_TOKEN`. It now targets the repository's https URL with its own credential helper, clears every other helper, disables hooks and prompts during those calls, and keeps the token out of every other git process. A token with whitespace inside is refused.
 - CI and the docs deploy install pnpm with corepack instead of `pnpm/action-setup`, which the repository's Actions policy (GitHub-owned and verified actions only) blocks.

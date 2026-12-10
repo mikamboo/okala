@@ -28,6 +28,7 @@ import {
   isClean,
   mergeBase,
   pushBranch,
+  removeWorktree,
   type RemoteAuth,
 } from "../io/git.js";
 import type { JobStore } from "../io/job-store.js";
@@ -169,11 +170,17 @@ export class Spine {
       const kind = this.kindFromLabels(issue) ?? "feature";
       const job = newJob({ id, issue: issueNumber, kind, now });
       await this.deps.store.create(job);
-      await this.writeIssue(job, issue);
-      await this.writeMeta(id, { pr: null, lastCommentId: await this.latestCommentId(issueNumber) });
-      await fetchRemote(this.deps.repoDir, this.remote, this.deps.remoteAuth);
-      await addWorktree(this.deps.repoDir, this.worktree(id), this.branch(id), this.baseRef);
-      await this.deps.github.addLabels(issueNumber, [STATUS_LABEL.intake ?? "status/intake"]);
+      try {
+        await this.writeIssue(job, issue);
+        await this.writeMeta(id, { pr: null, lastCommentId: await this.latestCommentId(issueNumber) });
+        await fetchRemote(this.deps.repoDir, this.remote, this.deps.remoteAuth);
+        await addWorktree(this.deps.repoDir, this.worktree(id), this.branch(id), this.baseRef);
+        await this.deps.github.addLabels(issueNumber, [STATUS_LABEL.intake ?? "status/intake"]);
+      } catch (error) {
+        // All or nothing: a half-made job would make every retry say "already exists".
+        await this.rollbackCreate(id);
+        throw error;
+      }
       return { kind: "ok", line: `ok ${id} intake worktree=${this.worktree(id)}` };
     }, false);
   }
@@ -582,6 +589,12 @@ export class Spine {
   }
 
   /** Runs `fn` under the job lock and turns refusals, escalations and waits into outcomes. */
+  /** Undoes a failed `create`: worktree, local branch, job folder. Best effort, never masks the cause. */
+  private async rollbackCreate(id: string): Promise<void> {
+    await removeWorktree(this.deps.repoDir, this.worktree(id), this.branch(id)).catch(() => undefined);
+    await this.deps.store.remove(id).catch(() => undefined);
+  }
+
   private async guard(id: string, fn: () => Promise<Outcome>, locked = true): Promise<Outcome> {
     const run = async (): Promise<Outcome> => {
       try {

@@ -1,5 +1,6 @@
 /** Thin, typed wrappers over the git CLI. No shell: arguments go straight to execFile. */
 import { execFile } from "node:child_process";
+import { rm } from "node:fs/promises";
 import { promisify } from "node:util";
 import type { ChangeSet, ChangedFile, ManifestChange } from "../core/guards.js";
 
@@ -128,6 +129,18 @@ export async function fetchRemote(cwd: string, remote: string, auth: RemoteAuth)
 /** Creates (or resets) `branch` at `startRef` in a new worktree at `path`. */
 export async function addWorktree(repoDir: string, path: string, branch: string, startRef: string): Promise<void> {
   await git(repoDir, ["worktree", "add", "--quiet", "-B", branch, path, startRef]);
+}
+
+/**
+ * Undoes `addWorktree`: removes the worktree (even with uncommitted files, or
+ * half-made) and deletes its local `agent/*` branch. Missing pieces are fine.
+ */
+export async function removeWorktree(repoDir: string, path: string, branch: string): Promise<void> {
+  if (!branch.startsWith("agent/")) throw new GitError(`okala removes only agent/* branches, not ${branch}`);
+  await git(repoDir, ["worktree", "remove", "--force", path]).catch(() => undefined);
+  await rm(path, { recursive: true, force: true });
+  await git(repoDir, ["worktree", "prune"]);
+  await git(repoDir, ["branch", "-D", branch]).catch(() => undefined);
 }
 
 export async function headSha(cwd: string): Promise<string> {
