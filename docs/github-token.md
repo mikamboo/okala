@@ -55,7 +55,7 @@ okala job queue                                              # fails fast if the
 
 Never pass it on the command line (`OKALA_GITHUB_TOKEN=ghp_… okala …` lands in your history), never put it in the repository, in `.okala/`, in a remote URL or in `.git/config`.
 
-Once `okala setup-users` exists (lot 6), the token belongs to the OS user `okala` only, in a file no other user can read; agents running as `okala-agent` reach the spine only through `sudo -u okala okala job …`.
+For real runs, the token belongs to the OS user `okala` only, in `~okala/.config/okala/token` with mode `600` ([setup](os-users.md)). Once `okala setup-users` exists (lot 6) it does this for you; agents running as `okala-agent` reach the spine only through `sudo -u okala okala job …`.
 
 **Not a GitHub Actions secret.** okala runs on your machine, not in Actions ([decision 003](decisions.md)); no workflow reads this token. Don't add it to the repository's secrets: it would only widen who can use it.
 

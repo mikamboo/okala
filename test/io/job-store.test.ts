@@ -69,6 +69,15 @@ describe("jobStore", () => {
     await expect(store.create(job)).rejects.toThrow(StoreError);
   });
 
+  it("removes a job folder, and ignores a job that is already gone", async () => {
+    await store.create(newJob({ id: "issue-1", issue: 1, kind: "docs", now: NOW }));
+    await store.writeFile("issue-1", "round-1/build.md", "x");
+    await store.remove("issue-1");
+    expect(await store.list()).toEqual([]);
+    await expect(store.remove("issue-1")).resolves.toBeUndefined();
+    await expect(store.remove("../escape")).rejects.toThrow();
+  });
+
   it("refuses to update a job that does not exist", async () => {
     await expect(store.write(newJob({ id: "issue-9", issue: 9, kind: "docs", now: NOW }))).rejects.toThrow(
       /no job issue-9/,

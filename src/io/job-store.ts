@@ -142,6 +142,8 @@ export interface JobStore {
   readonly root: string;
   jobDir(id: string): string;
   create(job: Job): Promise<void>;
+  /** Deletes a job folder and everything in it; no-op if it is already gone. */
+  remove(id: string): Promise<void>;
   read(id: string): Promise<Job>;
   write(job: Job): Promise<void>;
   list(): Promise<Job[]>;
@@ -221,6 +223,10 @@ export function jobStore(options: { home: string; owner: string; repo: string })
         throw error;
       }
       await writeAtomic(jobFile(job.id), serialize(job));
+    },
+
+    async remove(id) {
+      await rm(jobDir(id), { recursive: true, force: true });
     },
 
     async write(job) {

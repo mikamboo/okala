@@ -16,6 +16,7 @@ import {
   mergeBase,
   pushBranch,
   remoteAuthOptions,
+  removeWorktree,
   showFile,
   type RemoteAuth,
 } from "../../src/io/git.js";
@@ -103,6 +104,19 @@ describe("worktree helpers", () => {
     await pushBranch(tree, "origin", "agent/issue-1", { url: bare, token: "t" });
     const remoteSha = (await git(bare, ["rev-parse", "agent/issue-1"])).trim();
     expect(remoteSha).toBe(await headSha(tree));
+  });
+
+  it("removes a job worktree and its branch, even half-made or already gone", async () => {
+    await repo.git("checkout", "-q", "main");
+    await repo.withRemote();
+    const tree = join(await mkdtemp(join(tmpdir(), "okala-wt-")), "issue-3");
+    await addWorktree(repo.dir, tree, "agent/issue-3", "origin/main");
+    await writeFile(join(tree, "dirty.ts"), "x\n");
+    await removeWorktree(repo.dir, tree, "agent/issue-3");
+    expect(await exists(tree)).toBe(false);
+    expect(await repo.git("branch", "--list", "agent/issue-3")).toBe("");
+    await expect(removeWorktree(repo.dir, tree, "agent/issue-3")).resolves.toBeUndefined();
+    await expect(removeWorktree(repo.dir, tree, "main")).rejects.toThrow(/agent\//);
   });
 
   it("merges the moved base into the branch, or aborts on conflict", async () => {

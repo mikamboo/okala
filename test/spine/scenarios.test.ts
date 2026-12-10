@@ -232,6 +232,20 @@ describe("spine scenarios", () => {
     expect((await h.spine.route(ID)).line).toMatch(/^ok issue-1 needs-human: invalid agent output/);
   });
 
+  it("rolls a failed create back, so the same create works once the cause is fixed", async () => {
+    const h = await harness();
+    h.github.openIssue({ title: "Add a slugify helper", author: "mikamboo", labels: ["okala"] });
+    const addLabels = h.github.addLabels.bind(h.github);
+    h.github.addLabels = () => Promise.reject(new Error("Resource not accessible by personal access token"));
+    await expect(h.spine.create(1)).rejects.toThrow(/not accessible/);
+    expect(await h.store.list()).toEqual([]);
+    expect(await h.repo.git("branch", "--list", "agent/issue-1")).toBe("");
+    expect(await h.repo.git("worktree", "list")).not.toContain("issue-1");
+
+    h.github.addLabels = addLabels;
+    expect((await h.spine.create(1)).line).toMatch(/^ok issue-1 intake/);
+  });
+
   it("refuses to start on a closed or unlabeled issue", async () => {
     const h = await harness();
     h.github.openIssue({ title: "no label" });
