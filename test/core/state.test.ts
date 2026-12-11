@@ -9,6 +9,8 @@ const ctx: AdvanceContext = {
   now: "2026-12-08T00:00:00Z",
 };
 
+const SHA = "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2";
+
 const lowChore: RouteDecision = { risk: "low", g1: "auto", design: "skip", reviewers: { code: "haiku" } };
 const highFeature: RouteDecision = {
   risk: "high",
@@ -42,9 +44,9 @@ describe("advance: happy path of a low-risk chore", () => {
     j = advance(j, "build", { specWritten: true }, ctx);
     expect(j.round).toBe(1);
     j = advance(j, "gate", { buildVerdict: "READY", prOpened: true }, ctx);
-    j = advance(j, "review", { gateVerdict: "PASS" }, ctx);
+    j = advance(j, "review", { gateVerdict: "PASS", headSha: SHA }, ctx);
     j = advance(j, "approve", { reviewVerdicts: { code: "PASS" } }, ctx);
-    j = advance(j, "merging", { approverVerdict: "APPROVE", guardViolations: [], hold: false }, ctx);
+    j = advance(j, "merging", { approverVerdict: "APPROVE", guardViolations: [], hold: false, headSha: SHA }, ctx);
     j = advance(j, "merged", { merged: true }, ctx);
     expect(j.stage).toBe("merged");
     expect(j.history.map((h) => h.to)).toEqual([
@@ -155,13 +157,13 @@ describe("advance: rounds", () => {
 
   it("waits for every routed reviewer before approving", () => {
     let j = advance(building(), "gate", { buildVerdict: "READY", prOpened: true }, ctx);
-    j = advance(j, "review", { gateVerdict: "PASS" }, ctx);
+    j = advance(j, "review", { gateVerdict: "PASS", headSha: SHA }, ctx);
     expectRefused(() => advance(j, "approve", { reviewVerdicts: {} }, ctx), /code/);
   });
 
   it("sends CHANGES back to build and refuses approve", () => {
     let j = advance(building(), "gate", { buildVerdict: "READY", prOpened: true }, ctx);
-    j = advance(j, "review", { gateVerdict: "PASS" }, ctx);
+    j = advance(j, "review", { gateVerdict: "PASS", headSha: SHA }, ctx);
     expectRefused(() => advance(j, "approve", { reviewVerdicts: { code: "CHANGES" } }, ctx), /CHANGES/);
     expectRefused(() => advance(j, "build", { reviewVerdicts: { code: "PASS" } }, ctx), /CHANGES/);
     expect(advance(j, "build", { reviewVerdicts: { code: "CHANGES" } }, ctx).round).toBe(2);
@@ -173,22 +175,22 @@ describe("advance: G3", () => {
     let j = advance(job(), "spec", { intakeVerdict: "ACCEPT", route: lowChore }, ctx);
     j = advance(j, "build", { specWritten: true }, ctx);
     j = advance(j, "gate", { buildVerdict: "READY", prOpened: true }, ctx);
-    j = advance(j, "review", { gateVerdict: "PASS" }, ctx);
+    j = advance(j, "review", { gateVerdict: "PASS", headSha: SHA }, ctx);
     return advance(j, "approve", { reviewVerdicts: { code: "PASS" } }, ctx);
   };
 
   it("refuses to merge on ESCALATE, a guard, a hold or manual mode", () => {
     expectRefused(() => advance(approving(), "merging", { approverVerdict: "ESCALATE", guardViolations: [], hold: false }, ctx), /APPROVE/);
-    expectRefused(() => advance(approving(), "merging", { approverVerdict: "APPROVE", guardViolations: ["CLAUDE.md"], hold: false }, ctx), /guard/);
-    expectRefused(() => advance(approving(), "merging", { approverVerdict: "APPROVE", guardViolations: [], hold: true }, ctx), /hold/);
+    expectRefused(() => advance(approving(), "merging", { approverVerdict: "APPROVE", guardViolations: ["CLAUDE.md"], hold: false, headSha: SHA }, ctx), /guard/);
+    expectRefused(() => advance(approving(), "merging", { approverVerdict: "APPROVE", guardViolations: [], hold: true, headSha: SHA }, ctx), /hold/);
     expectRefused(
-      () => advance(approving(), "merging", { approverVerdict: "APPROVE", guardViolations: [], hold: false }, { ...ctx, mergeMode: "manual" }),
+      () => advance(approving(), "merging", { approverVerdict: "APPROVE", guardViolations: [], hold: false, headSha: SHA }, { ...ctx, mergeMode: "manual" }),
       /manual/,
     );
   });
 
   it("refuses to merge when guard results are missing", () => {
-    expectRefused(() => advance(approving(), "merging", { approverVerdict: "APPROVE", hold: false }, ctx), /guard/);
+    expectRefused(() => advance(approving(), "merging", { approverVerdict: "APPROVE", hold: false, headSha: SHA }, ctx), /guard/);
   });
 
   it("escalates at G3 and a manual merge on GitHub finishes the job", () => {

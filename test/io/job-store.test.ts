@@ -59,6 +59,25 @@ describe("jobStore", () => {
     expect((await store.list()).map((j) => j.id)).toEqual(["issue-12", "issue-3"]);
   });
 
+  it("keeps a job's pause and gated commit across a write and a read", async () => {
+    const job = {
+      ...newJob({ id: "issue-1", issue: 1, kind: "chore", now: NOW }),
+      stage: "needs-human" as const,
+      pause: { at: "review" as const, cause: "invalid-output" as const, file: "round-1/review-code.md" },
+      gatedSha: "1111111111111111111111111111111111111111",
+    };
+    await store.create(job);
+    expect(await store.read("issue-1")).toEqual(job);
+  });
+
+  it("rejects an unknown pause cause", async () => {
+    await store.create(newJob({ id: "issue-2", issue: 2, kind: "chore", now: NOW }));
+    const path = join(store.jobDir("issue-2"), "job.json");
+    const data = JSON.parse(await readFile(path, "utf8")) as Record<string, unknown>;
+    await writeFile(path, JSON.stringify({ ...data, pause: { at: "review", cause: "typo" } }));
+    await expect(store.read("issue-2")).rejects.toThrow(StoreError);
+  });
+
   it("lists nothing before the first job", async () => {
     expect(await store.list()).toEqual([]);
   });

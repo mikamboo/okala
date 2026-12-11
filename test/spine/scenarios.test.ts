@@ -309,6 +309,126 @@ describe("spine scenarios", () => {
   });
 });
 
+
+describe("decision 021: /retry resumes where the job stopped", () => {
+  async function toReview(h: Harness): Promise<void> {
+    await startJob(h);
+    await acceptAs(h, "low", "chore");
+    await h.agent(ID, "spec.md", "agent: spec-writer");
+    await h.spine.advance(ID);
+    await h.build(ID, { "src/slug.ts": "export const slug = 1;\n" });
+    await h.agent(ID, "round-1/build.md", "agent: builder\nverdict: READY");
+    await h.spine.advance(ID);
+    expect((await h.spine.gate(ID)).line).toBe("ok issue-1 review");
+  }
+
+  it("resumes review in the same round after an invalid reviewer file (the M2 case)", async () => {
+    const h = await harness();
+    await toReview(h);
+    await h.agent(ID, "round-1/review-code.md", "agent: reviewer-code");
+    expect((await h.spine.advance(ID)).line).toMatch(/^ok issue-1 needs-human: invalid agent output in round-1\/review-code\.md/);
+    expect(lastComment(h)).toContain("round-1/review-code.md");
+    expect(lastComment(h)).toContain("**/retry** to resume at review (round 1)");
+
+    await h.agent(ID, "round-1/review-code.md", "agent: reviewer-code\nverdict: PASS");
+    h.github.addComment(1, "mikamboo", "/retry");
+    expect(await h.spine.sync()).toEqual(["ok issue-1 review (retry → review, round 1)"]);
+    expect(labels(h)).toContain("status/review");
+    expect(labels(h)).not.toContain("needs-human");
+    expect(await h.store.readFile(ID, "feedback.md")).toBeNull();
+
+    expect((await h.spine.advance(ID)).line).toBe("ok issue-1 approve");
+    await h.agent(ID, "round-1/approve.md", "agent: approver\nverdict: APPROVE");
+    expect((await h.spine.advance(ID)).line).toBe("ok issue-1 merging");
+    expect((await h.spine.merge(ID)).line).toBe("ok issue-1 merged");
+    const job = await h.store.read(ID);
+    expect(job.round).toBe(1);
+    expect(job.history.some((t) => t.reason?.includes("resumed at review by /retry from @mikamboo (invalid-output: round-1/review-code.md)"))).toBe(true);
+  });
+
+  it("archives a file that is still invalid, so the agent runs again", async () => {
+    const h = await harness();
+    await toReview(h);
+    await h.agent(ID, "round-1/review-code.md", "agent: reviewer-code");
+    await h.spine.advance(ID);
+    h.github.addComment(1, "mikamboo", "/retry");
+    expect(await h.spine.sync()).toEqual(["ok issue-1 review (retry → review, round 1)"]);
+    expect(await h.store.readFile(ID, "round-1/review-code.md")).toBeNull();
+    const archived = (await h.store.read(ID)).history.at(-1)?.reason ?? "";
+    expect(archived).toMatch(/archived the invalid file to history\/round-1\/review-code\.[^ ]+\.invalid\.md/);
+    expect((await h.spine.advance(ID)).line).toMatch(/refused issue-1: waiting for reviewers: code/);
+  });
+
+  it("sends an invalid spec back to spec, never past G1 and G2", async () => {
+    const h = await harness();
+    await startJob(h);
+    await acceptAs(h, "high", "feature");
+    await h.agent(ID, "spec.md", "agent: spec-writer\nverdict: PASS");
+    expect((await h.spine.advance(ID)).line).toMatch(/needs-human: invalid agent output in spec\.md/);
+    h.github.addComment(1, "mikamboo", "/retry");
+    expect(await h.spine.sync()).toEqual(["ok issue-1 spec (retry → spec, round 0)"]);
+    await h.agent(ID, "spec.md", "agent: spec-writer");
+    expect((await h.spine.advance(ID)).line).toBe("ok issue-1 needs-human (g1): G1: approve the spec");
+  });
+
+  it("resumes intake after an invalid intake file", async () => {
+    const h = await harness();
+    await startJob(h);
+    await h.agent(ID, "intake.md", "agent: intake\nverdict: MAYBE");
+    await h.spine.route(ID);
+    h.github.addComment(1, "mikamboo", "/retry");
+    expect(await h.spine.sync()).toEqual(["ok issue-1 intake (retry → intake, round 0)"]);
+    await acceptAs(h, "low", "chore");
+  });
+
+  it("resumes build in the same round after an empty build", async () => {
+    const h = await harness();
+    await startJob(h);
+    await acceptAs(h, "low", "chore");
+    await h.agent(ID, "spec.md", "agent: spec-writer");
+    await h.spine.advance(ID);
+    await h.agent(ID, "round-1/build.md", "agent: builder\nverdict: READY");
+    expect((await h.spine.advance(ID)).line).toMatch(/needs-human: the builder reported READY but the branch changes nothing/);
+    await h.build(ID, { "src/slug.ts": "export const slug = 1;\n" });
+    h.github.addComment(1, "mikamboo", "/retry");
+    expect(await h.spine.sync()).toEqual(["ok issue-1 build (retry → build, round 1)"]);
+    expect(await h.store.readFile(ID, "round-1/build.md")).not.toBeNull();
+    expect((await h.spine.advance(ID)).line).toBe("ok issue-1 gate");
+    expect((await h.store.read(ID)).round).toBe(1);
+  });
+
+  it("resumes merging after failed CI goes green", async () => {
+    const h = await harness();
+    await toReview(h);
+    await h.agent(ID, "round-1/review-code.md", "agent: reviewer-code\nverdict: PASS");
+    await h.spine.advance(ID);
+    await h.agent(ID, "round-1/approve.md", "agent: approver\nverdict: APPROVE");
+    await h.spine.advance(ID);
+    const sha = await headOf(h);
+    h.github.report(sha, "test", "failure");
+    expect((await h.spine.merge(ID)).line).toMatch(/needs-human: CI failed/);
+    expect(lastComment(h)).toContain("**/retry** to resume at merging (round 1)");
+    h.github.report(sha, "test", "success");
+    h.github.addComment(1, "mikamboo", "/retry");
+    expect(await h.spine.sync()).toEqual(["ok issue-1 merging (retry → merging, round 1)"]);
+    expect((await h.spine.merge(ID)).line).toBe("ok issue-1 merged");
+  });
+
+  it("never merges a commit the gate did not pass; /retry then rebuilds", async () => {
+    const h = await harness();
+    await toReview(h);
+    await h.build(ID, { "src/late.ts": "export const late = 1;\n" });
+    await h.agent(ID, "round-1/review-code.md", "agent: reviewer-code\nverdict: PASS");
+    await h.spine.advance(ID);
+    await h.agent(ID, "round-1/approve.md", "agent: approver\nverdict: APPROVE");
+    expect((await h.spine.advance(ID)).line).toMatch(/needs-human: HEAD [0-9a-f]{7} is not the commit the gate passed/);
+    expect(lastComment(h)).toContain("**/retry** to start round 2");
+    h.github.addComment(1, "mikamboo", "/retry");
+    expect(await h.spine.sync()).toEqual(["ok issue-1 build (retry → build)"]);
+    expect((await h.store.read(ID)).round).toBe(2);
+  });
+});
+
 async function headOf(h: Harness): Promise<string> {
   const { execFile } = await import("node:child_process");
   const { promisify } = await import("node:util");
