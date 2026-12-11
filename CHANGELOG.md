@@ -6,6 +6,14 @@ Every pull request that changes behaviour (`src/`, `templates/`, `INSTALL.md`, `
 
 ## [Unreleased]
 
+### Changed
+- `/retry` resumes a paused job at the step where it stopped, in the same round, when the pause says nothing about the code: an invalid agent file, a build that changed nothing, a merge blocked by a hold, failed CI or GitHub (decision 021). Other pauses still go back to build in a new round. The pause comment names the file and says what `/retry` will do; a file still invalid at `/retry` is archived under `history/`.
+- The gate records the commit it passed (`gatedSha` in `job.json`); `approve` and `merge` refuse any other HEAD and pause the job instead.
+
+### Fixed
+- `/retry` or `/revise` after an invalid `spec.md` or `design.md` sent the job to build, skipping the design step and the G1/G2 gates. It now goes back to the stage that paused.
+- An invalid `intake.md` left `/reject` as the only way out; `/retry` now resumes intake.
+
 ### Added
 - `docs/os-users.md`: which OS user runs okala (your own for the M2 test, a dedicated unprivileged `okala` user otherwise, never `root`), setup on Linux, WSL and macOS, and the risks of using your own account. Linked from the M2 guide and the security model.
 - `docs/github-token.md`: what `OKALA_GITHUB_TOKEN` is for, least-privilege permissions, how to create and set it, security caveats.

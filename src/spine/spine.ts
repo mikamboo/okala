@@ -14,8 +14,8 @@ import { ContractError, parseAgentOutput, type AgentOutput, type ApproverMeta, t
 import { evaluateGuards } from "../core/guards.js";
 import { buildIssueMarkdown } from "../core/issue-md.js";
 import { route } from "../core/routing.js";
-import { advance, newJob, reroute, Refused, type Evidence, type Job } from "../core/state.js";
-import { KINDS, type Kind, type Stage } from "../core/types.js";
+import { advance, newJob, recordGate, reroute, retryPlan, reviseTarget, Refused, type Evidence, type Job } from "../core/state.js";
+import { KINDS, type Kind, type PauseCause, type Stage } from "../core/types.js";
 import type { GitHubPort, Issue, IssueComment } from "../github/port.js";
 import { runChecksGate } from "../io/gate.js";
 import {
@@ -77,6 +77,26 @@ const STATUS_LABEL: Partial<Record<Stage, string>> = {
   merging: "status/approve",
 };
 
+/** Parses an agent file, naming the file when it breaks the contract. */
+function parseFile(agent: string, path: string, text: string): AgentOutput {
+  try {
+    return parseAgentOutput(agent, text);
+  } catch (error) {
+    if (error instanceof ContractError) throw new InvalidAgentFile(path, error.message);
+    throw error;
+  }
+}
+
+function isValid(agent: string, text: string): boolean {
+  try {
+    parseAgentOutput(agent, text);
+    return true;
+  } catch (error) {
+    if (error instanceof ContractError) return false;
+    throw error;
+  }
+}
+
 export function jobIdFor(issue: number): string {
   return `issue-${String(issue)}`;
 }
@@ -88,10 +108,46 @@ function bullets(output: AgentOutput): string {
 class Escalate extends Error {
   constructor(
     readonly reason: string,
-    readonly gate?: "g1" | "g2" | "g3",
+    readonly options: { readonly gate?: "g1" | "g2" | "g3"; readonly cause?: PauseCause } = {},
   ) {
     super(reason);
   }
+}
+
+/** An agent file that breaks the output contract, with its path in the job folder. */
+class InvalidAgentFile extends Error {
+  constructor(
+    readonly file: string,
+    readonly detail: string,
+  ) {
+    super(`invalid agent output in ${file}: ${detail}`);
+  }
+}
+
+/** The agent that writes `path` in a job folder, per docs/commands.md. */
+function agentForFile(path: string): string | undefined {
+  const name = path.split("/").at(-1) ?? "";
+  if (name === "intake.md") return "intake";
+  if (name === "spec.md") return "spec-writer";
+  if (name === "design.md") return "architect";
+  if (name === "build.md") return "builder";
+  if (name === "approve.md") return "approver";
+  const review = /^review-([a-z0-9-]+)\.md$/.exec(name);
+  return review?.[1] === undefined ? undefined : `reviewer-${review[1]}`;
+}
+
+function short(sha: string | undefined): string {
+  return sha?.slice(0, 7) ?? "unknown";
+}
+
+/** What the owner can reply to a job the spine just paused, matching what `/retry` will do. */
+function retryHint(job: Job): string {
+  const plan = retryPlan(job, job.gatedSha);
+  const revise = reviseTarget(job);
+  const reviseText = `**/revise <feedback>** to restart ${revise === "build" ? "the builder" : `at ${revise}`} with your guidance`;
+  if (plan.kind === "resume") return `Reply **/retry** to resume at ${plan.to} (round ${String(job.round)}), or ${reviseText}.`;
+  if (plan.to === "build") return `Reply ${reviseText}, or **/retry** to start round ${String(job.round + 1)}.`;
+  return `Reply **/retry** to restart at ${plan.to}, or ${reviseText}.`;
 }
 
 class Waiting extends Error {}
@@ -229,9 +285,9 @@ export class Spine {
       const job = await this.deps.store.read(id);
       if (job.stage !== "gate") throw new Refused(`${id} is ${job.stage}, not gate`);
       const result = await this.runGate(job);
-      if (result.verdict === "PASS") return this.move(job, "review", { gateVerdict: "PASS" });
+      if (result.verdict === "PASS") return this.move(job, "review", { gateVerdict: "PASS", headSha: result.sha });
       if (job.round >= this.config.maxRounds) {
-        throw new Escalate(`${result.summary}; max_rounds (${String(this.config.maxRounds)}) reached`);
+        throw new Escalate(`${result.summary}; max_rounds (${String(this.config.maxRounds)}) reached`, { cause: "max-rounds" });
       }
       return this.move(job, "build", { gateVerdict: "FAIL" }, `Checks failed, back to the builder (round ${String(job.round + 1)}): ${result.summary}`);
     });
@@ -243,28 +299,32 @@ export class Spine {
       const job = await this.deps.store.read(id);
       if (job.stage !== "merging") throw new Refused(`${id} is ${job.stage}, not merging`);
       const meta = await this.readMeta(id);
-      if (meta.pr === null) throw new Escalate("no pull request recorded for this job");
+      if (meta.pr === null) throw new Escalate("no pull request recorded for this job", { cause: "merge-no-pr" });
       const github = this.deps.github;
 
-      if (await this.onHold(job, meta.pr)) throw new Escalate(`the PR is on hold (${HOLD_LABEL})`, "g3");
+      if (await this.onHold(job, meta.pr)) throw new Escalate(`the PR is on hold (${HOLD_LABEL})`, { gate: "g3", cause: "merge-hold" });
 
       const tree = this.worktree(id);
       await fetchRemote(tree, this.remote, this.deps.remoteAuth);
       let pushed = false;
       if (!(await isAncestor(tree, this.baseRef, "HEAD"))) {
         const merged = await mergeBase(tree, this.baseRef);
-        if (!merged.merged) throw new Escalate(`${this.config.baseBranch} moved and conflicts with the branch; resolve it by hand`);
+        if (!merged.merged) throw new Escalate(`${this.config.baseBranch} moved and conflicts with the branch; resolve it by hand`, { cause: "base-conflict" });
         await pushBranch(tree, this.remote, this.branch(id), this.deps.remoteAuth);
         pushed = true;
         const result = await this.runGate(job);
-        if (result.verdict === "FAIL") throw new Escalate(`after syncing with ${this.config.baseBranch}: ${result.summary}`);
+        if (result.verdict === "FAIL") throw new Escalate(`after syncing with ${this.config.baseBranch}: ${result.summary}`, { cause: "sync-checks-failed" });
+        await this.deps.store.write(recordGate(job, result.sha, this.deps.now()));
       }
 
       const sha = await headSha(tree);
+      const gated = (await this.deps.store.read(id)).gatedSha;
+      // Never merge a commit the gate did not pass (decision 021).
+      if (sha !== gated) throw new Escalate(`HEAD ${short(sha)} is not the commit the gate passed (${short(gated)})`, { cause: "head-moved" });
       if (pushed) throw new Waiting(`pushed the synced branch; waiting for CI on ${sha.slice(0, 7)}`);
       const ci = await github.ciState(sha);
       if (ci === "pending") throw new Waiting(`waiting for CI on ${sha.slice(0, 7)}`);
-      if (ci === "failure") throw new Escalate(`CI failed on ${sha.slice(0, 7)}`);
+      if (ci === "failure") throw new Escalate(`CI failed on ${sha.slice(0, 7)}`, { cause: "merge-ci" });
 
       const pr = await github.getPullRequest(meta.pr);
       if (pr.draft) await github.markReadyForReview(meta.pr);
@@ -274,7 +334,7 @@ export class Spine {
         sha,
         title: `${issue.title} (#${String(meta.pr)})`,
       });
-      if (!result.merged) throw new Escalate(`GitHub refused the merge: ${result.message}`);
+      if (!result.merged) throw new Escalate(`GitHub refused the merge: ${result.message}`, { cause: "merge-refused" });
       return this.move(job, "merged", { merged: true }, `Merged ${result.sha?.slice(0, 7) ?? ""} after every gate passed.`);
     });
   }
@@ -333,7 +393,7 @@ export class Spine {
       const parsed = parseCommands({ author: comment.author, body: comment.body }, this.config.owners);
       for (const error of parsed.errors) await github.comment(job.issue, `Could not read that command: ${error}`);
       for (const command of parsed.commands) {
-        const note = await this.applyCommand(job, meta, command);
+        const note = await this.applyCommand(job, meta, command, comment.author);
         notes.push(note);
         job = await this.deps.store.read(id);
       }
@@ -342,7 +402,7 @@ export class Spine {
     return { kind: "ok", line: `ok ${id} ${job.stage}${notes.length > 0 ? ` (${notes.join("; ")})` : ""}` };
   }
 
-  private async applyCommand(job: Job, meta: JobMeta, command: Command): Promise<string> {
+  private async applyCommand(job: Job, meta: JobMeta, command: Command, author: string): Promise<string> {
     const github = this.deps.github;
     const reply = async (text: string): Promise<string> => {
       await github.comment(job.issue, text);
@@ -363,7 +423,7 @@ export class Spine {
           const previous = (await this.deps.store.readFile(job.id, "feedback.md")) ?? "";
           await this.deps.store.writeFile(job.id, "feedback.md", `${previous}## ${this.deps.now()}\n\n${command.feedback}\n\n`);
           if (job.stage !== "needs-human") return await reply("Feedback recorded; the next agent run reads it.");
-          const target: Stage = job.pendingGate === "g1" ? "spec" : job.pendingGate === "g2" ? "design" : "build";
+          const target = reviseTarget(job);
           await this.move(job, target, { feedback: true });
           return `revise → ${target}`;
         }
@@ -378,9 +438,19 @@ export class Spine {
           if (job.stage !== "needs-human" || job.pendingGate !== null) {
             return await reply("/retry: nothing failed; use /approve or /revise at a gate.");
           }
-          await this.deps.store.writeFile(job.id, "feedback.md", `${(await this.deps.store.readFile(job.id, "feedback.md")) ?? ""}## ${this.deps.now()}\n\nRetry requested by an owner.\n\n`);
-          await this.move(job, "build", { feedback: true });
-          return "retry → build";
+          const sha = job.gatedSha === undefined ? undefined : await headSha(this.worktree(job.id));
+          const plan = retryPlan(job, sha);
+          if (plan.kind === "resume") {
+            const pause = job.pause;
+            const what = pause === undefined ? "" : ` (${pause.cause}${pause.file === undefined ? "" : `: ${pause.file}`})`;
+            const archived = await this.prepareResume(job);
+            const reason = `resumed at ${plan.to} by /retry from @${author}${what}${archived}`;
+            await this.move(job, plan.to, sha === undefined ? { resume: true, reason } : { resume: true, headSha: sha, reason });
+            return `retry → ${plan.to}, round ${String(job.round)}`;
+          }
+          await this.deps.store.writeFile(job.id, "feedback.md", `${(await this.deps.store.readFile(job.id, "feedback.md")) ?? ""}## ${this.deps.now()}\n\nRetry requested by an owner (${plan.why}).\n\n`);
+          await this.move(job, plan.to, { feedback: true });
+          return `retry → ${plan.to}`;
         }
         case "reject":
           await this.rejectJob(job, command.reason);
@@ -400,7 +470,7 @@ export class Spine {
         }
       }
     } catch (error) {
-      if (error instanceof Refused || error instanceof ContractError) {
+      if (error instanceof Refused || error instanceof ContractError || error instanceof InvalidAgentFile) {
         return reply(`/${command.type}: ${error.message}`);
       }
       throw error;
@@ -433,7 +503,7 @@ export class Spine {
       case "build": {
         const build = await this.agentFile(id, `${round}/build.md`, "builder");
         if (build.meta.verdict === "BLOCKED") {
-          return this.escalation(job, { reason: `builder blocked: ${build.summary.join("; ")}` }, `The builder is blocked:\n\n${bullets(build)}\n\nReply **/revise <guidance>** to restart it.`);
+          return this.escalation(job, { reason: `builder blocked: ${build.summary.join("; ")}`, cause: "builder-blocked" }, `The builder is blocked:\n\n${bullets(build)}\n\nReply **/revise <guidance>** to restart it.`);
         }
         return { target: "gate", run: () => this.publish(job, build) };
       }
@@ -448,14 +518,14 @@ export class Spine {
             missing.push(name);
             continue;
           }
-          const output = this.parse(`reviewer-${name}`, text);
+          const output = this.parse(`reviewer-${name}`, `${round}/review-${name}.md`, text);
           verdicts[name] = output.meta.verdict;
           if (output.meta.verdict === "CHANGES") changes.push(`${name}: ${output.summary.join("; ")}`);
         }
         if (missing.length > 0) throw new Refused(`waiting for reviewers: ${missing.join(", ")}`);
         if (changes.length === 0) return { target: "approve", run: () => this.move(job, "approve", { reviewVerdicts: verdicts }) };
         if (job.round >= this.config.maxRounds) {
-          return this.escalation(job, { reason: `reviews asked for changes and max_rounds is reached` }, `Reviews still ask for changes after ${String(job.round)} rounds:\n\n${changes.map((c) => `- ${c}`).join("\n")}`);
+          return this.escalation(job, { reason: `reviews asked for changes and max_rounds is reached`, cause: "max-rounds" }, `Reviews still ask for changes after ${String(job.round)} rounds:\n\n${changes.map((c) => `- ${c}`).join("\n")}`);
         }
         return { target: "build", run: () => this.move(job, "build", { reviewVerdicts: verdicts }, `Reviews asked for changes (round ${String(job.round + 1)}):\n\n${changes.map((c) => `- ${c}`).join("\n")}`) };
       }
@@ -465,6 +535,11 @@ export class Spine {
           return this.escalation(job, { gate: "g3", reason: `approver: ${approver.meta.question ?? "escalated"}` }, `The approver wants your decision (G3): ${approver.meta.question ?? ""}\n\n${bullets(approver)}\n\nMerge the PR yourself, or reply **/revise <feedback>**.`);
         }
         const tree = this.worktree(id);
+        const head = await headSha(tree);
+        if (head !== job.gatedSha) {
+          const reason = `HEAD ${short(head)} is not the commit the gate passed (${short(job.gatedSha)})`;
+          return { target: "needs-human", run: () => this.move(job, "needs-human", { reason, cause: "head-moved" }, (next) => `okala paused this job: ${reason}.\n\n${retryHint(next)}`) };
+        }
         await fetchRemote(tree, this.remote, this.deps.remoteAuth);
         const changesSet = await collectChangeSet(tree, this.baseRef);
         const violations = evaluateGuards(changesSet, { protectedPaths: this.config.protectedPaths, maxChangedLines: this.config.merge.maxChangedLines }).map((v) => v.message);
@@ -474,7 +549,7 @@ export class Spine {
         if (blockers.length > 0) {
           return this.escalation(job, { gate: "g3", reason: blockers.join("; ") }, `okala will not merge this PR on its own (G3):\n\n${blockers.map((b) => `- ${b}`).join("\n")}\n\nMerge it yourself, or reply **/revise <feedback>**.`);
         }
-        return { target: "merging", run: () => this.move(job, "merging", { approverVerdict: "APPROVE", guardViolations: [], hold: false }) };
+        return { target: "merging", run: () => this.move(job, "merging", { approverVerdict: "APPROVE", guardViolations: [], hold: false, headSha: head }) };
       }
       case "intake":
         throw new Refused(`${id} is at intake; use \`okala job route ${id}\``);
@@ -500,7 +575,7 @@ export class Spine {
     const tree = this.worktree(job.id);
     if (!(await isClean(tree))) throw new Refused(`the worktree of ${job.id} has uncommitted changes; the builder must commit`);
     await fetchRemote(tree, this.remote, this.deps.remoteAuth);
-    if (!(await hasChanges(tree, this.baseRef))) throw new Escalate("the builder reported READY but the branch changes nothing");
+    if (!(await hasChanges(tree, this.baseRef))) throw new Escalate("the builder reported READY but the branch changes nothing", { cause: "no-diff" });
     await pushBranch(tree, this.remote, this.branch(job.id), this.deps.remoteAuth);
     const meta = await this.readMeta(job.id);
     if (meta.pr === null) {
@@ -519,7 +594,7 @@ export class Spine {
     return this.move(job, "gate", { buildVerdict: "READY", prOpened: true });
   }
 
-  private async runGate(job: Job): Promise<{ verdict: "PASS" | "FAIL"; summary: string }> {
+  private async runGate(job: Job): Promise<{ verdict: "PASS" | "FAIL"; summary: string; sha: string }> {
     const tree = this.worktree(job.id);
     await fetchRemote(tree, this.remote, this.deps.remoteAuth);
     const result = await runChecksGate({
@@ -532,8 +607,35 @@ export class Spine {
       jobId: job.id,
       round: Math.max(1, job.round),
     });
-    await this.deps.github.setCommitStatus(await headSha(tree), result.verdict === "PASS" ? "success" : "failure", result.summary);
-    return result;
+    const sha = await headSha(tree);
+    await this.deps.github.setCommitStatus(sha, result.verdict === "PASS" ? "success" : "failure", result.summary);
+    return { ...result, sha };
+  }
+
+  /**
+   * Before `/retry` resumes in place: re-checks the evidence behind the pause.
+   * A file still invalid (or a build that still changes nothing) is archived
+   * under `history/`, so the orchestrator runs that agent again. Returns a
+   * note for the audit trail.
+   */
+  private async prepareResume(job: Job): Promise<string> {
+    const pause = job.pause;
+    if (pause === undefined) return "";
+    let file: string | undefined;
+    if (pause.cause === "invalid-output" && pause.file !== undefined) {
+      const text = await this.deps.store.readFile(job.id, pause.file);
+      const agent = agentForFile(pause.file);
+      if (text !== null && agent !== undefined && !isValid(agent, text)) file = pause.file;
+    } else if (pause.cause === "no-diff") {
+      const tree = this.worktree(job.id);
+      await fetchRemote(tree, this.remote, this.deps.remoteAuth);
+      if (!(await hasChanges(tree, this.baseRef))) file = `round-${String(job.round)}/build.md`;
+    }
+    if (file === undefined) return "";
+    const stamp = this.deps.now().replace(/[:.]/g, "-");
+    const archive = `history/${file.replace(/\.md$/, "")}.${stamp}.invalid.md`;
+    await this.deps.store.moveFile(job.id, file, archive);
+    return `; archived the invalid file to ${archive}`;
   }
 
   private async rejectJob(job: Job, reason: string): Promise<Outcome> {
@@ -558,7 +660,7 @@ export class Spine {
   // ------------------------------------------------------------ plumbing
 
   /** Applies a state machine move and its GitHub effects. */
-  private async move(job: Job, to: Stage, evidence: Evidence, comment?: string): Promise<Outcome> {
+  private async move(job: Job, to: Stage, evidence: Evidence, comment?: string | ((next: Job) => string)): Promise<Outcome> {
     const next = advance(job, to, evidence, {
       maxRounds: this.config.maxRounds,
       maxUsdPerJob: this.config.budget.maxUsdPerJob,
@@ -567,7 +669,7 @@ export class Spine {
     });
     await this.deps.store.write(next);
     await this.relabel(job, next);
-    if (comment !== undefined) await this.deps.github.comment(job.issue, comment);
+    if (comment !== undefined) await this.deps.github.comment(job.issue, typeof comment === "string" ? comment : comment(next));
     const detail = next.stage === "needs-human" ? `${next.pendingGate === null ? "" : ` (${next.pendingGate})`}: ${next.history.at(-1)?.reason ?? ""}` : "";
     return { kind: "ok", line: `ok ${job.id} ${next.stage}${detail}` };
   }
@@ -612,10 +714,17 @@ export class Spine {
       } catch (error) {
         if (error instanceof Escalate) {
           const job = await this.deps.store.read(id);
-          const evidence: Evidence = error.gate === undefined || error.gate !== "g3" || job.stage !== "approve"
-            ? { reason: error.reason }
-            : { gate: "g3", reason: error.reason };
-          return this.move(job, "needs-human", evidence, `okala paused this job: ${error.reason}\n\nMerge the PR yourself, or reply **/revise <feedback>**.`);
+          const { gate, cause } = error.options;
+          if (gate === "g3" && job.stage === "approve") {
+            return this.move(job, "needs-human", { gate: "g3", reason: error.reason }, `okala paused this job: ${error.reason}\n\nMerge the PR yourself, or reply **/revise <feedback>**.`);
+          }
+          const evidence: Evidence = cause === undefined ? { reason: error.reason } : { reason: error.reason, cause };
+          const mergeNote = job.stage === "merging" ? " You can also merge the PR yourself." : "";
+          return this.move(job, "needs-human", evidence, (next) => `okala paused this job: ${error.reason}\n\n${retryHint(next)}${mergeNote}`);
+        }
+        if (error instanceof InvalidAgentFile) {
+          const job = await this.deps.store.read(id);
+          return this.move(job, "needs-human", { reason: error.message, cause: "invalid-output", file: error.file }, (next) => `okala paused this job: an agent wrote an invalid file, \`${error.file}\` (${error.detail}).\n\nFix or remove the file, then ${retryHint(next).replace(/^Reply/, "reply")}`);
         }
         if (error instanceof Waiting) return { kind: "waiting", line: `waiting ${id}: ${error.message}` };
         if (error instanceof ContractError) {
@@ -637,11 +746,11 @@ export class Spine {
   private async agentFile(id: string, path: string, agent: string): Promise<AgentOutput> {
     const text = await this.deps.store.readFile(id, path);
     if (text === null) throw new Refused(`waiting for ${agent}: ${path} is missing in ${this.deps.store.jobDir(id)}`);
-    return parseAgentOutput(agent, text);
+    return parseFile(agent, path, text);
   }
 
-  private parse(agent: `reviewer-${string}`, text: string): AgentOutput<{ agent: string; verdict: "PASS" | "CHANGES" }> {
-    return parseAgentOutput(agent, text);
+  private parse(agent: `reviewer-${string}`, path: string, text: string): AgentOutput<{ agent: string; verdict: "PASS" | "CHANGES" }> {
+    return parseFile(agent, path, text) as AgentOutput<{ agent: string; verdict: "PASS" | "CHANGES" }>;
   }
 
   private async onHold(job: Job, pr: number): Promise<boolean> {

@@ -35,9 +35,9 @@ intake ─ACCEPT─► spec ─[G1?]─► design? ─[G2?]─► build ─► g
 | `review` | reviewers, in parallel | One verdict each: PASS or CHANGES |
 | `approve` | approver | APPROVE, or ESCALATE with a precise question |
 | `merging` | spine | Re-sync with the base branch, re-run the checks, merge |
-| `needs-human` | you | `/approve`, `/revise`, `/reject`, or merge the PR yourself |
+| `needs-human` | you | `/approve`, `/revise`, `/retry`, `/reject`, or merge the PR yourself |
 
-A **round** is one build → gate → review pass. After `max_rounds` failed rounds the job escalates to you. If you merge the PR yourself at any stage, the job ends as `merged`.
+A **round** is one build → gate → review pass. A new round starts only when the builder runs again; after `max_rounds` failed rounds the job escalates to you. When okala pauses a job for a reason that says nothing about the code (an invalid agent file, an empty build, a merge blocked by a hold, CI or GitHub), `/retry` resumes it at the step where it stopped, in the same round. Nothing past the gate moves on a commit other than the one the gate passed. If you merge the PR yourself at any stage, the job ends as `merged`.
 
 ## Gates
 

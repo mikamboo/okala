@@ -7,11 +7,11 @@ Type them in a comment on the issue or its PR. Status: **available** through `ok
 | Command | Effect |
 |---|---|
 | `/approve` | Clears the human gate the job is waiting on (G1 or G2). |
-| `/revise <feedback>` | Sends your feedback to the agent of the current gate (spec-writer at G1, architect at G2, builder after an escalation). The feedback continues on the next lines until a blank line or another command. |
+| `/revise <feedback>` | Sends your feedback to the agent of the current gate (spec-writer at G1, architect at G2, builder after an escalation; the spec-writer, architect or intake again when the job paused at that stage). The feedback continues on the next lines until a blank line or another command. |
 | `/hold` | Adds `do-not-merge/hold`: okala will not merge the PR. |
 | `/hold cancel` | Removes the hold. |
-| `/retry` | Restarts a job that okala paused after a failure (blocked builder, failed CI, max rounds): back to build with a note in `feedback.md`. |
-| `/reject <reason>` | Ends the job and closes its PR, if one is open. The issue stays open: close it yourself, or work on it by hand. The reason is required. |
+| `/retry` | Re-runs the step where okala paused the job, in the same round, when nothing about the code was judged: an invalid agent file, a build that changed nothing, a merge blocked by a hold, failed CI or GitHub. Past the gate, only if HEAD is still the commit the gate passed. Otherwise (blocked builder, max rounds, conflicting base, moved HEAD) it goes back to build in a new round, with a note in `feedback.md`. The pause comment says which one `/retry` will do. A file still invalid when you retry is moved to `history/`, so the agent runs again. |
+| `/reject <reason>` | Ends the job and closes its PR. The reason is required. |
 | `/risk low\|medium\|high` | Corrects the risk rated by intake; the job is re-routed. Only after intake and before build. |
 | `/kind feature\|bug\|chore\|docs` | Corrects the kind. |
 
