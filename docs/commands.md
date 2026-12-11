@@ -47,7 +47,7 @@ The orchestrator moves jobs only through these commands; you can run them by han
 | `okala job merge <id>` | G3: syncs with the base (escalates on conflict), re-runs the gate, waits for CI (`waiting …`), marks the PR ready and merges at the checked commit. |
 | `okala job sync` | For every active job: owner commands, author replies to `needs-info`, PRs merged by hand, issues closed. |
 | `okala job feedback <id>` | Says where the owner feedback (`feedback.md`) for a job is. |
-| `okala job reject <id> --reason <text>` | Ends a job. |
+| `okala job reject <id> --reason <text>` | Ends a job, as `/reject` does: comments, closes its open PR, leaves the issue open. |
 | `okala job summary` | Every job with stage, round and cost. |
 
 ### Where agents write

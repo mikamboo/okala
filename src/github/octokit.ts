@@ -220,6 +220,12 @@ export class OctokitGitHub implements GitHubPort {
     );
   }
 
+  async closePullRequest(number: number): Promise<void> {
+    await this.call(`close pull request #${String(number)}`, () =>
+      this.octokit.rest.pulls.update({ ...this.repoRef, pull_number: number, state: "closed" }),
+    );
+  }
+
   async setCommitStatus(sha: string, state: CommitState, description: string, context = CHECKS_CONTEXT): Promise<void> {
     await this.call(`set status ${context} on ${sha}`, () =>
       this.octokit.rest.repos.createCommitStatus({

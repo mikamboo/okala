@@ -4,6 +4,7 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 
 | # | Date | Decision | Status |
 |---|---|---|---|
+| 022 | 2026-12-10 | Rejecting a job closes okala's PR but leaves the issue open | Accepted |
 | 021 | 2026-12-10 | A paused job resumes at the step where it stopped when nothing about the code was judged | Accepted |
 | 020 | 2026-12-10 | With a fine-grained token, CI is read from commit statuses and Actions workflow runs | Accepted |
 | 019 | 2026-12-10 | git fetch and push use the factory token only, never the OS user's credentials | Accepted |
@@ -28,6 +29,10 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 
 ---
 
+### 022 · Reject leaves the issue open
+- **Decision:** rejecting a job (`/reject`, `okala job reject`, intake REJECT) comments on the issue and closes the job's open, unmerged PR. It never closes the issue.
+- **Why:** rejecting the job is not rejecting the need. The issue belongs to the people who track it: they may do the work by hand, or close it with the reason they choose. Chosen by the owner on 2026-12-10.
+- **Cost:** a rejected job's issue stays open and labeled `okala`; okala does not pick it up again (the job exists), so closing or relabeling it is a manual step.
 ### 021 · Resume in place
 - **Decision:** option C of the [study](proposals/021-resume-in-place.md). `/retry` resumes a paused job at the stage where it stopped, in the same round, when the pause says nothing about the code (an invalid agent file, an empty build, a merge blocked by a hold, CI or GitHub). Otherwise it goes back to build in a new round, as before. The spine records a typed cause with every non-gate pause, and the pause comment says what `/retry` will do. The gate records the commit it passed (`gatedSha`); nothing moves past the gate, merge included, on another HEAD. A job paused before build goes back to that stage, never to build. Rejected: keeping `/retry` as is (a typo cost a round and counted toward `max_rounds`), and a separate `/resume` (two near-synonyms for a decision the evidence already makes, and Prow's `/retry` already means re-running what failed).
 - **Why:** in M2, one malformed reviewer file cost a full round. The study also found that an invalid `spec.md` or `design.md` followed by `/retry` skips G1/G2, and that an invalid `intake.md` can only be rejected.

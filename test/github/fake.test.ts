@@ -66,6 +66,15 @@ describe("FakeGitHub", () => {
     expect(gh.log).toEqual([`pr #${String(pr.number)} draft`, `ready #${String(pr.number)}`, `merge #${String(pr.number)} squash`]);
   });
 
+  it("closes a pull request and refuses an unknown one", async () => {
+    const github = new FakeGitHub("okala-bot");
+    const pr = await github.createPullRequest({ head: "agent/issue-1", base: "main", title: "T", body: "B", draft: true });
+    await github.closePullRequest(pr.number);
+    expect((await github.getPullRequest(pr.number)).state).toBe("closed");
+    expect(await github.findOpenPullRequest("agent/issue-1")).toBeNull();
+    await expect(github.closePullRequest(99)).rejects.toThrow(/not found/);
+  });
+
   it("exposes a manual merge by a person", async () => {
     const gh = new FakeGitHub();
     const pr = await gh.createPullRequest({ head: "h", base: "main", title: "T", body: "", draft: false });

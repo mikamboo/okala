@@ -644,7 +644,17 @@ export class Spine {
       await this.move(current, "needs-human", { reason: `rejecting: ${reason}` });
       current = await this.deps.store.read(job.id);
     }
-    return this.move(current, "rejected", { rejectReason: reason }, `okala closed this job: ${reason}`);
+    // The issue stays open: rejecting the job is not rejecting the need. Only okala's own PR goes.
+    const { pr } = await this.readMeta(job.id);
+    let closed = "";
+    if (pr !== null) {
+      const pull = await this.deps.github.getPullRequest(pr);
+      if (pull.state === "open" && !pull.merged) {
+        await this.deps.github.closePullRequest(pr);
+        closed = ` Closed #${String(pr)}.`;
+      }
+    }
+    return this.move(current, "rejected", { rejectReason: reason }, `okala closed this job: ${reason.replace(/\.$/, "")}.${closed}`);
   }
 
   // ------------------------------------------------------------ plumbing
