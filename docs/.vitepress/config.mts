@@ -28,6 +28,7 @@ export default defineConfig({
           { text: "Overview", link: "/" },
           { text: "Architecture", link: "/architecture" },
           { text: "Concepts", link: "/concepts" },
+          { text: "Job lifecycle", link: "/job-lifecycle" },
           { text: "Security model", link: "/security" },
         ],
       },
