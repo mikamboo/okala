@@ -1,6 +1,6 @@
 # okala user documentation
 
-> okala is in early development (v0.0.x). Pages mark each feature as **available** or **planned**. Usable today: `okala config validate` and the spine commands `okala job …` (driven by hand, see the [M2 manual test](testing-m2.md)). The rest describes the target v0.1.0 behaviour that the code is being built against.
+> okala is in early development (v0.0.x). Pages mark each feature as **available** or **planned**. Usable today: `okala config validate` and the spine commands `okala job …` (driven by hand: start with the [Getting started tutorial](getting-started.md)). The rest describes the target v0.1.0 behaviour that the code is being built against.
 
 | Page | What it covers |
 |---|---|
@@ -13,7 +13,9 @@
 | [Agent output contract](agent-output.md) | The file each agent must write, and why okala rejects malformed ones |
 | [Which OS user runs okala](os-users.md) | Your own user for the M2 test, a dedicated `okala` user for real runs; setup on Linux, WSL and macOS |
 | [GitHub token](github-token.md) | `OKALA_GITHUB_TOKEN`: what reads it, least-privilege permissions, how to set it, caveats |
-| [Manual test M2](testing-m2.md) | Drive the spine by hand on a sandbox repository, step by step |
+| [Getting started](getting-started.md) | Tutorial: learn okala by driving the spine by hand on a sandbox repository, lesson by lesson |
+| [Job lifecycle](job-lifecycle.md) | Interactive diagram of the stages, the commands that leave them and the gates |
+| [M2 validation checklist](testing-m2.md) | The same scenarios as a compact test run to report on |
 | [Security model](security.md) | Trust boundaries, tokens, prompt injection, what okala will never do |
 
 ## Quick start (planned for v0.1.0)

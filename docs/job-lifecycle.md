@@ -26,7 +26,7 @@ Nothing is broken: the first call worked and the job is already further on.
 
 ## Walk a job, step by step
 
-Replay a scenario from the [manual test M2](./testing-m2.md). At each step, guess the next spine command before you press **Next step**. The diagram above follows along.
+Replay a scenario from the [Getting started tutorial](./getting-started.md). At each step, guess the next spine command before you press **Next step**. The diagram above follows along.
 
 <JobWalkthrough />
 
