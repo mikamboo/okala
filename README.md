@@ -31,6 +31,8 @@ In Claude Code, at the root of your project:
 
 The agent prepares a pull request, then gives you the commands that need `sudo` or a token. You can also follow [INSTALL.md](INSTALL.md) yourself.
 
+To prepare the machine on its own, on Linux or WSL: `npx okala install`, without `sudo`. [Getting started](docs/getting-started.md) explains each step.
+
 ## Roadmap and changes
 
 - [Roadmap](docs/roadmap.md): phase 0 done (spike GO), phase 1 in progress.

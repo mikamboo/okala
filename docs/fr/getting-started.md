@@ -22,10 +22,10 @@ Pour en savoir plus : [Concepts](concepts.md) et [Quel utilisateur système exé
 
 ## Étape 1 : installer okala {#step-1-install-okala}
 
-Télécharge `okala-X.Y.Z.tgz` (`0.2.0` ou plus récent) depuis la [dernière version publiée](https://github.com/mikamboo/okala/releases/latest). Puis, dans son dossier, avec ton compte et **sans `sudo`** :
+Avec ton compte, et **sans `sudo`** :
 
 ```bash
-npx ./okala-X.Y.Z.tgz install
+npx okala install
 ```
 
 La commande demande ton dépôt (`your-name/your-project`), puis ton mot de passe, et te guide :
@@ -40,7 +40,7 @@ La commande demande ton dépôt (`your-name/your-project`), puis ton mot de pass
 the machine is ready
 ```
 
-Si elle s'arrête, elle dit comment corriger le problème. Relance la même commande : elle reprend à cet endroit.
+Si elle s'arrête, elle dit comment corriger le problème. Relance la même commande : elle reprend à cet endroit. Pour installer depuis un fichier plutôt que depuis npm, voir [Sans clone](upgrade.md#without-a-clone).
 
 À partir de maintenant, `okala` est une commande normale, et `okala install` répare l'installation. Pour passer plus tard à une version plus récente, suis [Mettre à jour okala](upgrade.md). Tu pourras [voir la liste des dépôts ou en ajouter un](configuration.md#which-repositories-okala-works-on) ensuite.
 

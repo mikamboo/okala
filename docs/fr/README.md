@@ -36,10 +36,8 @@
 ## Disponible aujourd'hui {#available-today}
 
 ```bash
-git clone https://github.com/mikamboo/okala.git ~/okala && cd ~/okala
-git switch --detach "$(git describe --tags --abbrev=0 origin/main 2>/dev/null || echo origin/main)"    # la dernière version publiée
-corepack pnpm install && corepack pnpm build
-node dist/cli/index.js config validate <your project>/.okala/config.yml
+npx okala install                                              # prépare la machine : Linux et WSL
+npx okala config validate <your project>/.okala/config.yml
 ```
 
 Sur Linux et WSL, les [trois utilisateurs système](os-users.md) et les [commandes d'administration](commands.md#administration-install-auth-labels-doctor) sont aussi disponibles, ainsi que [`okala run`, `watch`, `status`, `chat` et `schedule`](commands.md#run-okala-run-watch-status-chat-schedule). [`okala watch`](commands.md#follow-a-run-okala-watch) montre un passage en direct, dans un terminal ou sur une page locale. [`okala init`](commands.md#prepare-a-project-okala-init) prépare un projet sur n'importe quel système.

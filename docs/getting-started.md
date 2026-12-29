@@ -22,10 +22,10 @@ More in [Concepts](concepts.md) and [Which OS user runs okala](os-users.md).
 
 ## Step 1: install okala
 
-Download `okala-X.Y.Z.tgz` (`0.2.0` or later) from the [latest release](https://github.com/mikamboo/okala/releases/latest). Then, in its folder, as yourself and **without `sudo`**:
+As yourself, and **without `sudo`**:
 
 ```bash
-npx ./okala-X.Y.Z.tgz install
+npx okala install
 ```
 
 It asks for your repository (`your-name/your-project`), then for your password, and guides you:
@@ -40,7 +40,7 @@ It asks for your repository (`your-name/your-project`), then for your password, 
 the machine is ready
 ```
 
-If it stops, it says how to fix the problem. Run the same command again: it goes on from there.
+If it stops, it says how to fix the problem. Run the same command again: it goes on from there. To install from a file instead of npm, see [Without a clone](upgrade.md#without-a-clone).
 
 From now on, `okala` is a normal command, and `okala install` repairs the installation. To get a newer version later, follow [Upgrade okala](upgrade.md). You can [see the list of repositories or add one](configuration.md#which-repositories-okala-works-on) later.
 

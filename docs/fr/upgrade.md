@@ -13,6 +13,8 @@ okala upgrade --check        # dit seulement s'il y en a une
 
 Lance-la avec ton compte, **sans `sudo`** : compiler okala exécute du code de ses dépendances, ce que root ne doit pas faire. Elle demande ton mot de passe au moment d'installer.
 
+Ces étapes concernent un okala installé depuis ton clone. Depuis npm, rien n'est compilé : voir [Sans clone](#without-a-clone).
+
 1. Elle cherche la dernière [version publiée](https://github.com/mikamboo/okala/releases) avec ton propre accès git, et affiche les notes de chaque version franchie. Lis d'abord **What to do**, si cette partie existe.
 2. Elle te demande ton accord. Rien n'a changé jusque-là.
 3. Elle compile cette version dans ton clone d'okala (`~/okala`).
@@ -31,15 +33,15 @@ okala est avant la 1.0.0. Un **correctif** (de `0.1.0` à `0.1.1`) ne te demande
 
 ### Sans clone {#without-a-clone}
 
-Une version publiée existe aussi en un fichier, `okala-X.Y.Z.tgz` : okala déjà compilé, avec ses dépendances dedans. Rien n'est compilé chez toi : ni git ni clone ne sont nécessaires. La façon dont okala a été installé décide d'où vient la version suivante :
+`npx okala install` prend okala sur npm, déjà compilé, avec ses dépendances dedans. Chaque version publiée existe aussi en un fichier, `okala-X.Y.Z.tgz`. Rien n'est compilé chez toi : ni git ni clone ne sont nécessaires. La façon dont okala a été installé décide d'où vient la version suivante :
 
 | Installé depuis | `okala upgrade` |
 |---|---|
 | Ton clone | y compile la version publiée suivante, comme ci-dessus |
 | Le fichier d'une [version publiée](https://github.com/mikamboo/okala/releases) | s'arrête, et te dit de télécharger le fichier suivant, puis de lancer `npx ./okala-X.Y.Z.tgz install` dans son dossier |
-| npm (**prévu**, une fois le dépôt public) | télécharge la version suivante depuis npm, affiche ses notes, demande ton accord, puis l'installe |
+| npm | télécharge la version suivante depuis npm, affiche ses notes, demande ton accord, puis l'installe |
 
-Installer depuis un fichier fait oublier ton clone à okala. Pour recommencer à compiler dans le clone, installe de nouveau depuis lui.
+Installer depuis npm ou depuis un fichier fait oublier ton clone à okala. Pour recommencer à compiler dans le clone, installe de nouveau depuis lui.
 
 ## Ce que touche une mise à jour {#what-an-upgrade-touches}
 

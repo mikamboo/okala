@@ -44,18 +44,14 @@ ls -A /mnt/c 2>/dev/null | wc -l       # 0
 sudo apt-get update && sudo apt-get install -y git curl gh
 curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
 sudo apt-get install -y nodejs
-/usr/bin/node --version && corepack --version
+/usr/bin/node --version
 ```
 
-okala a besoin de Node.js 22.12 ou plus récent. Prends la version 24 plutôt que la 26 : Node.js ne fournit plus Corepack depuis la version 25, et les étapes suivantes l'utilisent.
+okala a besoin de Node.js 22.12 à 24.
 
-## 4. Récupérer okala, et connecter git à GitHub {#_4-get-okala-and-connect-git-to-github}
+## 4. Connecter git à GitHub {#_4-connect-git-to-github}
 
-```bash
-git clone https://github.com/mikamboo/okala.git ~/okala
-```
-
-Pour pousser vers ton propre projet depuis ici, connecte-toi aussi à GitHub. Cette connexion est pour ton propre compte ; okala ne l'utilise jamais.
+Pour pousser vers ton propre projet depuis ici, connecte-toi à GitHub. Cette connexion est pour ton propre compte ; okala ne l'utilise jamais.
 
 ```bash
 gh auth login --hostname github.com --git-protocol https --web
@@ -66,12 +62,10 @@ gh auth setup-git
 
 ## 5. Installer okala {#_5-install-okala}
 
-Compile okala, puis lance `okala install` depuis le clone. La commande `okala` n'existe pas encore : cette première fois, son chemin complet la remplace. Utilise ton propre compte, **sans `sudo`** :
+Avec ton propre compte, et **sans `sudo`** :
 
 ```bash
-cd ~/okala
-corepack pnpm install && corepack pnpm build
-node dist/cli/index.js install          # c'est `okala install`
+npx okala install
 ```
 
 La commande demande ton dépôt (`your-name/your-project`), puis ton mot de passe, et te guide :
