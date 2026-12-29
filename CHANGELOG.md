@@ -6,12 +6,21 @@ Every pull request that changes behaviour (`src/`, `agents/`, `templates/`, `INS
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-29
+
+okala is easier to follow, in the terminal and in the browser.
+
+### What to do
+Nothing: this version reads the config and the jobs of 0.2.0, and you can go back at any time. If a script of yours reads the text of okala's messages, check it: their wording has changed. `okala job` and `--json` print the same as before.
+
 ### Added
-- The page of `okala watch --web` has a light and a dark theme, and the okala logo in its tab.
+- **A light and a dark theme** on the page of `okala watch --web`. It follows your system, or the theme you choose.
+- **On npm:** `npx okala@latest install` installs okala, without a download by hand.
 
 ### Changed
-- On the page of `okala watch --web`, each job shows its state with its own icon and word. A file opens with a switch between preview and code, and buttons to copy it or open it in a tab.
-- The messages in the terminal are easier to read: icons, colours, full sentences, and each command to run on its own line. `okala doctor` ends with a summary. In a file or a pipe they stay plain text, but their wording has changed. `okala job` and `--json` print the same as before.
+- **Clearer messages in the terminal:** icons, colours, full sentences, and each command to run on its own line. `okala doctor` ends with a summary. In a file or a pipe, they stay plain text.
+- **A clearer list of jobs on the page:** each state has its own icon, colour and word, such as "Your turn", "In progress" or "Failed".
+- **Files are easier to read on the page:** a switch goes from the preview to the code, and buttons copy the text or open it in a tab.
 
 ## [0.2.0] - 2026-12-29
 
