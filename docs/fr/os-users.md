@@ -32,7 +32,7 @@ Le spine lui-même n'utilise jamais tes identifiants git : depuis la décision 0
 
 Il te faut `git`, `sudo` et **Node.js 22.12 ou plus récent installé pour tout le système** (paquet de la distribution ou de NodeSource). Un Node.js installé avec ton propre `nvm` est refusé : les autres utilisateurs ne peuvent pas le lire, et qui peut le changer pourrait changer okala. Tu peux garder `nvm` pour tes propres projets : okala prend `/usr/bin/node` ou `/usr/local/bin/node`.
 
-Le plus court est [l'installation guidée](commands.md#the-guided-installation) : `okala install`, avec ton compte, fait les étapes 2 à 4 ci-dessous et crée les labels. La même chose à la main, depuis un clone :
+Le plus court est [l'installation guidée](commands.md#the-guided-installation) : `npx okala install`, avec ton compte, fait les étapes 2 à 4 ci-dessous et crée les labels. La même chose à la main, depuis un clone :
 
 ```bash
 # 1. Récupère okala et compile-le, avec ton compte.

@@ -13,6 +13,8 @@ okala upgrade --check        # only says whether there is one
 
 Run it as yourself, **without `sudo`**: building okala runs code of its dependencies, which must not be root. It asks for your password when it installs.
 
+These steps are for an okala installed from your clone. From npm, nothing is built: see [Without a clone](#without-a-clone).
+
 1. It finds the latest [release](https://github.com/mikamboo/okala/releases) with your own git access, and shows the notes of every version you cross. Read **What to do** first, if it is there.
 2. It asks for your yes. Nothing has changed until then.
 3. It builds that version in your clone of okala (`~/okala`).
@@ -31,15 +33,15 @@ okala is before 1.0.0. A **fix** (`0.1.0` to `0.1.1`) never asks you to do anyth
 
 ### Without a clone {#without-a-clone}
 
-A release also comes as a file, `okala-X.Y.Z.tgz`: okala already built, with its dependencies inside. Nothing is compiled, so it needs neither git nor a clone. How okala was installed decides where the next version comes from:
+`npx okala install` takes okala from npm, already built, with its dependencies inside. Each release also comes as a file, `okala-X.Y.Z.tgz`. Nothing is compiled, so neither needs git or a clone. How okala was installed decides where the next version comes from:
 
 | Installed from | `okala upgrade` |
 |---|---|
 | Your clone | builds the next release tag there, as above |
 | The file of a [release](https://github.com/mikamboo/okala/releases) | stops, and tells you to download the next file, then run `npx ./okala-X.Y.Z.tgz install` in its folder |
-| npm (**planned**, once the repository is public) | downloads the next version from npm, shows its notes, asks for your yes, then installs it |
+| npm | downloads the next version from npm, shows its notes, asks for your yes, then installs it |
 
-Installing from a file makes okala forget your clone. Install from the clone again to go back to building there.
+Installing from npm or from a file makes okala forget your clone. Install from the clone again to go back to building there.
 
 ## What an upgrade touches
 

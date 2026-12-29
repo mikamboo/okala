@@ -4,6 +4,7 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 
 | # | Date | Decision | Status |
 |---|---|---|---|
+| 046 | 2026-12-29 | CI stages each version on npm without a token; a person approves it | Accepted, supersedes 043 in part |
 | 045 | 2026-12-29 | The docs site is open to everyone, with the public repository | Accepted, supersedes 027 |
 | 044 | 2026-12-28 | In a terminal, `okala install` guides a person to a ready machine, from their own account | Accepted |
 | 043 | 2026-12-28 | okala is installed with `npx`, from a package that holds everything; only a package made for npm takes its upgrades there | Accepted, supersedes 040 in part |
@@ -51,6 +52,13 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 | 001 | 2026-11-29 | Labels and commands follow Kubernetes/Prow conventions | Accepted |
 
 ---
+
+### 046 · npm: CI stages, a person approves
+- **Decision:** after the GitHub release, a CI job sends the package to npm with `npm stage publish`. It stays invisible to users until a person approves it with two-factor authentication. This replaces the publication by hand of 043, which was only needed for the first version. Asked for by the owner on 2026-12-29.
+- **No token:** npm recognises the workflow itself (trusted publishing, allowed to stage only). There is no secret to steal, and the package says which commit and which run made it.
+- **Why not publish directly from CI:** okala is installed with `sudo`. Whoever could merge to `main` or change the workflow would then reach every machine at the next `okala upgrade`.
+- **A job of its own:** it alone can identify itself to npm, and it runs nothing from the repository or its dependencies. It only sends the file the release job made. `test/scripts/ci.test.ts` keeps it so.
+- **Cost:** one more step for each release. The npm in CI is pinned and must be 11.15.0 or later. Only a real release proves the configuration on npmjs.com.
 
 ### 045 · Public docs site
 - **Decision:** the docs site stays on Vercel and loses its login: anyone can read it. It opens once the repository is public, and is built from that repository.

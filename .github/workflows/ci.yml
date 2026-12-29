@@ -81,6 +81,8 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: write
+    outputs:
+      version: ${{ steps.pending.outputs.version }}
     steps:
       - uses: actions/checkout@v4
       - name: Is there a version to publish?
@@ -101,7 +103,15 @@ jobs:
           mkdir "$RUNNER_TEMP/release"
           node scripts/release.mjs notes "$VERSION" > "$RUNNER_TEMP/notes.md"
           node scripts/package.mjs "$RUNNER_TEMP/release"
+          mkdir "$RUNNER_TEMP/npm" && node scripts/package.mjs "$RUNNER_TEMP/npm" --npm
           cd "$RUNNER_TEMP/release" && sha256sum "okala-$VERSION.tgz" > SHA256SUMS
+      - name: Hand the npm package over
+        if: steps.pending.outputs.version != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm
+          path: ${{ runner.temp }}/npm/
+          if-no-files-found: error
       # gh keeps the release as a draft until every file is there, then
       # publishes it and creates the tag on this commit.
       - name: Publish
@@ -112,6 +122,31 @@ jobs:
         run: |
           gh release create "v$VERSION" --target "$GITHUB_SHA" --title "okala $VERSION" \
             --notes-file "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP/release/okala-$VERSION.tgz" "$RUNNER_TEMP/release/SHA256SUMS"
+
+  # Hands the published version to npm, where a person approves it (RELEASING.md).
+  # This job alone can identify itself to npm, so it runs nothing from the
+  # repository or its dependencies: it only sends the file made above.
+  npm:
+    name: Stage on npm
+    needs: release
+    if: needs.release.outputs.version != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm
+      - name: Stage
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          npm install --global --ignore-scripts npm@11.21.3
+          npm stage publish "./okala-$VERSION.tgz"
 
   changelog:
     name: Changelog updated

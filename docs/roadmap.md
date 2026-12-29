@@ -34,9 +34,9 @@ Goal: users take each new version without trouble. It comes before or with `v0.1
 | Know what runs | `okala --version` and `doctor` show the commit; a safe [upgrade and way back](upgrade.md) | ✅ |
 | Versions and tags | Semantic versions, one git tag `vX.Y.Z` per release; `main` is no longer what users install | ✅ |
 | Changelog per version | **Unreleased** becomes the section of the version, with what the user must do | ✅ |
-| Publishing | Merging the release pull request publishes it: checks, tag, GitHub release with its notes and an archive ([how](https://github.com/mikamboo/okala/blob/main/RELEASING.md), decision 038) | ✅ |
+| Publishing | Merging the release pull request publishes it: checks, tag, GitHub release with its notes and an archive ([how](https://github.com/mikamboo/okala/blob/main/RELEASING.md), decision 038). CI then stages it on npm, where a person approves it ✅ (decision 046) | ✅ |
 | Receiving a version | Users install a tag; `okala upgrade` takes the next one or goes back, and `doctor` tells when a newer release exists (decision 040) | ✅ |
-| Installing | `okala install` replaces `setup-users` ✅ (decision 042); one file to install, without a clone or a build ✅ (decision 043); one command from the download to a ready machine ✅ (decision 044); the first version on npm, once the repository is public ⏳ | 🚧 |
+| Installing | `okala install` replaces `setup-users` ✅ (decision 042); one file to install, without a clone or a build ✅ (decision 043); one command from the download to a ready machine ✅ (decision 044); on npm since `v0.2.0`: `npx okala install` ✅ | ✅ |
 | Compatibility | Jobs in progress and configs from the previous version are tested against the new one; a removed key is announced one version before. Jobs carry a format and one unreadable job no longer stops the others ✅ (decision 037); the notice for a removed key comes with the first removal | 🚧 |
 
 ## Phase 2: hardening 💤 {#phase-2-hardening}

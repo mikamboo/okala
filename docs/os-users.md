@@ -32,7 +32,7 @@ The spine itself never uses your git credentials: since decision 019 it fetches 
 
 You need `git`, `sudo` and **Node.js 22.12 or later installed system-wide** (a distribution or NodeSource package). A Node.js under your own `nvm` is refused: the other users cannot read it, and whoever can change it could change okala. You can keep `nvm` for your own projects: okala picks `/usr/bin/node` or `/usr/local/bin/node`.
 
-The short way is [the guided installation](commands.md#the-guided-installation): `okala install`, as yourself, does steps 2 to 4 below and creates the labels. The same by hand, from a clone:
+The short way is [the guided installation](commands.md#the-guided-installation): `npx okala install`, as yourself, does steps 2 to 4 below and creates the labels. The same by hand, from a clone:
 
 ```bash
 # 1. Get okala and build it, as yourself.
