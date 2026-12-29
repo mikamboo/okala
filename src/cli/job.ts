@@ -2,6 +2,7 @@
  * `okala job …`: the spine commands. Each prints one line per result and
  * exits 0 (ok or waiting), 3 (refused by the spine) or 1 (unexpected error).
  */
+import type { Out } from "../ops/terminal.js";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import type { Command } from "commander";
@@ -21,7 +22,7 @@ export class UsageError extends Error {
 }
 
 export interface JobIo {
-  out(line: string): void;
+  out: Out;
   setExitCode(code: number): void;
 }
 

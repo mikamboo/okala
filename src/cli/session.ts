@@ -1,4 +1,5 @@
 /** `okala-session`: `okala run`, `status`, `chat` and `watch`, once inside the `okala-agent` account, and the hook of the sessions they start. */
+import { printer } from "../ops/terminal.js";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { userInfo } from "node:os";
@@ -18,6 +19,7 @@ const GRACE_MS = 10_000;
 const EXIT_STOPPED = 130;
 
 const terminal = process.env.TERM;
+const out = printer(process.stdout, process.env);
 enterTrustedProcess();
 ignoreClosedPipe(process.stdout);
 
@@ -30,7 +32,7 @@ function depsFor(repo: RegisteredRepo): RunDeps {
     home: userInfo().homedir,
     repo,
     now: () => Date.now(),
-    out: (line) => process.stdout.write(`${line}\n`),
+    out,
     job: (command) => realSystem.run(file, [...args, "--repo", `${repo.owner}/${repo.repo}`, ...command]),
     launch: async (request, onLine) => {
       sessions++;

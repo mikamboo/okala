@@ -36,8 +36,8 @@ echo "ok - run: nothing to do needs no Claude session"
 issue "Say which round it is"
 run | tee /tmp/okala-run.out || die "run failed: $(cat "$agent/claude.log")"
 okala status --repo o/job | tee /tmp/okala-status.out
-grep -qE 'issue-1 merged round=2 .*cost=\$1\.75' /tmp/okala-status.out
-grep -qF 'issue-1 approver, ok, $0.25' /tmp/okala-status.out
+grep -qE 'issue-1 merged, round 2, .*\$1\.75' /tmp/okala-status.out
+grep -qE 'Last session: approver on issue-1, .*\$0\.25, done' /tmp/okala-status.out
 [[ "$(cut -d' ' -f1 /home/okala/calls | sort -u)" == "okala-agent>okala" ]]
 echo "ok - run: one pass takes a job from the issue to the merge, through a second round, and books its cost"
 
@@ -94,7 +94,7 @@ touch "$agent/limit"
 if run > /tmp/okala-run.out; then die "a failed session went unnoticed"; fi
 grep -qF 'session limit' /tmp/okala-run.out
 before="$(launches)"
-run | grep -qF 'next try after'
+run | grep -qF 'Next try in'
 [[ "$(launches)" == "$before" ]] || die "an agent that moved nothing was started again at once"
 rm "$agent/limit"
 code=0; okala chat --repo o/job || code=$?
@@ -148,7 +148,7 @@ enter() { dev sudo -n -H -u okala-agent "$@"; }
 asks() {
   local said
   if said="$("$@")"; then die "no password asked: $*"; fi
-  if ! grep -qE '^sudo(-rs)?: ' <<<"$said" || grep -qE '^(okala: |o/job|issue-)' <<<"$said"; then die "$*: $said"; fi
+  if ! grep -qE '^sudo(-rs)?: ' <<<"$said" || grep -qE '^(okala: |okala run on|o/job|issue-|[✓!✗] )' <<<"$said"; then die "$*: $said"; fi
 }
 asks dev okala status
 if (unset SUDO_USER; okala passwordless) 2>/dev/null; then die "root got the passwordless right"; fi
@@ -164,7 +164,7 @@ grep -qF 'issue-1 merged' <<<"$said" || die "status: $said"
 dev okala status --repo O/JOB | grep -qF 'issue-1 merged' || die "status --repo: $(dev okala status --repo O/JOB)"
 dev okala watch --repo o/job | grep -qF 'no run in progress' || die "watch: $(dev okala watch --repo o/job)"
 said="$(dev okala run --repo o/job || true)"
-grep -qE '^issue-|nothing more to do' <<<"$said" || die "run: $said"
+grep -qE 'issue-|Nothing more to do' <<<"$said" || die "run: $said"
 asks dev okala run --repo o/job --force
 asks dev okala chat --repo o/job
 for words in "" "run" "run --repo o/job --force" "run --repo o/job --repo o/r" "chat --repo o/job" "verify --repo o/job --job x --agent x --file x --checks /tmp/x --minutes 1"; do
@@ -179,7 +179,7 @@ asks dev sudo -n -u okala "$lib/bin/okala-job" summary
 asks dev sudo -n okala doctor
 okala passwordless --off
 asks dev okala status
-[[ "$(okala passwordless --off)" == "it was not on" ]]
+[[ "$(okala passwordless --off)" == "✓ Nothing to turn off: it was not on." ]]
 echo "ok - passwordless: opens run, watch and status to one person, and nothing else; --off takes it back"
 
 if [[ ! -d /run/systemd/system ]]; then
@@ -202,7 +202,7 @@ systemctl start okala-o__job.service || { journalctl -u okala-o__job.service --n
 okala schedule --repo o/job --off
 [[ ! -e $unit.timer && ! -e $unit.service ]]
 ! systemctl is-active --quiet okala-o__job.timer
-[[ "$(okala schedule --repo o/job --off)" == "no timer to remove" ]]
+[[ "$(okala schedule --repo o/job --off)" == "✓ There was no timer to remove." ]]
 echo "ok - schedule: systemd runs the agents as okala-agent, and --off leaves nothing"
 
 # An upgrade from the clone, with a timer and somebody at work. Last: it removes the fakes.

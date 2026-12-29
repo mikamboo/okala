@@ -8,6 +8,7 @@ import type { AgentWork, RunSettings, Work } from "../../src/core/work.js";
 import { claudeTokenPath } from "../../src/ops/admin.js";
 import { activityPath, chat, runRepo, sessionsDir, status, type LaunchRequest, type LaunchResult, type RunDeps } from "../../src/ops/run.js";
 import type { RunResult } from "../../src/ops/system.js";
+import { plainLine } from "../../src/ops/terminal.js";
 
 const repo = { owner: "o", repo: "r", baseBranch: "main" };
 const idle: Work = { gate: [], merge: [], agents: [], start: [] };
@@ -34,7 +35,7 @@ const deps = (): RunDeps => ({
   home,
   repo,
   now: () => now,
-  out: (line) => lines.push(line),
+  out: (line, kind) => lines.push(plainLine(line, kind)),
   job: (args) => {
     jobs.push([...args]);
     const command = args[0] ?? "";
@@ -78,7 +79,7 @@ describe("runRepo", () => {
   it("syncs, then costs nothing when no job can move", async () => {
     expect(await run()).toBe(true);
     expect(calls()).toEqual(["sync", "work"]);
-    expect(lines.at(-1)).toMatch(/nothing more to do/);
+    expect(lines.at(-1)).toMatch(/Nothing more to do/);
   });
 
   it("runs merges and gates itself, without Claude", async () => {
@@ -156,7 +157,7 @@ describe("runRepo", () => {
     await run();
     const [name] = await readdir(sessionsDir(home, repo));
     expect(JSON.parse(await readFile(join(sessionsDir(home, repo), name ?? ""), "utf8"))).toMatchObject({ job: "issue-1", stage: "build", round: 1, agent: "builder", model: "opus", ok: true, costUsd: 0.5 });
-    expect(lines.join("\n")).toContain("issue-1 builder: done, $0.50");
+    expect(lines.join("\n")).toMatch(/issue-1: builder is done \(.*, \$0\.50\)/);
   });
 
   it("tells what it does as it happens", async () => {
@@ -230,7 +231,7 @@ describe("runRepo", () => {
     answers.set("cost", { stdout: "ok issue-1 needs-human\n" });
     expect(await run()).toBe(true);
     expect(calls()).not.toContain("advance issue-1");
-    expect(lines).toContain("ok issue-1 needs-human");
+    expect(lines).toContain("! issue-1 needs you: read the last comment of okala on GitHub");
   });
 
   it("waits longer and longer when an agent moves nothing, unless forced", async () => {
@@ -242,7 +243,7 @@ describe("runRepo", () => {
     now += 9 * MINUTE;
     expect(await run()).toBe(true);
     expect(launches).toHaveLength(1);
-    expect(lines.join("\n")).toMatch(/no progress in the last try; next try after 2026-12-26T10:10.*--force/);
+    expect(lines.join("\n")).toMatch(/no progress in the last try\. Next try in 1 min, or now with okala run --force/);
     now += 2 * MINUTE;
     await run();
     now += 15 * MINUTE;
@@ -318,7 +319,7 @@ describe("runRepo", () => {
     answers.set("gate", { code: 3, stdout: "refused issue-1: not at gate\n" });
     expect(await run()).toBe(true);
     expect(calls()).toEqual(["sync", "work", "gate issue-1", "work"]);
-    expect(lines.join("\n")).toContain("refused issue-1");
+    expect(lines.join("\n")).toContain("issue-1 did not move: not at gate");
     answers.set("sync", { code: 2, stderr: "okala: no GitHub token\n" });
     await expect(run()).rejects.toThrow("okala: no GitHub token");
     answers = new Map([["work", { stdout: "nonsense" }]]);
@@ -331,7 +332,7 @@ describe("runRepo", () => {
     outcome = { code: null, stdout: "", stderr: "", ended: "timeout" };
     expect(await run()).toBe(false);
     expect(launches).toHaveLength(1);
-    expect(lines.join("\n")).toMatch(/builder: failed: stopped at the time limit, cost unknown/);
+    expect(lines.join("\n")).toMatch(/builder failed \(.*, cost unknown\): stopped at the time limit/);
     expect(lines.join("\n")).toMatch(/budget of this run is used \(\$5\.00 of \$5\)/);
     works = [building];
     outcome = { code: 1, stdout: "", stderr: "boom", ended: "exit" };
@@ -352,20 +353,21 @@ describe("status", () => {
   it("shows the jobs, the last session and what waits, and changes nothing", async () => {
     answers.set("summary", { stdout: "issue-1 build round=1 pr=#2 cost=$0.25\n" });
     await status(deps());
-    expect(lines).toEqual(["o/r", "  issue-1 build round=1 pr=#2 cost=$0.25", "  last session: none"]);
+    expect(lines).toEqual(["o/r", "issue-1 build, round 1, PR #2, $0.25"]);
     works = [building];
     await run();
     lines = [];
     jobs = [];
     await status(deps());
-    expect(lines.slice(2)).toEqual(["  last session: 2026-12-26T10:00:00.000Z, issue-1 builder, ok, $0.50", "  issue-1 build 1: no progress; next try after 2026-12-26T10:10:00.000Z"]);
+    expect(lines[2]).toMatch(/^Last session: builder on issue-1, .*, \$0\.50, done$/);
+    expect(lines.slice(3)).toEqual(["issue-1 build 1: no progress. Next try in 10 min, or now with okala run --force."]);
     expect(calls()).toEqual(["summary"]);
     answers.set("summary", { stdout: "" });
     lines = [];
     now += 11 * MINUTE;
     await status(deps());
     expect(lines).toHaveLength(3);
-    expect(lines[1]).toBe("  no job yet");
+    expect(lines[1]).toMatch(/^No job yet\./);
   });
 });
 
