@@ -162,6 +162,6 @@ describe("doctor", () => {
 });
 
 it("render puts the fix under the finding", () => {
-  expect(render(warn("a", "b", "c"))).toBe("! a: b\n    → c");
-  expect(render(ok("a", "b"))).toBe("✓ a: b");
+  expect(render(warn("a", "b", "c"))).toBe("**a**: b\n    → c");
+  expect(render(ok("a", "b"))).toBe("**a**: b");
 });

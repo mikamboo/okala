@@ -10,7 +10,8 @@ Every pull request that changes behaviour (`src/`, `agents/`, `templates/`, `INS
 - The page of `okala watch --web` has a light and a dark theme, and the okala logo in its tab.
 
 ### Changed
-- On that page, each job shows its state with its own icon and word. A file opens with a switch between preview and code, and buttons to copy it or open it in a tab.
+- On the page of `okala watch --web`, each job shows its state with its own icon and word. A file opens with a switch between preview and code, and buttons to copy it or open it in a tab.
+- The messages in the terminal are easier to read: icons, colours, full sentences, and each command to run on its own line. `okala doctor` ends with a summary. In a file or a pipe they stay plain text, but their wording has changed. `okala job` and `--json` print the same as before.
 
 ## [0.2.0] - 2026-12-29
 

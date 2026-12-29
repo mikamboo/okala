@@ -31,13 +31,13 @@ npx okala install
 La commande demande ton dépôt (`your-name/your-project`), puis ton mot de passe, et te guide :
 
 ```text
-1/5 Machine
-2/5 GitHub
-3/5 Claude Code
-4/5 Claude token
-5/5 Check
+◆ 1/5 Machine
+◆ 2/5 GitHub
+◆ 3/5 Claude Code
+◆ 4/5 Claude token
+◆ 5/5 Check
 
-the machine is ready
+★ The machine is ready
 ```
 
 Si elle s'arrête, elle dit comment corriger le problème. Relance la même commande : elle reprend à cet endroit. Pour installer depuis un fichier plutôt que depuis npm, voir [Sans clone](upgrade.md#without-a-clone).
@@ -87,12 +87,12 @@ git add .okala CLAUDE.md && git commit -m "Set up okala" && git push origin main
 sudo okala doctor
 ```
 
-`doctor` teste l'installation depuis l'intérieur de chaque compte. Par exemple, il essaie de lire le token GitHub en tant qu'agent, et s'attend à échouer. Il lance aussi tes vérifications sur `main`, car aucun job ne peut passer si `main` est déjà rouge. Tu as fini quand il ne reste aucun `✗` ; sous chacun, `→` donne la commande qui le corrige :
+`doctor` teste l'installation depuis l'intérieur de chaque compte. Par exemple, il essaie de lire le token GitHub en tant qu'agent, et s'attend à échouer. Il lance aussi tes vérifications sur `main`, car aucun job ne peut passer si `main` est déjà rouge. Tu as fini quand il ne reste aucun `✖` ; sous chacun, `→` donne la commande qui le corrige :
 
 ```text
-✓ secrets, seen by okala-agent: out of reach
-✓ spine, called by okala-agent: starts, and refuses a config chosen by the agent
-✗ Claude Code: not installed for okala-agent
+✔ secrets, seen by okala-agent: out of reach
+✔ spine, called by okala-agent: starts, and refuses a config chosen by the agent
+✖ Claude Code: not installed for okala-agent
     → sudo -iu okala-agent bash -c 'curl -fsSL https://claude.ai/install.sh | bash'
 ```
 
@@ -123,11 +123,12 @@ Un lancement est un passage sur le dépôt. Le spine fait d'abord tout ce qu'il 
 Avec l'issue de l'étape 5, tu vois chaque agent commencer et finir, avec son coût :
 
 ```text
-ok issue-1 intake worktree=/home/okala-agent/.okala/your-name/your-project/worktrees/issue-1
-issue-1 intake: starting (opus, at most $5.00)
-issue-1 intake: done, $0.21
-ok issue-1 spec
-issue-1 spec-writer: starting (opus, at most $4.79)
+okala run on your-name/your-project
+✔ issue-1 is a new job, now at intake
+▶ issue-1: intake is at work (opus, up to $5.00)
+✔ issue-1: intake is done (0:48, $0.21)
+✔ issue-1 is now at spec
+▶ issue-1: spec-writer is at work (opus, up to $4.79)
 ```
 
 Un job prend de quelques minutes à une heure ou plus, selon l'issue et tes vérifications. Tu peux arrêter avec Ctrl-C et relancer plus tard : il reprend.

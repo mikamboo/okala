@@ -61,7 +61,7 @@ sudo okala doctor
 
 Essaie ensuite `okala run` et, quand tu lui fais confiance, `sudo okala schedule` ([commandes](commands.md#run-okala-run-watch-status-chat-schedule)).
 
-`doctor` affiche `✓`, `!` (avertissement) ou `✗`, avec la commande qui corrige le problème. C'est fini quand il ne reste aucun `✗`.
+`doctor` affiche `✔`, `▲` (avertissement) ou `✖`, avec la commande qui corrige le problème. C'est fini quand il ne reste aucun `✖`.
 
 Ce que `okala install` met sur la machine :
 

@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { upgrade, type UpgradeHost, type UpgradeOptions } from "../../src/ops/upgrade.js";
 import type { RunResult } from "../../src/ops/system.js";
 import { FakeMachine } from "./fake-system.js";
+import { plainLine } from "../../src/ops/terminal.js";
 
 const exec = (file: string, args: readonly string[]): Promise<RunResult> => new Promise((resolve) => {
   const env = { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" };
@@ -52,7 +53,7 @@ const host: UpgradeHost = {
     questions.push(question);
     return Promise.resolve(answer);
   },
-  out: (line) => lines.push(line),
+  out: (line, kind) => lines.push(plainLine(line, kind)),
 };
 const run = (options: Partial<UpgradeOptions> = {}): Promise<boolean> => upgrade(machine, host, { check: false, ...options });
 const text = (): string => lines.join("\n");
@@ -136,7 +137,7 @@ describe("okala upgrade", () => {
   it("--check only tells, and changes nothing", async () => {
     await release("0.2.0");
     expect(await run({ check: true })).toBe(true);
-    expect(text()).toMatch(/okala 0\.2\.0 is available, 0\.1\.0 .* is installed: okala upgrade$/);
+    expect(text()).toMatch(/okala 0\.2\.0 is available, 0\.1\.0 .* is installed\. To get it:\n {2}okala upgrade$/);
     expect([shown, questions]).toEqual([[], []]);
     expect(await git(clone, "tag")).toBe("v0.1.0");
   });
@@ -169,7 +170,7 @@ describe("okala upgrade", () => {
     await release("0.2.0");
     answer = false;
     expect(await run()).toBe(true);
-    expect(text()).toContain("nothing was installed");
+    expect(text()).toContain("Nothing was installed");
     expect(shown).toEqual([]);
     expect(await git(clone, "describe", "--tags")).toBe("v0.1.0");
   });

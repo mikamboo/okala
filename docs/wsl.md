@@ -71,13 +71,13 @@ npx okala install
 It asks for your repository (`your-name/your-project`), then for your password, and guides you:
 
 ```text
-1/5 Machine
-2/5 GitHub
-3/5 Claude Code
-4/5 Claude token
-5/5 Check
+◆ 1/5 Machine
+◆ 2/5 GitHub
+◆ 3/5 Claude Code
+◆ 4/5 Claude token
+◆ 5/5 Check
 
-the machine is ready
+★ The machine is ready
 ```
 
 - **GitHub:** create a fine-grained token for your repository ([permissions](github-token.md#permissions)), then paste it. Nothing is shown. okala then creates its labels.
@@ -109,9 +109,9 @@ sudo okala doctor
 okala status
 ```
 
-`doctor` must show no `✗`, and `status` answers `no job yet`. A `!` about the expiry of a 7-day GitHub token is normal: okala warns 14 days ahead.
+`doctor` must show no `✖`, and `status` answers `No job yet`. A `▲` about the expiry of a 7-day GitHub token is normal: okala warns 14 days ahead.
 
-Until the config of your project is on its base branch, `doctor` shows a `✗` for it: go through [step 3 of Getting started](getting-started.md#step-3-prepare-the-repository), then run it again. Then continue with [step 5](getting-started.md#step-5-hand-over-an-issue).
+Until the config of your project is on its base branch, `doctor` shows a `✖` for it: go through [step 3 of Getting started](getting-started.md#step-3-prepare-the-repository), then run it again. Then continue with [step 5](getting-started.md#step-5-hand-over-an-issue).
 
 ## Start over
 

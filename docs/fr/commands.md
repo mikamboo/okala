@@ -33,6 +33,14 @@ Add a test for a zero quantity.
 
 Ce commentaire envoie un retour de deux lignes, puis suspend la fusion de la PR.
 
+## Ce qu'okala affiche {#what-okala-prints}
+
+Dans un terminal, chaque message commence par une icône : `◆` une étape, `▶` un agent au travail, `✔` fait, `◌` en attente, `▲` un avertissement, `✖` un problème, `•` une information, `★` la fin. Une ligne qui commence par `$` est une commande à copier, sans le `$`.
+
+Dans un fichier, un tube ou le journal du timer, les mêmes messages sont en texte simple : seuls `✓`, `!` et `✗` restent. La sortie d'`okala job` et de `--json` est faite pour des programmes et n'a jamais d'icône.
+
+`NO_COLOR=1` retire les couleurs et garde les icônes. Il n'a pas d'effet sur les commandes qui passent par `sudo`, comme `doctor` ou `run` : `sudo` ne le transmet pas.
+
 ## Commandes du spine (`okala job …`) {#spine-commands-okala-job}
 
 `okala run` ne fait avancer les jobs que par ces commandes ; avec l'[installation manuelle](os-users.md#manual-setup-one-user), tu peux aussi les lancer à la main. Elles s'exécutent sous l'utilisateur système `okala`, ont besoin d'[`OKALA_GITHUB_TOKEN`](github-token.md), et travaillent sur le dépôt du dossier courant (`origin` doit être un dépôt distant github.com). Chacune affiche une ligne par résultat et sort avec `0` (fait ou en attente), `3` (refusé par le spine, avec la raison) ou `1` (erreur inattendue).

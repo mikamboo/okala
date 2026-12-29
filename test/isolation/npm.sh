@@ -54,7 +54,7 @@ code=0
 guide="$(cat /tmp/okala-guide.out)"
 [[ $(grep -oE "$asked" /tmp/okala-guide.out | wc -l) == 1 ]] || die "the guide did not ask for a token exactly once: $guide"
 [[ $code == 1 ]] || die "the guide ended with $code: $guide"
-[[ $guide == *'1/5 Machine'*'2/5 GitHub'*'run okala install again'* ]] || die "the guide did not stop at the token: $guide"
+[[ $guide == *'1/5 Machine'*'2/5 GitHub'*'okala install'*' again to go on'* ]] || die "the guide did not stop at the token: $guide"
 [[ $guide != *'GitHub repository (owner/repo)'* && $guide != *'3/5'* ]] || die "the guide asked too much: $guide"
 for token in "${tokens[@]}"; do [[ ! -e $token ]] || die "the guide left $token behind"; done
 echo "ok - package: okala install guides a person, and stops when they do"

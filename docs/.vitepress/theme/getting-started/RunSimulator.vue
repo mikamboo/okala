@@ -6,7 +6,7 @@ import { useLang } from "../lang";
 const STEPS_EN = ["Read GitHub", "Checks and merges", "Claude, one session per agent", "Book the cost"];
 interface Case { label: string; active: number[]; claude: string; why: string }
 const CASES_EN: Case[] = [
-  { label: "Nothing waits", active: [0], claude: "no", why: "okala answers <code>nothing more to do for now</code>. It costs nothing." },
+  { label: "Nothing waits", active: [0], claude: "no", why: "okala answers <code>Nothing more to do for now</code>. It costs nothing." },
   { label: "A new issue", active: [0, 2, 3], claude: "yes", why: "Intake starts, then each next agent in its own session, up to the merge or to a gate that waits for you, within <code>budget.max_usd_per_run</code>." },
   { label: "You wrote /approve", active: [0, 2, 3], claude: "yes", why: "The spine reads your comment and moves the job on. The agent of the next stage then has work." },
   { label: "A merge is due", active: [0, 1], claude: "no", why: "The spine runs the checks again and merges by itself." },
@@ -15,7 +15,7 @@ const CASES_EN: Case[] = [
 ];
 const STEPS_FR = ["Lire GitHub", "Vérifications et fusions", "Claude, une session par agent", "Enregistrer le coût"];
 const CASES_FR: Case[] = [
-  { label: "Rien n'attend", active: [0], claude: "non", why: "okala répond <code>nothing more to do for now</code>. Cela ne coûte rien." },
+  { label: "Rien n'attend", active: [0], claude: "non", why: "okala répond <code>Nothing more to do for now</code>. Cela ne coûte rien." },
   { label: "Une nouvelle issue", active: [0, 2, 3], claude: "oui", why: "L'intake démarre, puis chaque agent suivant dans sa propre session, jusqu'à la fusion ou jusqu'à une porte qui t'attend, dans la limite de <code>budget.max_usd_per_run</code>." },
   { label: "Tu as écrit /approve", active: [0, 2, 3], claude: "oui", why: "Le spine lit ton commentaire et fait avancer le job. L'agent de l'étape suivante a alors du travail." },
   { label: "Une fusion est prête", active: [0, 1], claude: "non", why: "Le spine relance les vérifications et fusionne tout seul." },

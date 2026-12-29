@@ -31,13 +31,13 @@ npx okala install
 It asks for your repository (`your-name/your-project`), then for your password, and guides you:
 
 ```text
-1/5 Machine
-2/5 GitHub
-3/5 Claude Code
-4/5 Claude token
-5/5 Check
+◆ 1/5 Machine
+◆ 2/5 GitHub
+◆ 3/5 Claude Code
+◆ 4/5 Claude token
+◆ 5/5 Check
 
-the machine is ready
+★ The machine is ready
 ```
 
 If it stops, it says how to fix the problem. Run the same command again: it goes on from there. To install from a file instead of npm, see [Without a clone](upgrade.md#without-a-clone).
@@ -87,12 +87,12 @@ git add .okala CLAUDE.md && git commit -m "Set up okala" && git push origin main
 sudo okala doctor
 ```
 
-`doctor` tests the installation from inside each account. For example, it tries to read the GitHub token as the agent, and expects to fail. It also runs your checks on `main`, because no job can pass if `main` itself is red. You are done when no `✗` is left; under each one, `→` gives the command that fixes it:
+`doctor` tests the installation from inside each account. For example, it tries to read the GitHub token as the agent, and expects to fail. It also runs your checks on `main`, because no job can pass if `main` itself is red. You are done when no `✖` is left; under each one, `→` gives the command that fixes it:
 
 ```text
-✓ secrets, seen by okala-agent: out of reach
-✓ spine, called by okala-agent: starts, and refuses a config chosen by the agent
-✗ Claude Code: not installed for okala-agent
+✔ secrets, seen by okala-agent: out of reach
+✔ spine, called by okala-agent: starts, and refuses a config chosen by the agent
+✖ Claude Code: not installed for okala-agent
     → sudo -iu okala-agent bash -c 'curl -fsSL https://claude.ai/install.sh | bash'
 ```
 
@@ -123,11 +123,12 @@ One run is one pass over the repository. The spine first does everything it can 
 With the issue of step 5, you see each agent start and end, with its cost:
 
 ```text
-ok issue-1 intake worktree=/home/okala-agent/.okala/your-name/your-project/worktrees/issue-1
-issue-1 intake: starting (opus, at most $5.00)
-issue-1 intake: done, $0.21
-ok issue-1 spec
-issue-1 spec-writer: starting (opus, at most $4.79)
+okala run on your-name/your-project
+✔ issue-1 is a new job, now at intake
+▶ issue-1: intake is at work (opus, up to $5.00)
+✔ issue-1: intake is done (0:48, $0.21)
+✔ issue-1 is now at spec
+▶ issue-1: spec-writer is at work (opus, up to $4.79)
 ```
 
 A job takes minutes to an hour or more, depending on the issue and on your checks. You can stop with Ctrl-C and run again later: it resumes.

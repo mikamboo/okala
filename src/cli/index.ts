@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { Command } from "commander";
 import { loadConfig, DEFAULT_CONFIG_PATH } from "../config/load.js";
 import { versionOf } from "../ops/build.js";
+import { printer } from "../ops/terminal.js";
 import { ignoreClosedPipe, reportError } from "./errors.js";
 import { registerJobCommands } from "./job.js";
 import { registerOpsCommands } from "./ops.js";
@@ -32,7 +33,7 @@ program
 ignoreClosedPipe(process.stdout);
 
 const io = {
-  out: (line: string) => process.stdout.write(`${line}\n`),
+  out: printer(process.stdout, process.env),
   setExitCode: (code: number) => {
     process.exitCode = code;
   },
