@@ -1,0 +1,28 @@
+# Every key okala 0.2.0 accepts. Frozen: a later okala must still read it.
+owners: [mikamboo]
+base_branch: develop
+queue_label: factory
+orchestrator: claude-code
+schedule_every: 1h
+concurrency: 2
+max_rounds: 4
+step_timeout_minutes: 45
+checks: scripts/checks.sh
+budget:
+  max_usd_per_job: 8
+  max_usd_per_run: 20
+merge:
+  mode: manual
+  method: merge
+  max_changed_lines: 600
+protected_paths: [".okala/**", "infra/**"]
+models:
+  orchestrator: opus
+  large: sonnet
+routing:
+  low: { code: haiku, g1: auto, design: skip }
+  medium: { code: sonnet, g1: feature, design: auto }
+  high: { code: opus, g1: human, design: human }
+surface_reviewers:
+  ui: { ux: opus }
+  payments: { security: opus, code: opus }

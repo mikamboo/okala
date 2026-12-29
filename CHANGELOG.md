@@ -6,16 +6,27 @@ Every pull request that changes behaviour (`src/`, `agents/`, `templates/`, `INS
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-29
+
+The first public version. One command now takes you from the download to a ready machine.
+
+### What to do
+Nothing: this version reads the config and the jobs of 0.1.0, which was only used in private.
+
 ### Added
-- `okala install` works from the file of a release, without a clone or a build: `npx ./okala-X.Y.Z.tgz install`. The archive now holds its dependencies. Started without `sudo`, it asks for your password itself (decision 043).
-- `okala upgrade` and `doctor` can follow npm, for an okala that came from there; okala is not on npm yet.
-- `okala install`, in a terminal and without `sudo`, guides you to a ready machine: the accounts, the GitHub token, the labels, Claude Code and its token, then a check. Run it again to go on where it stopped. With `sudo` or in a script, nothing changes (decision 044).
-- `okala doctor --machine` checks the machine without the projects; `--json` prints it for a program.
+- **A guided installation.** `okala install`, in a terminal and without `sudo`, prepares the whole machine: the accounts, the GitHub token, the labels, Claude Code and its token, then a check. Run it again to go on where it stopped. With `sudo` or in a script, it installs and asks nothing (decision 044).
+- **No clone, no build.** The archive below holds everything: `npx ./okala-0.2.0.tgz install` (decision 043).
+- `okala upgrade` and `okala doctor` follow npm when okala was installed from there.
+- `okala doctor --machine` checks the machine without the projects; `--json` prints the result for a program.
 - `SECURITY.md`, how to report a vulnerability in private, and `CONTRIBUTING.md`.
 
 ### Changed
 - `okala labels` no longer waits for the project's config: until there is one, the queue label is `okala`.
-- The documentation site is open to everyone (decision 045).
+- The [documentation](https://okala-docs.vercel.app) is open to everyone (decision 045).
+
+### Fixed
+- A missing base branch is named as such, and no longer blamed on the GitHub token.
+- A token pasted over several lines is refused, instead of being stored cut.
 
 ## [0.1.0] - 2026-12-28
 
