@@ -1,0 +1,10 @@
+/* Styles for the components of docs/getting-started.md; the rest comes from job-lifecycle/style.css. */
+.gs-fixed { cursor: default; pointer-events: none; }
+.gs-run { border: 1px solid var(--vp-c-divider); border-radius: 12px; padding: 14px; }
+.gs-run p { margin: 0; }
+.gs-cases { display: flex; flex-wrap: wrap; gap: 8px; }
+.vp-doc .gs-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; list-style: none; padding: 0; margin: 14px 0; }
+.vp-doc .gs-steps li { margin: 0; padding: 10px; border: 1.5px dashed var(--vp-c-divider); border-radius: 8px; text-align: center; font-weight: 600; font-size: 14px; color: var(--vp-c-text-3); }
+.vp-doc .gs-steps li.on { border: 1.5px solid var(--vp-c-brand-1); background: var(--vp-c-brand-soft); color: var(--vp-c-text-1); }
+.gs-steps small { display: block; font-weight: 500; }
+@media (max-width: 640px) { .vp-doc .gs-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Stand-in for the okala spine during the spike. Runs as the `okala` user via
+# sudo and records who called it and whether that user can read the token.
+set -euo pipefail
+log=/var/lib/okala/stub.log
+token=/var/lib/okala/token
+readable=no
+[[ -r "$token" ]] && readable=yes
+printf '%s user=%s token_readable=%s args=%s\n' "$(date -Is)" "$(whoami)" "$readable" "$*" >> "$log"
+echo "okala-stub: $* (ok)"

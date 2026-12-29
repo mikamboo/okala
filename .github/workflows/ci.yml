@@ -1,0 +1,126 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [main]
+
+# A new push to a pull request replaces its run. On main every commit has its own
+# run, to its end: it may be publishing a release.
+concurrency:
+  group: ci-${{ github.event_name == 'push' && github.sha || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Lint, types, tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # pnpm comes from corepack (bundled with Node 22) at the version pinned
+      # in package.json "packageManager": no third-party action needed, which
+      # the repository's Actions policy (GitHub and verified actions only) requires.
+      - name: Enable pnpm
+        run: corepack enable && pnpm --version
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: pnpm lint
+      - name: Typecheck
+        run: pnpm typecheck
+      # `pnpm coverage` is `vitest run --coverage`: it runs the whole test
+      # suite and fails if a covered folder drops below the thresholds.
+      - name: Tests with coverage thresholds
+        run: pnpm coverage
+      - name: Build
+        run: pnpm build
+      # Fails on a broken internal link, so the published site never has one.
+      - name: Docs site
+        run: pnpm docs:build
+
+  # Creates real OS users and sudo rules on the throwaway runner and replays
+  # the attacks of decision 023.
+  isolation:
+    name: Token boundary
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install and build
+        run: corepack enable && pnpm install --frozen-lockfile && pnpm build
+      - name: Install with okala install, then replay the attacks
+        # GitHub's image lets every user write to /usr/local, Node.js included;
+        # okala install refuses such a machine, so give it a sound one.
+        run: |
+          sudo chmod -R go-w /usr/local/bin /usr/local/lib
+          sudo chmod go-w /usr/local
+          sudo install -o root -g root -m 0755 "$(readlink -f "$(command -v node)")" /usr/local/bin/node
+          sudo env "PATH=$PATH" OKALA_DISPOSABLE=1 bash test/isolation/run.sh
+
+  # Publishes the version of package.json, once its pull request is merged
+  # (RELEASING.md). Every other push to main ends at the first step.
+  release:
+    name: Publish the release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [verify, isolation]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Is there a version to publish?
+        id: pending
+        run: |
+          version="$(scripts/release-pending.sh)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        if: steps.pending.outputs.version != ''
+        with:
+          node-version: 22
+      - name: Build the archive and the notes
+        if: steps.pending.outputs.version != ''
+        env:
+          VERSION: ${{ steps.pending.outputs.version }}
+        run: |
+          corepack enable && pnpm install --frozen-lockfile && pnpm build
+          mkdir "$RUNNER_TEMP/release"
+          node scripts/release.mjs notes "$VERSION" > "$RUNNER_TEMP/notes.md"
+          node scripts/package.mjs "$RUNNER_TEMP/release"
+          cd "$RUNNER_TEMP/release" && sha256sum "okala-$VERSION.tgz" > SHA256SUMS
+      # gh keeps the release as a draft until every file is there, then
+      # publishes it and creates the tag on this commit.
+      - name: Publish
+        if: steps.pending.outputs.version != ''
+        env:
+          VERSION: ${{ steps.pending.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "okala $VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP/release/okala-$VERSION.tgz" "$RUNNER_TEMP/release/SHA256SUMS"
+
+  changelog:
+    name: Changelog updated
+    if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'skip-changelog')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check CHANGELOG.md
+        run: scripts/check-changelog.sh "origin/${{ github.base_ref }}"

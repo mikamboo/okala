@@ -1,0 +1,105 @@
+WEBVTT
+
+00:00.500 --> 00:04.095
+Et si une simple idée devenait du code, déjà
+testé, déjà relu ?
+
+00:04.545 --> 00:08.264
+C'est la promesse d'okala, une usine à
+logiciel pilotée par des agents.
+
+00:09.364 --> 00:11.531
+Tout part d'une demande que tu écris sur
+GitHub.
+
+00:11.931 --> 00:14.215
+Par exemple : exporter une liste en CSV.
+
+00:14.565 --> 00:17.205
+Tu ajoutes l'étiquette okala, et elle entre
+dans l'usine.
+
+00:18.105 --> 00:21.928
+Un premier agent la trie, et mesure son
+risque. Ici, il est moyen.
+
+00:22.828 --> 00:25.213
+Un autre agent rédige la spécification :
+
+00:25.213 --> 00:28.970
+ce qu'il faut construire, et comment
+vérifier que c'est réussi.
+
+00:29.570 --> 00:32.644
+Et tout ça, tu le suis en direct : quel
+agent travaille,
+
+00:32.644 --> 00:35.059
+depuis combien de temps, et ce que ça coûte.
+
+00:35.759 --> 00:37.751
+Ici, la chaîne s'arrête. C'est ton tour !
+
+00:38.251 --> 00:40.668
+Okala te montre le texte, et attend ton
+accord.
+
+00:41.168 --> 00:44.772
+Tu approuves sur GitHub, la porte s'ouvre,
+et le travail repart.
+
+00:46.272 --> 00:50.606
+Les agents suivants dessinent
+l'architecture, écrivent les tests, puis le
+code.
+
+00:51.506 --> 00:54.890
+Ensuite, on vérifie. Cette fois, ce n'est
+pas un agent,
+
+00:54.890 --> 00:57.721
+c'est un script : impossible de le
+convaincre.
+
+00:58.221 --> 01:00.337
+Un problème ? Ça repart en construction.
+
+01:03.337 --> 01:05.218
+Deuxième essai : tous les tests passent.
+
+01:05.818 --> 01:09.006
+Un autre agent relit le code, et un dernier
+décide :
+
+01:09.006 --> 01:11.213
+fusionner, ou te poser une question.
+
+01:14.013 --> 01:17.301
+Au centre, un programme aux règles fixes
+garde le contrôle.
+
+01:17.751 --> 01:21.637
+Lui seul agit sur GitHub. Les agents, eux,
+n'ont jamais les clés.
+
+01:22.637 --> 01:25.930
+Et plus le risque est élevé, plus okala te
+demande ton accord.
+
+01:27.030 --> 01:30.360
+Le premier vrai essai a réussi : une petite
+fonction,
+
+01:30.360 --> 01:33.061
+de la demande à la fusion, en cinq minutes.
+
+01:33.661 --> 01:37.303
+Et l'historique garde la trace : qui a codé,
+qui a relu, qui a approuvé.
+
+01:38.403 --> 01:39.958
+Okala est encore en construction.
+
+01:40.558 --> 01:44.464
+Mais l'objectif est clair : tu écris
+l'intention, l'usine fait le reste.

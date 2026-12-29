@@ -1,0 +1,55 @@
+# Changelog
+
+All notable changes to okala are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and okala uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Before 1.0.0, any minor version may break compatibility.
+
+Every pull request that changes behaviour (`src/`, `agents/`, `templates/`, `INSTALL.md`, `labels.yml`) adds a line under **Unreleased**. CI enforces it; a maintainer can waive it with the `skip-changelog` label for purely internal changes.
+
+## [Unreleased]
+
+### Added
+- `okala install` works from the file of a release, without a clone or a build: `npx ./okala-X.Y.Z.tgz install`. The archive now holds its dependencies. Started without `sudo`, it asks for your password itself (decision 043).
+- `okala upgrade` and `doctor` can follow npm, for an okala that came from there; okala is not on npm yet.
+- `okala install`, in a terminal and without `sudo`, guides you to a ready machine: the accounts, the GitHub token, the labels, Claude Code and its token, then a check. Run it again to go on where it stopped. With `sudo` or in a script, nothing changes (decision 044).
+- `okala doctor --machine` checks the machine without the projects; `--json` prints it for a program.
+- `SECURITY.md`, how to report a vulnerability in private, and `CONTRIBUTING.md`.
+
+### Changed
+- `okala labels` no longer waits for the project's config: until there is one, the queue label is `okala`.
+- The documentation site is open to everyone (decision 045).
+
+## [0.1.0] - 2026-12-28
+
+The first release of okala: it takes a GitHub issue to a merged pull request. Claude Code agents write and review; okala itself decides each step, runs your checks and merges. It installs on Linux and WSL.
+
+### Added
+
+**From an issue to a merge**
+- Eight agents: intake, spec writer, architect, builder, three reviewers (code, security, UX) and approver. Each runs in its own Claude Code session, with its own rights, model and budget, and cannot finish before its output is valid.
+- `okala run` takes the jobs of a repository as far as they go in one pass. `okala schedule` runs it on a timer.
+- You decide at the gates, from GitHub: `/approve`, `/revise`, `/reject`, `/retry`, `/hold`, `/risk` and `/kind`. okala's comments hold the full spec or design, and say what a paused job needs.
+- The spec and the design are committed in `docs/specs/<job>/`, and merged with the code. The merge commit says who built, reviewed and approved.
+- okala merges only the exact commit that passed your checks. It guards protected paths, binary files, large diffs, and new or major dependencies.
+- Each job has a budget and a recorded cost. A job that has used its budget pauses, and resumes with `/retry` once you raise it.
+
+**Follow the work**
+- `okala watch` shows a run live in the terminal: steps, agents at work, costs, and what waits for you. `okala watch --web` shows it on a local page, with what each agent wrote.
+- `okala status` lists the jobs, and `okala chat` answers questions about them.
+
+**Install and upgrade**
+- `okala install` creates the OS users, installs okala and registers a repository. `okala auth` stores the GitHub and Claude credentials, and `okala doctor` checks everything and gives the command that fixes each problem.
+- `okala init` prepares a project: config, checks script and a section in `CLAUDE.md`. `okala labels` creates the GitHub labels. With `INSTALL.md`, a coding agent can prepare the project for you in a pull request.
+- `okala upgrade` takes the latest release, after showing its notes and asking for your yes. `--check` only looks; `--to` installs a given version, also to go back. A failed build changes nothing.
+- `sudo okala passwordless` lets `run`, `watch` and `status` work without your password; `--off` takes it back.
+- Documentation in English and French, with a tutorial and guides for WSL, the OS users and the GitHub token.
+
+### Security
+- Three OS users keep the agents away from your GitHub token: one runs okala, one the agents, one your project's checks. CI replays the attacks with real users. The manual setup, with one OS user, does not have this protection.
+- okala reads its config and your checks script from the base branch, so a pull request cannot change the rules that judge it.
+- Text from issues is treated as data, and comments from third parties are dropped.
+
+### Changed
+For those who installed okala before this release:
+- `okala setup-users` is now `okala install`; the old name still works.
+- The `/okala` skill is gone: use `okala run`. `models.orchestrator` now sets the model of `okala chat`.
+
+[Unreleased]: https://github.com/mikamboo/okala/commits/main

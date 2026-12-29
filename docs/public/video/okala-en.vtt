@@ -1,0 +1,94 @@
+WEBVTT
+
+00:00.500 --> 00:04.510
+What if a simple idea became code, already
+tested, already reviewed?
+
+00:04.960 --> 00:08.999
+That's the promise of okala: a software
+factory, powered by agents.
+
+00:10.099 --> 00:12.611
+It all starts with an issue you write on
+GitHub.
+
+00:13.011 --> 00:15.324
+For example: export a list to CSV.
+
+00:15.674 --> 00:18.381
+You add the okala label, and it enters the
+factory.
+
+00:19.281 --> 00:23.026
+A first agent triages it, and rates its
+risk. Here, it's medium.
+
+00:23.926 --> 00:28.088
+Another agent writes the spec: what to
+build, and how to check that it works.
+
+00:28.688 --> 00:33.566
+And you follow it all live: which agent is
+working, for how long, and what it costs.
+
+00:34.266 --> 00:36.313
+Here, the line stops. It's your turn!
+
+00:36.813 --> 00:39.752
+okala shows you the text, and waits for your
+approval.
+
+00:40.252 --> 00:43.586
+You approve on GitHub, the gate opens, and
+the work moves on.
+
+00:45.086 --> 00:48.983
+The next agents design the architecture,
+write the tests, then the code.
+
+00:49.883 --> 00:52.718
+Then come the checks. This time, it's not an
+agent,
+
+00:52.718 --> 00:55.219
+it's a script: you can't talk it into a yes.
+
+00:55.719 --> 00:57.443
+A problem? Back to the builder.
+
+01:00.443 --> 01:02.376
+Second try: all the tests pass.
+
+01:02.976 --> 01:08.161
+Another agent reviews the code, and a last
+one decides: merge, or ask you a question.
+
+01:10.961 --> 01:14.391
+At the center, a program with fixed rules
+stays in control.
+
+01:14.841 --> 01:18.222
+It alone acts on GitHub. The agents never
+hold the keys.
+
+01:19.222 --> 01:22.479
+And the higher the risk, the more okala asks
+for your approval.
+
+01:23.579 --> 01:26.445
+The first real run succeeded: a small
+function,
+
+01:26.445 --> 01:28.762
+from issue to merge, in five minutes.
+
+01:29.362 --> 01:34.013
+And the history keeps the trail: who coded
+it, who reviewed it, who approved it.
+
+01:35.113 --> 01:37.012
+okala is still under construction.
+
+01:37.612 --> 01:41.612
+But the goal is clear: you write the intent,
+the factory does the rest.

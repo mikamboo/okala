@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "okala": "0.1.0",
+  "id": "issue-3",
+  "issue": 3,
+  "kind": "docs",
+  "stage": "spec",
+  "round": 0,
+  "routing": {
+    "risk": "high",
+    "g1": "human",
+    "design": "human",
+    "reviewers": {
+      "code": "sonnet",
+      "ux": "sonnet",
+      "security": "opus"
+    }
+  },
+  "approvals": {},
+  "pendingGate": null,
+  "costUsd": 0.42,
+  "createdAt": "2026-12-27T10:00:00.000Z",
+  "updatedAt": "2026-12-27T10:01:00.000Z",
+  "history": [
+    {
+      "from": "intake",
+      "to": "spec",
+      "at": "2026-12-27T10:01:00.000Z"
+    }
+  ]
+}

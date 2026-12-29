@@ -1,0 +1,70 @@
+{
+  "format": 1,
+  "okala": "0.1.0",
+  "id": "issue-11",
+  "issue": 11,
+  "kind": "docs",
+  "stage": "merged",
+  "round": 1,
+  "routing": {
+    "risk": "high",
+    "g1": "human",
+    "design": "human",
+    "reviewers": {
+      "code": "sonnet",
+      "ux": "sonnet",
+      "security": "opus"
+    }
+  },
+  "approvals": {
+    "g1": true,
+    "g2": true
+  },
+  "pendingGate": null,
+  "gatedSha": "0123456789abcdef0123456789abcdef01234567",
+  "costUsd": 0.42,
+  "createdAt": "2026-12-27T10:00:00.000Z",
+  "updatedAt": "2026-12-27T10:08:00.000Z",
+  "history": [
+    {
+      "from": "intake",
+      "to": "spec",
+      "at": "2026-12-27T10:01:00.000Z"
+    },
+    {
+      "from": "spec",
+      "to": "design",
+      "at": "2026-12-27T10:02:00.000Z"
+    },
+    {
+      "from": "design",
+      "to": "build",
+      "at": "2026-12-27T10:03:00.000Z"
+    },
+    {
+      "from": "build",
+      "to": "gate",
+      "at": "2026-12-27T10:04:00.000Z"
+    },
+    {
+      "from": "gate",
+      "to": "review",
+      "at": "2026-12-27T10:05:00.000Z"
+    },
+    {
+      "from": "review",
+      "to": "approve",
+      "at": "2026-12-27T10:06:00.000Z"
+    },
+    {
+      "from": "approve",
+      "to": "merging",
+      "at": "2026-12-27T10:07:00.000Z"
+    },
+    {
+      "from": "merging",
+      "to": "merged",
+      "at": "2026-12-27T10:08:00.000Z"
+    }
+  ]
+}

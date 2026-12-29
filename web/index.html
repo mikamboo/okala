@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>okala watch</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="web/page.js"></script>
+</head>
+<body>
+<p id="waiting" class="banner">Reading the jobs…</p>
+<p id="lost" class="banner bad" role="status" hidden>okala watch has stopped: this page is no longer live. Start <code>okala watch --web</code> again and open its new link.</p>
+<main id="content" hidden>
+<header>
+<h1 id="repo"></h1><span id="run"></span>
+<span class="spent"><b id="run-spent"></b> of <span id="run-budget"></span> in <span id="run-which"></span></span>
+</header>
+<p id="notice" class="banner bad" hidden></p>
+<div class="line">
+<svg viewBox="0 48 1180 262" role="img" aria-label="The line of agents, the gates between them, and where each job stands. The list below says the same in words.">
+<path d="M0 166H1180" class="rail" /><path id="trail" /><path id="flow" />
+<g id="stations"></g><g id="gates"></g>
+<text id="queued-word" y="294" class="word"></text><text id="merged-word" y="294" class="word end"></text>
+<g id="capsules"></g>
+</svg>
+</div>
+<p id="empty" hidden>No job yet. Put the label <code>okala</code> on an issue, then start <code>okala run</code>.</p>
+<div class="columns">
+<nav id="jobs" aria-label="Jobs"></nav>
+<section id="details" aria-labelledby="job-title">
+<h2 id="job-title"></h2>
+<p class="links"><span id="job-meta"></span><a id="issue" target="_blank" rel="noopener noreferrer"></a><a id="pr" target="_blank" rel="noopener noreferrer"></a></p>
+<ol id="steps"></ol>
+<p id="note"></p>
+</section>
+<aside id="side" aria-label="Now">
+<div id="ask" hidden><h2 id="ask-title"></h2><p id="ask-why"></p><ul id="ask-answers"></ul><a id="ask-link" target="_blank" rel="noopener noreferrer"></a></div>
+<div id="workers"></div>
+<div class="budget"><p><span>Job budget</span><span><b id="job-spent"></b> of <span id="job-budget"></span></span></p><div class="gauge"><div id="job-share"></div></div></div>
+</aside>
+</div>
+<footer>Read only: answer on GitHub. Jobs read at <span id="read-at"></span>; an answer shows at the next run.</footer>
+</main>
+<dialog id="reader" aria-labelledby="reader-title">
+<form method="dialog"><h2 id="reader-title"></h2><button type="button" id="reader-raw" aria-pressed="false">Raw text</button><button autofocus>Close</button></form>
+<div id="reader-text" tabindex="0"></div>
+<p>The agent's own copy. What you approve is the text on GitHub.</p>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,31 @@
+# Contribute to okala
+
+For a bug or an idea, open an issue first. For a vulnerability, follow [SECURITY.md](SECURITY.md) instead.
+
+## Set up
+
+You need Node.js 22.12 or later.
+
+```bash
+corepack pnpm install
+corepack pnpm test
+corepack pnpm lint && corepack pnpm typecheck
+corepack pnpm coverage
+corepack pnpm build
+```
+
+Read [the architecture](docs/architecture.md) and [the design decisions](docs/decisions.md) before you change the design.
+
+## Rules for a pull request
+
+- **Tests first.** Every change in `src/` starts with a failing test. Tests use temporary folders, git fixtures and `FakeGitHub`, never the network. CI enforces the coverage thresholds.
+- **Changelog.** A change in behaviour adds a line under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md), written for the people who use okala.
+- **Documentation, in both languages.** Update the page in `docs/` and its French version in `docs/fr/`, in the same pull request. If you do not write French, say so and a maintainer will help.
+- **Decisions.** A design choice adds an entry to `docs/decisions.md`. Never rewrite an old entry: supersede it.
+- **Never weaken a gate to make a test pass.** The state machine refuses illegal moves on purpose.
+- **Dependencies:** exact versions, released at least 14 days ago when possible.
+- **English** for code, comments and commit messages.
+
+`test/isolation/` creates real OS users: run it on a disposable machine only, or let CI do it.
+
+By contributing, you agree that your work is published under the [MIT license](LICENSE).

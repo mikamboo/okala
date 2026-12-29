@@ -1,0 +1,12 @@
+{
+  // The only code that runs in a browser: it sees the DOM, and nothing of Node.js.
+  "extends": "../../tsconfig.build.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": [],
+    "rootDir": "..",
+    "outDir": "../../dist"
+  },
+  "include": ["page.ts"],
+  "exclude": []
+}

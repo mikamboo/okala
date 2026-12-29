@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "okala": "0.1.0",
+  "id": "issue-2",
+  "issue": 2,
+  "kind": "chore",
+  "stage": "needs-info",
+  "round": 0,
+  "approvals": {},
+  "pendingGate": null,
+  "costUsd": 0,
+  "createdAt": "2026-12-27T10:00:00.000Z",
+  "updatedAt": "2026-12-27T10:01:00.000Z",
+  "history": [
+    {
+      "from": "intake",
+      "to": "needs-info",
+      "at": "2026-12-27T10:01:00.000Z"
+    }
+  ]
+}
