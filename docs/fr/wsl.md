@@ -66,34 +66,47 @@ gh auth setup-git
 
 ## 5. Installer okala {#_5-install-okala}
 
+Compile okala, puis lance `okala install` depuis le clone. La commande `okala` n'existe pas encore : cette première fois, son chemin complet la remplace. Utilise ton propre compte, **sans `sudo`** :
+
 ```bash
 cd ~/okala
 corepack pnpm install && corepack pnpm build
-node dist/cli/index.js install          # sans sudo : la commande te guide pour les sections 5 à 7
-sudo -u okala-agent ls "$HOME"         # Permission denied : l'agent ne peut pas lire tes fichiers
+node dist/cli/index.js install          # c'est `okala install`
 ```
 
-## 6. Enregistrer les deux identifiants {#_6-store-the-two-credentials}
+La commande demande ton dépôt (`your-name/your-project`), puis ton mot de passe, et te guide :
 
-Le guide demande les deux, et crée les labels sur GitHub. À la main, pour en changer un plus tard :
+```text
+1/5 Machine
+2/5 GitHub
+3/5 Claude Code
+4/5 Claude token
+5/5 Check
 
-**GitHub :** crée un token à permissions fines pour ton dépôt ([permissions](github-token.md#permissions)), puis colle-le ici. Rien ne s'affiche.
-
-```bash
-sudo okala auth github
+the machine is ready
 ```
 
-**Claude :** installe Claude Code pour l'agent, et laisse cette même copie créer le token. Tu n'as pas besoin de Claude Code sur ton propre compte.
+- **GitHub :** crée un token à permissions fines pour ton dépôt ([permissions](github-token.md#permissions)), puis colle-le. Rien ne s'affiche. okala crée ensuite ses labels.
+- **Claude Code :** réponds oui, et le guide l'installe pour `okala-agent`. Tu n'en as pas besoin sur ton propre compte.
+- **Token Claude :** le guide affiche une adresse. Ouvre-la dans ton navigateur Windows, connecte-toi, puis colle dans le terminal le code que tu reçois. Copie ensuite le token affiché, **sur une seule ligne**, et colle-le quand okala le demande.
+
+Si la commande s'arrête, elle dit comment corriger le problème. Dès que l'étape 1 est finie, `okala` est une commande normale : lance `okala install` pour reprendre à cet endroit. Plus de détails dans [L'installation guidée](commands.md#the-guided-installation).
+
+Vérifie ensuite que l'agent ne peut pas lire tes fichiers :
 
 ```bash
-sudo -iu okala-agent bash -c 'curl -fsSL https://claude.ai/install.sh | bash'
+sudo -u okala-agent ls "$HOME"         # Permission denied
+```
+
+## 6. Changer un identifiant plus tard {#_6-change-a-credential-later}
+
+Le guide a déjà enregistré les deux : passe cette section la première fois. À la main :
+
+```bash
+sudo okala auth github                 # colle le nouveau token GitHub
 sudo -iu okala-agent /home/okala-agent/.local/bin/claude setup-token
-sudo okala auth claude                 # colle le token, sur une seule ligne
+sudo okala auth claude                 # colle le token affiché, sur une seule ligne
 ```
-
-L'installateur peut avertir que `~/.local/bin` n'est pas dans le `PATH`. Ignore-le : okala appelle Claude par son chemin complet, et la commande suivante aussi.
-
-`setup-token` affiche une adresse. Ouvre-la dans ton navigateur Windows, connecte-toi, puis colle dans le terminal le code que tu reçois.
 
 ## 7. Vérifier {#_7-check}
 
