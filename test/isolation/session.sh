@@ -179,7 +179,7 @@ asks dev sudo -n -u okala "$lib/bin/okala-job" summary
 asks dev sudo -n okala doctor
 okala passwordless --off
 asks dev okala status
-[[ "$(okala passwordless --off)" == "it was not on" ]]
+[[ "$(okala passwordless --off)" == "✓ Nothing to turn off: it was not on." ]]
 echo "ok - passwordless: opens run, watch and status to one person, and nothing else; --off takes it back"
 
 if [[ ! -d /run/systemd/system ]]; then
@@ -202,7 +202,7 @@ systemctl start okala-o__job.service || { journalctl -u okala-o__job.service --n
 okala schedule --repo o/job --off
 [[ ! -e $unit.timer && ! -e $unit.service ]]
 ! systemctl is-active --quiet okala-o__job.timer
-[[ "$(okala schedule --repo o/job --off)" == "no timer to remove" ]]
+[[ "$(okala schedule --repo o/job --off)" == "✓ There was no timer to remove." ]]
 echo "ok - schedule: systemd runs the agents as okala-agent, and --off leaves nothing"
 
 # An upgrade from the clone, with a timer and somebody at work. Last: it removes the fakes.
