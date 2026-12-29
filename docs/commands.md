@@ -163,9 +163,10 @@ Open it in a second terminal, during a run or between two, whether you or the ti
 
 - **An agent lights up while it works.** If your system asks for less motion, it lights up without moving.
 - **Each job moves along the line**, from one agent to the next, through the gates `G1`, `G2`, checks and `G3`. A closed gate in orange waits for you.
-- **Choose a job in the list** to see its steps, its costs, and what the agent at work is doing.
-- **Click the result of a step**, such as "wrote the spec", to read what its agent wrote: the spec, the design, the builder's report, a review or the approver's verdict, in each round. The page formats it, and **Raw text** shows the file as it is. It is the agent's own copy; what you approve is the text on GitHub.
+- **The list gives each job an icon and a word:** Your turn, In progress, Failed, Waiting, Queued, Merged or Rejected. Choose a job to see its steps, its costs, and what the agent at work is doing.
+- **Click the result of a step**, such as "wrote the spec", to read what its agent wrote: the spec, the design, the builder's report, a review or the approver's verdict, in each round. The switch at the top goes from the preview (eye) to the file as it is (`</>`); the buttons next to it copy the text or open it in a tab. It is the agent's own copy; what you approve is the text on GitHub.
 - **When a job waits for you**, a button opens the issue or the PR to answer on. The page itself changes nothing.
+- **Light or dark:** the page follows your system, unless you choose a theme at the top right.
 - **The tab's title** starts with the number of jobs that wait for you.
 
 `--port <n>` sets the port (1024 to 65535); without it, okala takes a free one. The link changes each time and works only on this machine, Windows included when okala runs in WSL. Do not share it: it is what gives access to the page ([why](security.md#the-local-page)).

@@ -45,6 +45,7 @@ okala fait travailler des agents autonomes sur ton code, avec un accès en écri
 - Le lien contient un jeton aléatoire, nouveau à chaque fois. Sans lui, le serveur ne répond rien. Un autre utilisateur de la machine qui obtient le lien peut lire la page.
 - Une requête qui nomme un autre hôte est refusée : un site qui ferait pointer son propre nom vers ta machine n'apprend donc rien.
 - La page ne charge rien de l'extérieur, et le navigateur a pour consigne de le refuser. Le texte des issues et des agents y entre comme du texte, jamais comme du HTML. Les liens vers GitHub sont construits à partir du dépôt enregistré et de numéros.
+- Elle garde un seul cookie pendant un an : ton choix de thème clair ou sombre. Rien ne le lit sur le serveur.
 - Elle n'ouvre un fichier que si elle le montre : ce qu'un agent a écrit pour un job, jamais un chemin de ton choix. `okala-agent` le lit, refuse les liens et tout ce qui dépasse 1 Mo, et la page reçoit du texte brut. Elle met ce texte en forme sans jamais en faire du HTML : une balise ou un commentaire caché reste visible, et un lien montre son adresse sans être cliquable.
 
 ## Ce qu'okala ne fera jamais {#what-okala-will-never-do}

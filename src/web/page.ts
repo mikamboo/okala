@@ -125,6 +125,22 @@ function drawCapsule(element: Element, capsule: Capsule): void {
   put(part(element, "name"), capsule.name);
 }
 
+/** A cookie, because the port changes at each start and other storage is tied to it. */
+const THEME = "okala-theme";
+const themes = ["light", "dark", "system"] as const;
+function drawTheme(theme: string): void {
+  if (theme === "system") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", theme);
+  for (const one of themes) attribute(byId(`theme-${one}`), "aria-pressed", String(one === theme));
+}
+for (const theme of themes) {
+  byId(`theme-${theme}`).addEventListener("click", () => {
+    document.cookie = `${THEME}=${theme}; path=/; max-age=31536000; samesite=strict`;
+    drawTheme(theme);
+  });
+}
+drawTheme(themes.find((theme) => document.cookie.split("; ").includes(`${THEME}=${theme}`)) ?? "system");
+
 let received: { readonly state: WatchState; readonly skewMs: number } | undefined;
 let chosen: string | null = null;
 
@@ -219,11 +235,27 @@ function drawBlock(block: Block): HTMLElement {
 const MAX_FORMATTED = 200_000;
 let fileText = "";
 let raw = false;
+const CHECK = "M5 13l5 5L20 6";
+const COPY = "M9 9h11v11H9zM5 15H4V4h11v1";
+
+function name(button: HTMLElement, label: string): void {
+  attribute(button, "aria-label", label);
+  attribute(button, "title", label);
+}
+function copied(label: string, path: string): void {
+  name(byId("reader-copy"), label);
+  drawIcon(byId("reader-copy"), path);
+}
 
 function drawFile(): void {
-  const formatted = !raw && fileText.length <= MAX_FORMATTED;
+  const long = fileText.length > MAX_FORMATTED;
+  const formatted = !raw && !long;
+  const mode = byId("reader-raw") as HTMLButtonElement;
   const target = byId("reader-text");
-  attribute(byId("reader-raw"), "aria-pressed", String(!formatted));
+  attribute(mode, "aria-checked", String(!formatted));
+  mode.disabled = long;
+  mode.title = long ? "This file is too long for a preview" : formatted ? "Show the code" : "Show the preview";
+  copied("Copy the text", COPY);
   if (formatted) target.replaceChildren(...parseMarkdown(fileText).map(drawBlock));
   else {
     const text = html("pre", "raw");
@@ -238,12 +270,18 @@ byId("reader-raw").addEventListener("click", () => {
   drawFile();
 });
 
+byId("reader-copy").addEventListener("click", () => {
+  navigator.clipboard.writeText(fileText).then(() => { copied("Copied", CHECK); }, () => { copied("The browser refused the copy", COPY); });
+});
+
 function openFile(event: MouseEvent): void {
   if (event.ctrlKey || event.metaKey || event.shiftKey) return;
   event.preventDefault();
   const from = event.currentTarget as HTMLAnchorElement;
   const mine = ++opened;
   put(byId("reader-title"), `${from.title}, ${from.closest("li")?.querySelector(".who")?.textContent ?? ""}`);
+  attribute(byId("reader-open"), "href", from.href);
+  (byId("reader-copy") as HTMLButtonElement).disabled = true;
   fileText = "Reading…";
   drawFile();
   reader.showModal();
@@ -251,6 +289,7 @@ function openFile(event: MouseEvent): void {
     // The answer to an earlier click must not replace this one.
     if (mine !== opened) return;
     fileText = text;
+    (byId("reader-copy") as HTMLButtonElement).disabled = false;
     drawFile();
   });
 }
@@ -259,15 +298,21 @@ function drawJobs(view: PageView): void {
   keep(byId("jobs"), view.jobs, ({ id }) => id, ({ id }) => {
     const button = html("button", "job");
     const words = html("span", "words");
-    words.append(html("b", "id"), html("span", "title"), html("span", "text"));
-    button.append(html("span", "mark"), words, html("span", "cost number"));
+    const line = html("span", "line-two");
+    line.append(html("span", "label"), html("span", "text"));
+    words.append(html("b", "id"), html("span", "title"), line);
+    const mark = html("span", "mark");
+    mark.append(icon(20));
+    button.append(mark, words, html("span", "cost number"));
     button.addEventListener("click", () => {
       chosen = id;
       draw();
     });
     return button;
   }, (element, job) => {
-    attribute(element, "class", `job ${job.look}`);
+    attribute(element, "class", `job ${job.status}`);
+    drawIcon(element, job.icon);
+    put(part(element, "label"), job.label);
     attribute(element, "aria-pressed", String(job.chosen));
     put(part(element, "id"), job.id);
     put(part(element, "title"), job.title);

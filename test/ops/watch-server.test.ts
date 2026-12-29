@@ -115,6 +115,26 @@ describe("the server of okala watch --web", () => {
 describe("the files of the page", () => {
   const read = (path: string): Promise<string> => readFile(new URL(`../../${path}`, import.meta.url), "utf8");
 
+  it("shows the logo of okala, with nothing inside that its own headers would block", async () => {
+    expect(await read("web/index.html")).toContain('<link rel="icon" type="image/svg+xml" href="favicon.svg">');
+    expect(FILES["favicon.svg"]).toEqual(["web/favicon.svg", "image/svg+xml"]);
+    expect(await read("web/favicon.svg")).not.toMatch(/<style|<script|style=/);
+    const response = await fetch(`${server.url}favicon.svg`);
+    expect(response.headers.get("content-security-policy")).toContain("img-src 'self'");
+  });
+
+  it("names every button that has only an icon", async () => {
+    for (const [button] of (await read("web/index.html")).matchAll(/<(?:button|a)[^>]*>(?=<svg)/g)) expect(button).toMatch(/aria-label="[^"]+"/);
+  });
+
+  it("gives every colour a light and a dark value", async () => {
+    const css = await read("web/style.css");
+    const [root = ""] = /:root \{[^}]*\}/.exec(css) ?? [];
+    expect(root).toContain("color-scheme: light dark");
+    expect(css.replace(root, "")).not.toMatch(/#[0-9a-f]{3,8}\b(?=[^{}]*;)/i);
+    for (const [, name = "", value = ""] of root.matchAll(/(--[\w-]+): ([^;]+);/g)) expect(value, name).toMatch(/^light-dark\(#\w{6}, #\w{6}\)$/);
+  });
+
   it("serves every script the page loads", async () => {
     for (const [name, [path]] of Object.entries(FILES).filter(([, [path]]) => path.endsWith(".js"))) {
       const source = await read(path.replace("dist/", "src/").replace(/\.js$/, ".ts"));

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -72 140 140" role="img" aria-label="okala">
+  <path fill="#10b782" stroke="#10b782" d="M-54 55Q-62 55 -62 47V-28L-22 -58V-28L18 -58V-28L58 -58Q62 -58 62 -54V47Q62 55 54 55z" stroke-width="8" stroke-linejoin="round"/>
+  <rect x="-42" y="-12" width="84" height="46" rx="23" fill="#0a2f2a"/>
+  <ellipse cx="-17" cy="11" rx="7" ry="10" fill="#fdf9ef"/>
+  <ellipse cx="17" cy="11" rx="7" ry="10" fill="#fdf9ef"/>
+</svg>

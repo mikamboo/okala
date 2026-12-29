@@ -35,7 +35,8 @@ describe("the page of okala watch", () => {
     expect(view.job?.title).toBe("issue-17 Title 17");
     expect(view.job?.meta).toBe("low risk, round 2 of 3");
     expect(view.stations.filter(({ look }) => look === "live").map(({ name, sub }) => [name, sub])).toEqual([["builder", "1:05"]]);
-    expect(station(view.stations, "spec")).toEqual(["past", "$0.12"]);
+    // What it cost is in the details of the job.
+    expect(station(view.stations, "spec")).toEqual(["past", ""]);
     expect(station(view.stations, "design")).toEqual(["ahead", "skipped"]);
     expect(station(view.stations, "review")).toEqual(["ahead", ""]);
     expect(gate(view.gates, "g1")).toEqual(["you", false, "#15 waits"]);
@@ -89,6 +90,18 @@ describe("the page of okala watch", () => {
     expect(view.gates.map(({ open }) => open)).toEqual([true, true, true, true]);
     expect(view.job?.steps.map(({ text }) => text)).toEqual(["read the issue", "wrote the spec", "wrote the design", "fixed the code, round 2", "all checks pass", "gave its review", "gave its verdict", "merged"]);
     expect(view.trail.to).toBe(view.stations.at(-1)?.x);
+  });
+
+  it("gives each state of a job its own icon and word in the list", () => {
+    const failed = job(18, { stage: "build", nextTry: new Date(NOW + 600_000).toISOString(), steps: [step("build", { agent: "builder", state: "bad", reason: "time limit" }), step("checks", { state: "idle" })] });
+    // Red checks send the job back to its builder: the round goes on.
+    const again = job(20, { stage: "build", steps: [step("build"), step("checks", { state: "bad" }), step("build", { state: "idle" })] });
+    const rows = show([waiting, building, failed, again, job(21, { state: "queued", stage: null }), job(11, { state: "merged", stage: "merged" as never }), job(12, { state: "rejected", stage: null })]).jobs;
+    expect(rows.map(({ status, label }) => [status, label])).toEqual([
+      ["you", "Your turn"], ["live", "In progress"], ["failed", "Failed"], ["idle", "Waiting"], ["queued", "Queued"], ["merged", "Merged"], ["rejected", "Rejected"],
+    ]);
+    expect(rows.map(({ text }) => text)).toEqual(["spec", "build, 1:05", expect.stringMatching(/^next try /) as string, "next: build", "", "", ""]);
+    expect(new Set(rows.map(({ icon }) => icon)).size).toBe(rows.length);
   });
 
   it("puts jobs side by side on the line, and counts those with no room", () => {

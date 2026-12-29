@@ -6,6 +6,12 @@ Every pull request that changes behaviour (`src/`, `agents/`, `templates/`, `INS
 
 ## [Unreleased]
 
+### Added
+- The page of `okala watch --web` has a light and a dark theme, and the okala logo in its tab.
+
+### Changed
+- On that page, each job shows its state with its own icon and word. A file opens with a switch between preview and code, and buttons to copy it or open it in a tab.
+
 ## [0.2.0] - 2026-12-29
 
 The first public version. One command now takes you from the download to a ready machine.
