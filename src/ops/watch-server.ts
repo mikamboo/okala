@@ -18,6 +18,7 @@ import { SetupError } from "./system.js";
 export const FILES: Readonly<Record<string, readonly [path: string, type: string]>> = {
   "": ["web/index.html", "text/html"],
   "style.css": ["web/style.css", "text/css"],
+  "favicon.svg": ["web/favicon.svg", "image/svg+xml"],
   "web/page.js": ["dist/web/page.js", "text/javascript"],
   "web/markdown.js": ["dist/web/markdown.js", "text/javascript"],
   "web/view.js": ["dist/web/view.js", "text/javascript"],
@@ -25,7 +26,7 @@ export const FILES: Readonly<Record<string, readonly [path: string, type: string
 };
 
 const HEADERS = {
-  "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   "cross-origin-resource-policy": "same-origin",
   "referrer-policy": "no-referrer",
   "x-content-type-options": "nosniff",

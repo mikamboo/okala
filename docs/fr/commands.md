@@ -171,9 +171,10 @@ Ouvre-le dans un second terminal, pendant un passage ou entre deux, que ce soit 
 
 - **Un agent s'allume quand il travaille.** Si ton système demande moins d'animations, il s'allume sans bouger.
 - **Chaque job avance sur la ligne**, d'un agent au suivant, à travers les portes `G1`, `G2`, vérifications et `G3`. Une porte fermée, en orange, t'attend.
-- **Choisis un job dans la liste** pour voir ses étapes, ses coûts, et ce que fait l'agent au travail.
-- **Clique sur le résultat d'une étape**, comme « wrote the spec », pour lire ce que son agent a écrit : la spécification, la conception, le rapport du builder, une relecture ou le verdict de l'approver, à chaque tour. La page le met en forme, et **Raw text** montre le fichier tel quel. C'est la copie de l'agent ; ce que tu approuves est le texte sur GitHub.
+- **La liste donne à chaque job une icône et un mot :** Your turn (à toi), In progress (en cours), Failed (échoué), Waiting (en attente), Queued (en file), Merged (fusionné) ou Rejected (refusé). Choisis un job pour voir ses étapes, ses coûts, et ce que fait l'agent au travail.
+- **Clique sur le résultat d'une étape**, comme « wrote the spec », pour lire ce que son agent a écrit : la spécification, la conception, le rapport du builder, une relecture ou le verdict de l'approver, à chaque tour. L'interrupteur en haut passe de l'aperçu (œil) au fichier tel quel (`</>`) ; les boutons à côté copient le texte ou l'ouvrent dans un onglet. C'est la copie de l'agent ; ce que tu approuves est le texte sur GitHub.
 - **Quand un job t'attend**, un bouton ouvre l'issue ou la PR où répondre. La page elle-même ne change rien.
+- **Clair ou sombre :** la page suit ton système, sauf si tu choisis un thème en haut à droite.
 - **Le titre de l'onglet** commence par le nombre de jobs qui t'attendent.
 
 `--port <n>` règle le port (de 1024 à 65535) ; sans cette option, okala en prend un libre. Le lien change à chaque fois et ne marche que sur cette machine, Windows compris quand okala tourne dans WSL. Ne le partage pas : c'est lui qui donne accès à la page ([pourquoi](security.md#the-local-page)).

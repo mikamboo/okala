@@ -45,6 +45,7 @@ okala runs autonomous agents on your code with write access to your repository. 
 - The link holds a random token, new each time. Without it the server answers nothing. Another user of the machine who gets the link can read the page.
 - A request that names another host is refused, so a site that points its own name at your machine learns nothing.
 - The page loads nothing from outside, and the browser is told to refuse it. Text from issues and agents goes in as text, never as HTML. Links to GitHub are built from the registered repository and numbers.
+- It keeps one cookie, your choice of light or dark theme, for a year. Nothing on the server reads it.
 - It opens a file only if the page shows it: what an agent wrote for a job, never a path of your choice. `okala-agent` reads it, refuses links and anything over 1 MB, and the page receives plain text. The page formats that text without ever turning it into HTML: a tag or a hidden comment stays visible, and a link shows its address without being clickable.
 
 ## What okala will never do

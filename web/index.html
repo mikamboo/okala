@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>okala watch</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="web/page.js"></script>
 </head>
@@ -12,8 +13,10 @@
 <p id="lost" class="banner bad" role="status" hidden>okala watch has stopped: this page is no longer live. Start <code>okala watch --web</code> again and open its new link.</p>
 <main id="content" hidden>
 <header>
+<img src="favicon.svg" alt="okala" width="36" height="36">
 <h1 id="repo"></h1><span id="run"></span>
 <span class="spent"><b id="run-spent"></b> of <span id="run-budget"></span> in <span id="run-which"></span></span>
+<div id="theme" role="group" aria-label="Theme"><button type="button" id="theme-light" aria-label="Light theme" title="Light theme" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19"/></svg></button><button type="button" id="theme-dark" aria-label="Dark theme" title="Dark theme" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button><button type="button" id="theme-system" aria-label="Theme of the system" title="Theme of the system" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 5h18v11H3zM9 20h6M12 16v4"/></svg></button></div>
 </header>
 <p id="notice" class="banner bad" hidden></p>
 <div class="line">
@@ -42,7 +45,12 @@
 <footer>Read only: answer on GitHub. Jobs read at <span id="read-at"></span>; an answer shows at the next run.</footer>
 </main>
 <dialog id="reader" aria-labelledby="reader-title">
-<form method="dialog"><h2 id="reader-title"></h2><button type="button" id="reader-raw" aria-pressed="false">Raw text</button><button autofocus>Close</button></form>
+<form method="dialog"><h2 id="reader-title"></h2>
+<button type="button" id="reader-raw" role="switch" aria-checked="false" aria-label="Show the code"><svg width="20" height="20" viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M2 12q5-7 10-7t10 7q-5 7-10 7T2 12M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6"/></svg><svg width="20" height="20" viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></button>
+<button type="button" id="reader-copy" aria-label="Copy the text" title="Copy the text"><svg width="20" height="20" viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg></button>
+<a id="reader-open" target="_blank" rel="noopener noreferrer" aria-label="Open in a tab" title="Open in a tab"><svg width="20" height="20" viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg></a>
+<button aria-label="Close" title="Close" autofocus><svg width="20" height="20" viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</form>
 <div id="reader-text" tabindex="0"></div>
 <p>The agent's own copy. What you approve is the text on GitHub.</p>
 </dialog>

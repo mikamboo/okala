@@ -22,7 +22,9 @@ export interface Station { readonly id: string; readonly name: string; readonly 
 export interface Gate { readonly id: string; readonly name: string; readonly x: number; readonly look: Look; readonly open: boolean; readonly sub: string }
 /** A job on the line, or below it when it is queued or merged. */
 export interface Capsule { readonly id: string; readonly name: string; readonly x: number; readonly y: number; readonly look: Look; readonly chosen: boolean }
-export interface JobRow { readonly id: string; readonly title: string; readonly look: Look; readonly text: string; readonly cost: string; readonly chosen: boolean }
+/** `failed`: its agent failed, and okala waits before a new try. */
+export type Status = JobView["state"] | "failed";
+export interface JobRow { readonly id: string; readonly title: string; readonly status: Status; readonly label: string; readonly icon: string; readonly text: string; readonly cost: string; readonly chosen: boolean }
 /** `file`: what the agent wrote, opened from `text`. */
 export interface StepRow { readonly icon: string; readonly who: string; readonly text: string; readonly took: string; readonly cost: string; readonly look: Look; readonly file: Link | null }
 export interface Worker { readonly icon: string; readonly who: string; readonly took: string; readonly actions: readonly string[] }
@@ -77,6 +79,27 @@ const iconOf = (step: Pick<StepView, "name" | "agent">): string => (step.agent =
 const LOOKS: Readonly<Record<StepView["state"], Look>> = { live: "live", you: "you", bad: "bad", done: "past", idle: "ahead" };
 const JOB_LOOKS: Readonly<Record<JobView["state"], Look>> = { live: "live", you: "you", idle: "past", queued: "ahead", merged: "past", rejected: "ahead" };
 
+const STATUS: Readonly<Record<Status, readonly [label: string, icon: string]>> = {
+  you: ["Your turn", "M4 5h16v11H9l-5 4zM12 8v3M12 13.2v.1"],
+  live: ["In progress", "M12 3a9 9 0 1 1-9 9"],
+  failed: ["Failed", "M6 6l12 12M18 6L6 18"],
+  idle: ["Waiting", "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2"],
+  queued: ["Queued", "M5 7h14M5 12h14M5 17h8"],
+  merged: ["Merged", "M5 13l5 5L20 6"],
+  rejected: ["Rejected", "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M6 6l12 12"],
+};
+function statusOf(job: JobView): Status {
+  const last = job.steps.findLast((step) => step.state !== "idle");
+  // Red checks are part of a round: the job is back at its builder.
+  return job.state === "idle" && last?.state === "bad" && last.name === job.stage ? "failed" : job.state;
+}
+function rowOf(state: WatchState, job: JobView, now: number): Omit<JobRow, "chosen"> {
+  const status = statusOf(job);
+  const [label, icon] = STATUS[status];
+  const text = status === "you" ? job.stage ?? "" : job.state === "idle" || job.state === "live" ? progress(state, job, now) : "";
+  return { id: job.id, title: job.title ?? "", status, label, icon, text, cost: costOf(job.costUsd) };
+}
+
 const tookOf = (step: StepView, now: number): string => (step.startedAt === null ? "" : duration((step.endedAt === null ? now : Date.parse(step.endedAt)) - Date.parse(step.startedAt)));
 const costOf = (usdSpent: number | null): string => (usdSpent === null || usdSpent === 0 ? "" : usd(usdSpent));
 const liveAt = (job: JobView, name: StepName): readonly StepView[] => job.steps.filter((step) => step.name === name && step.state === "live");
@@ -105,8 +128,7 @@ function stationOf(state: WatchState, job: JobView | undefined, now: number, [id
   if (last?.state === "you" && job.gate === null) return { ...base, look: "you", sub: "your turn" };
   if (last?.state === "bad" && job.state === "idle") return { ...base, look: "bad", sub: "failed" };
   if (id === "design" && passed(job, "design") && !designed(job)) return { ...base, look: "ahead", sub: "skipped" };
-  const cost = steps.reduce((sum, step) => sum + (step.costUsd ?? 0), 0);
-  return { ...base, look: steps.length > 0 || passed(job, id) ? "past" : "ahead", sub: costOf(cost) };
+  return { ...base, look: steps.length > 0 || passed(job, id) ? "past" : "ahead", sub: "" };
 }
 
 function gateOf(state: WatchState, job: JobView | undefined, id: "g1" | "g2" | "checks" | "g3"): Gate {
@@ -228,7 +250,7 @@ export function pageView(state: WatchState, chosenId: string | null, now: number
     gates: (["g1", "g2", "checks", "g3"] as const).map((id) => gateOf(state, job, id)),
     trail: { to: job?.state === "merged" ? xOf("merge") : place === null ? 0 : xOf(place), look: job === undefined ? "ahead" : JOB_LOOKS[job.state] },
     capsules: capsulesOf(state, job),
-    jobs: state.jobs.map((one) => ({ id: one.id, title: one.title ?? "", look: JOB_LOOKS[one.state], text: progress(state, one, now), cost: costOf(one.costUsd), chosen: one === job })),
+    jobs: state.jobs.map((one) => ({ ...rowOf(state, one, now), chosen: one === job })),
     job: job === undefined ? null : detailsOf(state, job, now),
   };
 }
