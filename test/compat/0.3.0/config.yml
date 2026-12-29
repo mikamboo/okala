@@ -1,4 +1,4 @@
-# Every key okala 0.1.0 accepts. Frozen: a later okala must still read it.
+# Every key okala 0.3.0 accepts. Frozen: a later okala must still read it.
 owners: [mikamboo]
 base_branch: develop
 queue_label: factory

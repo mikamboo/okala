@@ -1,11 +1,11 @@
 {
   "format": 1,
-  "okala": "0.1.0",
-  "id": "issue-3",
-  "issue": 3,
-  "kind": "docs",
-  "stage": "spec",
-  "round": 0,
+  "okala": "0.3.0",
+  "id": "issue-5",
+  "issue": 5,
+  "kind": "bug",
+  "stage": "build",
+  "round": 1,
   "routing": {
     "risk": "high",
     "g1": "human",
@@ -16,16 +16,29 @@
       "security": "opus"
     }
   },
-  "approvals": {},
+  "approvals": {
+    "g1": true,
+    "g2": true
+  },
   "pendingGate": null,
   "costUsd": 0.42,
   "createdAt": "2026-12-27T10:00:00.000Z",
-  "updatedAt": "2026-12-27T10:01:00.000Z",
+  "updatedAt": "2026-12-27T10:03:00.000Z",
   "history": [
     {
       "from": "intake",
       "to": "spec",
       "at": "2026-12-27T10:01:00.000Z"
+    },
+    {
+      "from": "spec",
+      "to": "design",
+      "at": "2026-12-27T10:02:00.000Z"
+    },
+    {
+      "from": "design",
+      "to": "build",
+      "at": "2026-12-27T10:03:00.000Z"
     }
   ]
 }
