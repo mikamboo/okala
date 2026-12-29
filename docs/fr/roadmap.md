@@ -34,9 +34,9 @@ Objectif : que les utilisateurs prennent chaque nouvelle version sans difficult�
 | Savoir ce qui tourne | `okala --version` et `doctor` montrent le commit ; une [mise à jour et un retour en arrière](upgrade.md) sûrs | ✅ |
 | Versions et tags | Versions sémantiques, un tag git `vX.Y.Z` par version ; les utilisateurs n'installent plus `main` | ✅ |
 | Changelog par version | **Unreleased** devient la section de la version, avec ce que l'utilisateur doit faire | ✅ |
-| Publication | Fusionner la pull request de version la publie : vérifications, tag, version GitHub avec ses notes et une archive ([comment](https://github.com/mikamboo/okala/blob/main/RELEASING.md), décision 038) | ✅ |
+| Publication | Fusionner la pull request de version la publie : vérifications, tag, version GitHub avec ses notes et une archive ([comment](https://github.com/mikamboo/okala/blob/main/RELEASING.md), décision 038). La CI la dépose ensuite sur npm, où une personne l'approuve ✅ (décision 046) | ✅ |
 | Recevoir une version | Les utilisateurs installent un tag ; `okala upgrade` prend le suivant ou revient en arrière, et `doctor` signale quand une version plus récente existe (décision 040) | ✅ |
-| Installer | `okala install` remplace `setup-users` ✅ (décision 042) ; un seul fichier à installer, sans clone ni compilation ✅ (décision 043) ; une seule commande, du téléchargement à une machine prête ✅ (décision 044) ; la première version sur npm, une fois le dépôt public ⏳ | 🚧 |
+| Installer | `okala install` remplace `setup-users` ✅ (décision 042) ; un seul fichier à installer, sans clone ni compilation ✅ (décision 043) ; une seule commande, du téléchargement à une machine prête ✅ (décision 044) ; sur npm depuis la `v0.2.0` : `npx okala install` ✅ | ✅ |
 | Compatibilité | Les jobs en cours et les configurations de la version précédente sont testés avec la nouvelle ; une clé retirée est annoncée une version avant. Les jobs portent un format et un job illisible n'arrête plus les autres ✅ (décision 037) ; l'avertissement pour une clé retirée viendra avec le premier retrait | 🚧 |
 
 ## Phase 2 : durcissement 💤 {#phase-2-hardening}

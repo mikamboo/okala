@@ -1,6 +1,6 @@
 # Release okala
 
-For the maintainer. Merging the release pull request publishes the version: there is nothing to run afterwards.
+For the maintainer. Merging the release pull request publishes the version on GitHub. You then approve it on npm.
 
 ## Choose the number
 
@@ -34,11 +34,30 @@ On `main`, CI runs every check again, then creates the tag, the [GitHub release]
 | `v… is not published, and main already holds later changes` | Prepare the next version: its section can say that the previous number was never published. |
 | A published version is broken | Never move or delete its tag. Release a fix, and say in the notes of the broken version which one replaces it. |
 
-## Publish on npm
+## Approve it on npm
 
-Not before the repository is public. Until then, `"private": true` in `package.json` stops an accidental `npm publish`; the package below does not carry it.
+Once the GitHub release is out, the job **Stage on npm** sends the package to npm. Nobody can install it yet: it waits for a person with two-factor authentication (decision 046).
 
-Publish by hand, from an npm account with two-factor authentication, on the clean tag of the release:
+1. On [npmjs.com](https://www.npmjs.com/package/okala), open **Staged Packages** and look at the version. Or, in a terminal, with npm 11.15.0 or later:
+
+   ```bash
+   npm stage list okala
+   npm stage download <stage-id>       # to read what will be published
+   npm stage approve <stage-id>
+   ```
+2. Check it: `npm view okala version`, then `npx okala@latest --version` from another folder.
+
+Approve only a version you released yourself. If one waits that you did not release, reject it and look for what sent it. A version published on npm can never be used again, even once removed.
+
+### Set it up, once
+
+On npmjs.com, in the settings of the package, under **Trusted publishing**, add GitHub Actions: `mikamboo`, `okala`, workflow `ci.yml`, no environment. Allow `npm stage publish` only, not `npm publish`. No token is stored anywhere.
+
+**Do it just before a release:** a new configuration expires if nothing is published with it within 2 days. npm does not check it when you save it, so a mistake only shows in the job.
+
+### When the job fails
+
+The GitHub release is out already, and stays valid. Fix the configuration on npmjs.com, then run the failed job again on GitHub: it sends the same file. If that is not possible, publish by hand from the clean tag:
 
 ```bash
 git switch --detach v0.2.0 && git status --short    # must print nothing
@@ -47,4 +66,4 @@ node scripts/package.mjs /tmp --npm                 # --npm: this okala then upg
 npm publish /tmp/okala-0.2.0.tgz
 ```
 
-Never publish the archive of the GitHub release: it lacks the mark of `--npm`, so `okala upgrade` would stop there. After the first version, CI can prepare the next ones with [trusted publishing](https://docs.npmjs.com/trusted-publishers), which needs a package that exists.
+Never publish the archive of the GitHub release: it lacks the mark of `--npm`, so `okala upgrade` would stop there. `"private": true` in `package.json` stops an accidental `npm publish` from the repository; the package does not carry it.
