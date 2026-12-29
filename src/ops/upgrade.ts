@@ -5,6 +5,7 @@
  * runs code of okala's dependencies; only `install` and `doctor` go through
  * sudo. Until `install` has replaced okala, a failure puts the clone back.
  */
+import type { Out } from "./terminal.js";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -27,7 +28,7 @@ export interface UpgradeHost {
   /** Runs a command in `cwd`, in front of the person; resolves to its exit code. */
   show(file: string, args: readonly string[], cwd: string): Promise<number>;
   confirm(question: string): Promise<boolean>;
-  out(line: string): void;
+  readonly out: Out;
 }
 
 export interface UpgradeOptions {
@@ -81,7 +82,7 @@ async function upgradeFromClone(system: System, host: UpgradeHost, options: Upgr
   await git("fetch", "--quiet", "--no-tags", "origin", `refs/tags/${tag}:refs/tags/${tag}`);
   if ((await git("rev-parse", `${tag}^{commit}`)) !== target.commit) throw new SetupError(`the tag ${tag} of ${clone} is not the one of its remote, nothing was changed. Remove it with git -C ${clone} tag -d ${tag}`);
   announce(host, current, target.version, await git("show", `${tag}:CHANGELOG.md`));
-  host.out(`This builds okala ${number} in ${clone}, then installs it in ${installRoot} with sudo.`);
+  host.out(`This builds okala ${number} in ${clone}, then installs it in ${installRoot} with \`sudo\`.`, "info");
   if (!(await agreed(host, number))) return true;
 
   await buildAndInstall(host, git, { clone, installed, target });
@@ -113,7 +114,7 @@ async function upgradeFromNpm(system: System, host: UpgradeHost, options: Upgrad
     const fetched = join(folder, "package");
     if (numberOf(fetched) !== number) throw new SetupError(`the package from npm does not hold okala ${number}, nothing was installed`);
     announce(host, current, target.version, await readFile(join(fetched, "CHANGELOG.md"), "utf8"));
-    host.out(`This installs okala ${number} from npm in ${installRoot} with sudo.`);
+    host.out(`This installs okala ${number} from npm in ${installRoot} with \`sudo\`.`, "info");
     if (!(await agreed(host, number))) return true;
 
     if ((await host.show("sudo", [node, join(fetched, "dist/cli/index.js"), "install"], folder)) !== 0) {
@@ -135,7 +136,8 @@ function publishedVersions(answer: string): readonly string[] {
 }
 
 function available(host: UpgradeHost, options: UpgradeOptions, installed: string, number: string): true {
-  host.out(`okala ${number} is available, ${versionOf(installed) ?? "unknown"} is installed: okala upgrade${options.to === undefined ? "" : ` --to v${number}`}`);
+  host.out(`**okala ${number}** is available, ${versionOf(installed) ?? "an unknown version"} is installed. To get it:`, "info");
+  host.out(`okala upgrade${options.to === undefined ? "" : ` --to v${number}`}`, "command");
   return true;
 }
 
@@ -146,7 +148,7 @@ async function refuseWhileWorking(system: System): Promise<void> {
 
 async function agreed(host: UpgradeHost, number: string): Promise<boolean> {
   const yes = await host.confirm(`Install okala ${number}? [y/N] `);
-  if (!yes) host.out("nothing was installed");
+  if (!yes) host.out("Nothing was installed.", "info");
   return yes;
 }
 
@@ -160,7 +162,7 @@ const gitIn = (host: UpgradeHost, clone: string): Git => async (...args) => {
 
 /** The release to install, or `null` once it has said why there is none. */
 function chooseRelease(host: UpgradeHost, options: UpgradeOptions, releases: readonly Release[], { installed, current }: Installed): Release | null {
-  const out = (line: string): void => { host.out(line); };
+  const out = (line: string): void => { host.out(line, "ok"); };
   const [latest] = releases;
   const now = versionOf(installed) ?? "unknown";
   if (options.to !== undefined) {
@@ -181,12 +183,12 @@ function chooseRelease(host: UpgradeHost, options: UpgradeOptions, releases: rea
 
 function announce(host: UpgradeHost, from: Version, to: Version, changelog: string): void {
   const notes = notesBetween(plainText(changelog), from, to);
-  if (notes !== "") host.out(`${notes}\n`);
+  if (notes !== "") host.out(`${notes}\n`, "notes");
   if (compareVersions(to, from) < 0) {
-    host.out(`This goes back from ${formatVersion(from)} to ${formatVersion(to)}. A job written in a newer format is skipped until you install the newer version again.`);
+    host.out(`This goes back from ${formatVersion(from)} to ${formatVersion(to)}. A job written in a newer format is skipped until you install the newer version again.`, "warn");
   }
   if (skipsMinor(from, to)) {
-    host.out(`${formatVersion(to)} is more than one minor version after ${formatVersion(from)}: it may not read the jobs in progress or your configs. Finish the jobs first, or go through each minor version with --to.`);
+    host.out(`${formatVersion(to)} is more than one minor version after ${formatVersion(from)}: it may not read the jobs in progress or your configs. Finish the jobs first, or go through each minor version with \`--to\`.`, "warn");
   }
 }
 
@@ -197,28 +199,33 @@ async function buildAndInstall(host: UpgradeHost, git: Git, { clone, installed, 
   const build = async (): Promise<boolean> => (await host.show("corepack", ["pnpm", "install", "--frozen-lockfile"], clone)) === 0 && (await host.show("corepack", ["pnpm", "build"], clone)) === 0;
 
   await git("switch", "--quiet", "--detach", `v${number}`);
+  host.out(`Building okala ${number}`, "step");
   let failure = `okala ${number} could not be built`;
   if (await build()) {
-    host.out(`\nInstalling okala ${number}: sudo node ${clone}/dist/cli/index.js install`);
+    host.out(`Installing okala ${number}`, "step");
+    host.out(`sudo node ${clone}/dist/cli/index.js install`, "command");
     if ((await host.show("sudo", ["node", join(clone, "dist/cli/index.js"), "install"], clone)) === 0) return;
     if (holds(installed, target)) throw new SetupError(`okala ${number} is installed, but okala install did not reach its end: see its message above`);
     failure = `okala ${number} was not installed`;
   }
 
-  host.out(`\n${failure}: putting ${clone} back as it was`);
+  host.out(`${failure}. Putting ${clone} back as it was.`, "fail");
   await git("switch", "--quiet", ...start);
   const rebuilt = await build();
   throw new SetupError(`${failure}, see the message above. ${versionOf(installed) ?? "The previous version"} is still installed${rebuilt ? "" : `; build it again before you use the clone: cd ${clone} && corepack pnpm install && corepack pnpm build`}`);
 }
 
 async function finish(system: System, host: UpgradeHost, number: string): Promise<boolean> {
-  host.out("");
+  host.out("Checking the machine", "step");
   // The checks of the projects do not depend on okala, and can take long.
   const healthy = (await host.show("sudo", ["node", `${installRoot}/dist/cli/index.js`, "doctor", "--no-checks"], "/")) === 0;
-  host.out(`\nokala ${number} is installed${healthy ? "" : ", but doctor found a problem: see ✗ above"}.`);
+  host.out("");
+  if (healthy) host.out(`okala ${number} is installed`, "done");
+  else host.out(`okala ${number} is installed, but doctor found a problem. The → under it, above, says how to fix it.`, "warn");
   const repos = await readRegistry(join(system.root, REGISTRY_PATH), system.trustedUid);
-  host.out("It may bring new labels and new rules for the agents. For each project:");
-  for (const { owner, repo } of repos) host.out(`  sudo okala labels --repo ${owner}/${repo}`);
-  host.out("  okala init        # in its folder: shows what differs in CLAUDE.md");
+  host.out("\nIt may bring new labels:", "text");
+  for (const { owner, repo } of repos) host.out(`sudo okala labels --repo ${owner}/${repo}`, "command");
+  host.out("It may also bring new rules for the agents. In the folder of each project, this shows what differs in CLAUDE.md:", "text");
+  host.out("okala init", "command");
   return healthy;
 }

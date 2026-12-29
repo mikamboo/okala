@@ -4,6 +4,7 @@ import { ExchangeError } from "../io/frame.js";
 import { InstallError } from "../io/installed.js";
 import { CANCELLED } from "../ops/guide.js";
 import { SetupError } from "../ops/system.js";
+import { draw, lookOf } from "../ops/terminal.js";
 import { UsageError } from "./job.js";
 import { Cancelled } from "./secret-input.js";
 
@@ -14,12 +15,18 @@ export function ignoreClosedPipe(stream: NodeJS.EventEmitter): void {
   });
 }
 
+/** `okala: …` in a log; the icon says it in a terminal. */
+function complain(message: string): void {
+  const look = lookOf(process.stderr, process.env);
+  process.stderr.write(`${look === null ? `okala: ${message}` : draw(message, "fail", look)}\n`);
+}
+
 export function reportError(error: unknown): void {
   if (error instanceof ConfigError || error instanceof UsageError || error instanceof InstallError || error instanceof SetupError || error instanceof ExchangeError) {
-    process.stderr.write(`okala: ${error.message}\n`);
+    complain(error.message);
     process.exitCode = error instanceof Cancelled ? CANCELLED : 2;
     return;
   }
-  process.stderr.write(`okala: unexpected error: ${error instanceof Error ? error.stack ?? error.message : String(error)}\n`);
+  complain(`unexpected error: ${error instanceof Error ? error.stack ?? error.message : String(error)}`);
   process.exitCode = 1;
 }

@@ -71,13 +71,13 @@ npx okala install
 La commande demande ton dépôt (`your-name/your-project`), puis ton mot de passe, et te guide :
 
 ```text
-1/5 Machine
-2/5 GitHub
-3/5 Claude Code
-4/5 Claude token
-5/5 Check
+◆ 1/5 Machine
+◆ 2/5 GitHub
+◆ 3/5 Claude Code
+◆ 4/5 Claude token
+◆ 5/5 Check
 
-the machine is ready
+★ The machine is ready
 ```
 
 - **GitHub :** crée un token à permissions fines pour ton dépôt ([permissions](github-token.md#permissions)), puis colle-le. Rien ne s'affiche. okala crée ensuite ses labels.
@@ -109,9 +109,9 @@ sudo okala doctor
 okala status
 ```
 
-`doctor` ne doit montrer aucun `✗`, et `status` répond `no job yet`. Un `!` à propos de l'expiration d'un token GitHub de 7 jours est normal : okala prévient 14 jours à l'avance.
+`doctor` ne doit montrer aucun `✖`, et `status` répond `No job yet`. Un `▲` à propos de l'expiration d'un token GitHub de 7 jours est normal : okala prévient 14 jours à l'avance.
 
-Tant que la configuration de ton projet n'est pas sur sa branche de base, `doctor` montre un `✗` pour elle : passe par l'[étape 3 de la prise en main](getting-started.md#step-3-prepare-the-repository), puis relance-le. Continue ensuite avec l'[étape 5](getting-started.md#step-5-hand-over-an-issue).
+Tant que la configuration de ton projet n'est pas sur sa branche de base, `doctor` montre un `✖` pour elle : passe par l'[étape 3 de la prise en main](getting-started.md#step-3-prepare-the-repository), puis relance-le. Continue ensuite avec l'[étape 5](getting-started.md#step-5-hand-over-an-issue).
 
 ## Tout recommencer {#start-over}
 

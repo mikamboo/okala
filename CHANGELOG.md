@@ -6,6 +6,9 @@ Every pull request that changes behaviour (`src/`, `agents/`, `templates/`, `INS
 
 ## [Unreleased]
 
+### Changed
+- The messages in the terminal are easier to read: icons, colours, full sentences, and each command to run on its own line. `okala doctor` ends with a summary. In a file or a pipe they stay plain text, but their wording has changed. `okala job` and `--json` print the same as before.
+
 ## [0.2.0] - 2026-12-29
 
 The first public version. One command now takes you from the download to a ready machine.

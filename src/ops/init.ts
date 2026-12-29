@@ -3,6 +3,7 @@
  * creates what is missing, never touches a file it finds, and shows every
  * change to `CLAUDE.md` as a diff.
  */
+import type { Out } from "./terminal.js";
 import { lstat, mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, sep } from "node:path";
@@ -23,7 +24,7 @@ export interface InitOptions {
   /** User running the command and owner of the repository's folder, for tests. */
   readonly uid?: number;
   readonly ownerUid?: number;
-  readonly out: (line: string) => void;
+  readonly out: Out;
 }
 
 const LOGIN = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
@@ -118,9 +119,9 @@ export async function initProject(options: InitOptions): Promise<void> {
 
   if (existingConfig === null) {
     await create(configPath, configText, 0o644);
-    out(`${DEFAULT_CONFIG_PATH}: created, owners: ${owners.join(", ")}${options.owners === undefined ? " (the repository's owner; an organization cannot comment, use --owner <login>)" : ""}`);
+    out(`**${DEFAULT_CONFIG_PATH}**: created, owners: ${owners.join(", ")}${options.owners === undefined ? "\nThat is the repository's owner. An organization cannot comment: name a person with `--owner <login>`." : ""}`, "ok");
   } else {
-    out(`${DEFAULT_CONFIG_PATH}: kept, it is valid`);
+    out(`**${DEFAULT_CONFIG_PATH}**: kept, it is valid`, "ok");
   }
 
   if ((await readIfPresent(checksPath)) === null) {
@@ -130,24 +131,26 @@ export async function initProject(options: InitOptions): Promise<void> {
       names: new Set(await readdir(root)),
     });
     await create(checksPath, text, 0o755);
-    out(`${config.checks}: created, ${recognised ? "check that it runs what you expect" : "but no checks were recognised: it fails until you write them"}`);
+    out(`**${config.checks}**: created, ${recognised ? "check that it runs what you expect" : "but no checks were recognised: it fails until you write them"}`, recognised ? "ok" : "warn");
   } else {
-    out(`${config.checks}: kept`);
+    out(`**${config.checks}**: kept`, "ok");
   }
 
   if (claudeText === next) {
-    out("CLAUDE.md: unchanged");
+    out("**CLAUDE.md**: unchanged", "ok");
   } else if (replaces && options.update !== true) {
-    out(`CLAUDE.md: its okala section differs, nothing was changed; okala init --update would do this:\n${await diff(claudeText ?? "", next)}`);
+    out("**CLAUDE.md**: its okala section differs, nothing was changed. `okala init --update` would do this:", "warn");
+    out(await diff(claudeText ?? "", next), "diff");
   } else {
     const mode = claudeText === null ? 0o644 : (await stat(claudePath)).mode & 0o7777;
     await installFile(claudePath, next, mode);
-    out(claudeText === null ? "CLAUDE.md: created" : `CLAUDE.md: updated\n${await diff(claudeText, next)}`);
+    out(`**CLAUDE.md**: ${claudeText === null ? "created" : "updated"}`, "ok");
+    if (claudeText !== null) out(await diff(claudeText, next), "diff");
   }
 
-  out(`next: review, commit and merge these files into ${config.baseBranch}, then on the machine that runs okala:`);
-  out(`  sudo okala install --repo ${owner}/${repo}${config.baseBranch === "main" ? "" : ` --base-branch ${config.baseBranch}`}`);
-  out(`  sudo okala labels --repo ${owner}/${repo}`);
+  out(`\nNext, read these files, commit them and merge them into **${config.baseBranch}**. Then, on the machine that runs okala:`, "text");
+  out(`sudo okala install --repo ${owner}/${repo}${config.baseBranch === "main" ? "" : ` --base-branch ${config.baseBranch}`}`, "command");
+  out(`sudo okala labels --repo ${owner}/${repo}`, "command");
 }
 
 /** Creates a file; fails if it appeared in the meantime. */

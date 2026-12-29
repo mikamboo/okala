@@ -6,13 +6,14 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { parseConfig } from "../../src/config/schema.js";
 import { initProject, type InitOptions } from "../../src/ops/init.js";
 import { fixtureRepo, type FixtureRepo } from "../io/fixture-repo.js";
+import { plainLine } from "../../src/ops/terminal.js";
 
 let repo: FixtureRepo;
 let lines: string[];
 const read = (path: string): Promise<string> => readFile(join(repo.dir, path), "utf8");
 const init = async (options: Partial<InitOptions> = {}): Promise<string> => {
   lines = [];
-  await initProject({ dir: repo.dir, out: (line) => lines.push(line), ...options });
+  await initProject({ dir: repo.dir, out: (line, kind) => lines.push(plainLine(line, kind)), ...options });
   return lines.join("\n");
 };
 const runChecks = (): Promise<{ code: number; output: string }> =>

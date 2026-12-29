@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { RegisteredRepo } from "../../src/io/installed.js";
 import { CANCELLED, guide, type GuideHost } from "../../src/ops/guide.js";
 import { fail, ok, warn, withId, type Finding } from "../../src/ops/report.js";
+import { plainLine, type Kind } from "../../src/ops/terminal.js";
 
 const NAME = "your-name/your-project";
 const parse = (name: string): RegisteredRepo => {
@@ -81,8 +82,8 @@ class Machine implements GuideHost {
     this.asked.push(question);
     return Promise.resolve(this.yes);
   }
-  out(line: string): void {
-    this.text += `${line}\n`;
+  out(line: string, kind?: Kind): void {
+    this.text += `${plainLine(line, kind)}\n`;
   }
 }
 
@@ -105,7 +106,7 @@ describe("the guided installation", () => {
     machine.typed = [NAME];
     expect(await start()).toBe(true);
     expect(machine.ran).toEqual([`install ${NAME}`, `auth github --repo ${NAME}`, `labels --repo ${NAME}`, "install.sh", "claude setup-token", "auth claude", "doctor --machine"]);
-    for (const text of ["1/5", "2/5", "3/5", "4/5", "5/5", "personal-access-tokens/new", "Only select repositories", "Commit statuses", "the machine is ready", "okala init", "sudo okala doctor"]) expect(machine.text).toContain(text);
+    for (const text of ["1/5", "2/5", "3/5", "4/5", "5/5", "personal-access-tokens/new", "Only select repositories", "Commit statuses", "The machine is ready", "okala init", "sudo okala doctor"]) expect(machine.text).toContain(text);
   });
 
   it("skips what is already in place, and asks nothing", async () => {
@@ -220,7 +221,7 @@ describe("the guided installation", () => {
     machine.codes.set(words, 1);
     expect(await start(NAME)).toBe(false);
     expect(machine.ran.at(-1)).toBe(words);
-    expect(machine.text).not.toContain("the machine is ready");
+    expect(machine.text).not.toContain("The machine is ready");
     if (words === "auth claude") expect(machine.text).toContain("sudo okala auth claude");
     expect(machine.text).toContain(RESUME);
   });

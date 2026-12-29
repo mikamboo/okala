@@ -18,11 +18,19 @@ export const fail = (name: string, detail: string, fix: string): Finding => ({ s
 
 export const withId = (id: string, finding: Finding): Finding => ({ ...finding, id });
 
-const SIGN = { ok: "✓", warn: "!", fail: "✗" } as const;
+/** To print with its status as the kind of message. */
+export const render = ({ name, detail, fix }: Finding): string => `**${name}**: ${detail}${fix === undefined ? "" : `\n    → ${fix}`}`;
 
-export function render(finding: Finding): string {
-  const line = `${SIGN[finding.status]} ${finding.name}: ${finding.detail}`;
-  return finding.fix === undefined ? line : `${line}\n    → ${finding.fix}`;
+const count = (n: number, one: string): string => `${String(n)} ${one}${n === 1 ? "" : "s"}`;
+
+/** The last line of `okala doctor`. */
+export function summary(findings: readonly Finding[]): { readonly text: string; readonly kind: "done" | "warn" | "fail" } {
+  const having = (status: Finding["status"]): number => findings.filter((finding) => finding.status === status).length;
+  const [failed, warned] = [having("fail"), having("warn")];
+  const passed = `${count(having("ok"), "check")} passed`;
+  if (failed > 0) return { text: `${count(failed, "problem")} to fix${warned === 0 ? "" : `, ${count(warned, "warning")}`}; ${passed}. The → under each one says how.`, kind: "fail" };
+  if (warned > 0) return { text: `okala can work, with ${count(warned, "warning")}; ${passed}.`, kind: "warn" };
+  return { text: `Everything is in order: ${passed}.`, kind: "done" };
 }
 
 export const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));

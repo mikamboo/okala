@@ -18,11 +18,12 @@ import { initProject } from "../ops/init.js";
 import { doctor } from "../ops/doctor.js";
 import { latestOnNpm } from "../ops/npm.js";
 import { allowPasswordless, removePasswordless, sessionWords } from "../ops/passwordless.js";
-import { render, type Finding } from "../ops/report.js";
+import { render, summary, type Finding } from "../ops/report.js";
 import { guide } from "../ops/guide.js";
 import { schedule, unschedule } from "../ops/schedule.js";
 import { NODE_CANDIDATES, installAsPerson, installOkala, trustedNode } from "../ops/install.js";
 import { realSystem } from "../ops/system.js";
+import { question } from "../ops/terminal.js";
 import { upgrade } from "../ops/upgrade.js";
 import { UsageError, type JobIo } from "./job.js";
 import { askLine, personHost } from "./person.js";
@@ -103,7 +104,7 @@ export function registerOpsCommands(program: Command, io: JobIo, version: string
         ...(options.owner === undefined ? {} : { owners: options.owner }),
         ...(options.baseBranch === undefined ? {} : { baseBranch: options.baseBranch }),
         update: options.update ?? false,
-        out: (line) => { io.out(line); },
+        out: io.out,
       });
     });
 
@@ -117,7 +118,7 @@ export function registerOpsCommands(program: Command, io: JobIo, version: string
       .addOption(new Option("--guided").hideHelp())
       .action(async (options: { repo?: string; baseBranch?: string; guided?: boolean }) => {
         const source = fileURLToPath(new URL("../..", import.meta.url));
-        const out = (line: string): void => { io.out(line); };
+        const { out } = io;
         if (process.platform === "linux" && currentUid() !== 0) {
           const host = personHost(out);
           const install = (repo: string | undefined, ...more: string[]): Promise<number> => {
@@ -132,7 +133,7 @@ export function registerOpsCommands(program: Command, io: JobIo, version: string
           }
           // Ctrl-C ends the step in progress; the guide then says how to go on.
           process.on("SIGINT", () => undefined);
-          const ready = await guide({ ...host, ask: (question) => askLine(question) }, {
+          const ready = await guide({ ...host, ask: (text) => askLine(question(text)) }, {
             ...(options.repo === undefined ? {} : { repo: options.repo }),
             node: await trustedNode(realSystem, NODE_CANDIDATES),
             registered: async () => (existsSync(REGISTRY_PATH) ? readRegistry() : []),
@@ -158,7 +159,7 @@ export function registerOpsCommands(program: Command, io: JobIo, version: string
       refuseRoot("upgrade");
       // Ctrl-C ends the step in progress; okala then puts the clone back.
       process.on("SIGINT", () => undefined);
-      const healthy = await upgrade(realSystem, personHost((line) => { io.out(line); }), { check: options.check ?? false, ...(options.to === undefined ? {} : { to: options.to }) });
+      const healthy = await upgrade(realSystem, personHost(io.out), { check: options.check ?? false, ...(options.to === undefined ? {} : { to: options.to }) });
       if (!healthy) io.setExitCode(1);
     });
 
@@ -170,16 +171,16 @@ export function registerOpsCommands(program: Command, io: JobIo, version: string
     .action(async (options: { repo?: string }) => {
       requireRoot("auth github");
       const repo = await registeredRepo(options.repo);
-      const token = await readSecret(`GitHub token for ${repo.owner}/${repo.repo} (hidden): `);
-      io.out(`token stored for ${SPINE_USER}: ${await store(SPINE_USER, { op: "store-github", repo }, token)}`);
+      const token = await readSecret(question(`GitHub token for ${repo.owner}/${repo.repo} (hidden): `, process.stderr));
+      io.out(`The GitHub token is stored for **${SPINE_USER}**: ${await store(SPINE_USER, { op: "store-github", repo }, token)}`, "ok");
     });
   auth
     .command("claude")
     .description("store the token `claude setup-token` printed, for okala-agent")
     .action(async () => {
       requireRoot("auth claude");
-      const token = await readSecret("Token from `claude setup-token` (hidden): ");
-      io.out(`token stored for ${AGENT_USER}: ${await store(AGENT_USER, { op: "store-claude" }, token)}`);
+      const token = await readSecret(question("Token from `claude setup-token` (hidden): ", process.stderr));
+      io.out(`The Claude token is stored for **${AGENT_USER}**: ${await store(AGENT_USER, { op: "store-claude" }, token)}`, "ok");
     });
 
   program
@@ -191,7 +192,8 @@ export function registerOpsCommands(program: Command, io: JobIo, version: string
       const repo = await registeredRepo(options.repo);
       const request: AdminRequest = { op: "labels", repo };
       const { created } = createdSchema.parse((await admin(SPINE_USER, STORE_TIMEOUT_MS)(request)).head);
-      io.out(created.length === 0 ? "every label is there" : `created: ${created.join(", ")}`);
+      const name = `**${repo.owner}/${repo.repo}**`;
+      io.out(created.length === 0 ? `Every label is already on ${name}.` : `Labels created on ${name}: ${created.join(", ")}`, "ok");
     });
 
   program
@@ -205,10 +207,15 @@ export function registerOpsCommands(program: Command, io: JobIo, version: string
       requireRoot("doctor");
       const findings: Finding[] = [];
       const healthy = await doctor(realSystem, { admin: (user) => admin(user, DOCTOR_TIMEOUT_MS), version, checks: options.checks, machine: options.machine ?? false, published: latestOnNpm }, (finding) => {
-        if (options.json === true) findings.push(finding);
-        else io.out(render(finding));
+        findings.push(finding);
+        if (options.json !== true) io.out(render(finding), finding.status);
       });
       if (options.json === true) io.out(JSON.stringify({ findings }));
+      else {
+        const { text, kind } = summary(findings);
+        io.out("");
+        io.out(text, kind);
+      }
       if (!healthy) io.setExitCode(1);
     });
 
@@ -245,12 +252,13 @@ export function registerOpsCommands(program: Command, io: JobIo, version: string
       if (options.off === true) {
         if (options.every !== undefined) throw new UsageError("--off and --every exclude each other");
         const removed = await unschedule(realSystem, options.repo === undefined ? undefined : await registeredRepo(options.repo));
-        io.out(removed.length === 0 ? "no timer to remove" : `removed: ${removed.join(", ")}`);
+        io.out(removed.length === 0 ? "There was no timer to remove." : `Timer removed: ${removed.join(", ")}`, "ok");
         return;
       }
       const repo = await registeredRepo(options.repo);
       const every = await schedule(realSystem, repo, options.every);
-      io.out(`okala run starts for ${repo.owner}/${repo.repo} in a minute, then ${every} after each run; sudo okala schedule --off stops it`);
+      io.out(`\`okala run\` starts for **${repo.owner}/${repo.repo}** in a minute, then ${every} after each run.`, "ok");
+      io.out("To stop it: `sudo okala schedule --off`", "info");
     });
 
   program
@@ -260,13 +268,13 @@ export function registerOpsCommands(program: Command, io: JobIo, version: string
     .action(async (options: { off?: boolean }) => {
       requireRoot("passwordless");
       if (options.off === true) {
-        io.out((await removePasswordless(realSystem)) ? "off: okala run, watch and status ask for your password again" : "it was not on");
+        io.out((await removePasswordless(realSystem)) ? "`okala run`, `watch` and `status` ask for your password again." : "Nothing to turn off: it was not on.", "ok");
         return;
       }
       const user = process.env.SUDO_USER;
       agentCall(["passwordless"]);
       const change = await allowPasswordless(realSystem, user, await readRegistry());
-      io.out(`${change === "unchanged" ? "already on" : "on"}: okala run, watch and status start without a password for ${user ?? ""}`);
-      io.out("any program running in your account can now start them too; sudo okala passwordless --off stops it");
+      io.out(`${change === "unchanged" ? "It was already on" : "It is on"}: \`okala run\`, \`watch\` and \`status\` start without a password for **${user ?? ""}**.`, "ok");
+      io.out("Any program running in your account can now start them too. To go back: `sudo okala passwordless --off`", "warn");
     });
 }

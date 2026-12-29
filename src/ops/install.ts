@@ -3,6 +3,7 @@
  * repository registry and the sudo rules (decision 023). Every step can run
  * again: a second run leaves the machine as the first one did.
  */
+import type { Out } from "./terminal.js";
 import { chmod, mkdir, readFile, readdir, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { z } from "zod";
@@ -37,7 +38,7 @@ export interface InstallOptions {
   readonly newAdmin?: (node: string, dir: string) => Call;
   /** The guide says what comes next, not this command. */
   readonly guided?: boolean;
-  readonly out: (line: string) => void;
+  readonly out: Out;
 }
 
 export interface Account {
@@ -115,7 +116,7 @@ async function refuseBadConfigs(system: System, admin: Call, out: InstallOptions
   if (invalid.length > 0) {
     throw new SetupError(`the new okala refuses a project's config, nothing was replaced. Fix it on the base branch, then run this command again:\n${invalid.map(({ repo, detail }) => `  ${plain(repo)}: ${plain(detail)}`).join("\n")}`);
   }
-  for (const { repo, state, detail } of configs) out(`config of ${plain(repo)}: ${state === "valid" ? "valid for the new version" : `not checked (${plain(detail)})`}`);
+  for (const { repo, state, detail } of configs) out(`config of **${plain(repo)}**: ${state === "valid" ? "valid for the new version" : `not checked (${plain(detail)})`}`, state === "valid" ? "ok" : "warn");
 }
 
 async function installPackage(system: System, source: string, node: string, check: (dir: string) => Promise<void>): Promise<void> {
@@ -243,7 +244,7 @@ export async function installOkala(system: System, options: InstallOptions): Pro
     if (busy.length > 0) throw new SetupError(`okala is working (${busy.join(", ")}), nothing was changed. Wait for its end, or stop it with Ctrl-C where you started it, then run this command again`);
     await install(system, options, { source, own, clone, node });
   } catch (error) {
-    await timers?.restart().catch((problem: unknown) => { options.out(`the timers are stopped: ${messageOf(problem)}; start them with sudo okala schedule`); });
+    await timers?.restart().catch((problem: unknown) => { options.out(`The timers are stopped: ${messageOf(problem)}. Start them again with \`sudo okala schedule\`.`, "warn"); });
     throw error;
   }
   await timers?.renew().catch((problem: unknown) => {
@@ -256,9 +257,9 @@ async function install(system: System, options: InstallOptions, { source, own, c
   await mkdir(join(system.root, "/etc/okala"), { recursive: true });
   await chmod(join(system.root, "/etc/okala"), 0o755);
   const registry = await updateRegistry(system, options);
-  out(`registry ${REGISTRY_PATH}: ${registry}`);
+  out(`**Repositories**: ${registry} (${REGISTRY_PATH})`, "ok");
 
-  for (const user of [SPINE_USER, AGENT_USER, CHECKS_USER]) out(`user ${user}: ${await ensureAccount(system, user)}`);
+  for (const user of [SPINE_USER, AGENT_USER, CHECKS_USER]) out(`**Account ${user}**: ${await ensureAccount(system, user)}`, "ok");
   const target = join(system.root, installRoot);
   const before = versionOf(target);
   const { newAdmin } = options;
@@ -267,19 +268,21 @@ async function install(system: System, options: InstallOptions, { source, own, c
   });
   const now = versionOf(target) ?? "unknown version";
   if (own) {
-    out(`okala in ${installRoot}: repaired, still ${now} (${node})`);
-    out("  to get a new version instead: okala upgrade, without sudo");
+    out(`**okala**: repaired, still ${now}\nin ${installRoot}, run by ${node}`, "ok");
+    out("To get a new version instead: `okala upgrade`, without sudo.", "info");
   } else {
     // Only a clone can be built again; a package leaves nothing to come back to.
     if (clone) await installFile(join(system.root, SOURCE_PATH), `${source}\n`, 0o644);
     else await rm(join(system.root, SOURCE_PATH), { force: true });
-    out(`okala in ${installRoot}: ${before === null ? `installed ${now}` : before === now ? `installed again, ${now}` : `${before} replaced by ${now}`} (${node})`);
+    out(`**okala**: ${before === null ? `installed ${now}` : before === now ? `installed again, ${now}` : `${before} replaced by ${now}`}\nin ${installRoot}, run by ${node}`, "ok");
   }
   const command = await installCommand(system, node);
-  out(`command ${COMMAND_PATH}: ${command === "kept" ? "kept, it belongs to another installation" : command}`);
-  out(`sudo rules ${SUDOERS_PATH}: ${await installSudoRules(system)}`);
-  const credentials = registry === "created" ? "sudo okala auth github, sudo okala auth claude, then " : registry === "updated" && options.repo !== undefined ? `sudo okala auth github --repo ${options.repo}, then ` : "";
-  if (options.guided !== true) out(`next: ${credentials}sudo okala doctor`);
+  out(`**Command okala**: ${command === "kept" ? "kept, it belongs to another installation" : command} (${COMMAND_PATH})`, command === "kept" ? "warn" : "ok");
+  out(`**Sudo rules**: ${await installSudoRules(system)} (${SUDOERS_PATH})`, "ok");
+  if (options.guided === true) return;
+  const credentials = registry === "created" ? ["sudo okala auth github", "sudo okala auth claude"] : registry === "updated" && options.repo !== undefined ? [`sudo okala auth github --repo ${options.repo}`] : [];
+  out("\nokala is installed. Next:", "text");
+  for (const command of [...credentials, "sudo okala doctor"]) out(command, "command");
 }
 
 export interface PersonInstall {
@@ -288,14 +291,14 @@ export interface PersonInstall {
   /** Options of `okala install`, passed on. */
   readonly args: readonly string[];
   readonly nodeCandidates?: readonly string[];
-  readonly out: (line: string) => void;
+  readonly out: Out;
 }
 
 /** `okala install` without sudo, as `npx` runs it: starts itself again with sudo. Resolves to its exit code. */
 export async function installAsPerson(system: System, show: (file: string, args: readonly string[], cwd: string) => Promise<number>, options: PersonInstall): Promise<number> {
   // Not the Node.js of the person, which may be under nvm: root must not run what they can change.
   const node = await trustedNode(system, options.nodeCandidates ?? NODE_CANDIDATES);
-  options.out("okala installs its users, its programs and its sudo rules: sudo may ask for your password.");
+  options.out("okala installs its accounts, its programs and its sudo rules. `sudo` may ask for your password.", "info");
   return show("sudo", [node, join(options.source, "dist/cli/index.js"), "install", ...options.args], "/");
 }
 

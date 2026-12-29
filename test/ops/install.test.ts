@@ -6,6 +6,7 @@ import { sudoRules } from "../../src/io/layout.js";
 import { schedule } from "../../src/ops/schedule.js";
 import { installAsPerson, installOkala, trustedNode, type InstallOptions } from "../../src/ops/install.js";
 import { FakeMachine, fakePackage } from "./fake-system.js";
+import { plainLine } from "../../src/ops/terminal.js";
 
 let machine: FakeMachine;
 let source: string;
@@ -14,7 +15,7 @@ const at = (path: string): string => join(machine.root, path);
 const missing = (path: string): Promise<boolean> => lstat(at(path)).then(() => false, () => true);
 const setup = (options: Partial<InstallOptions> = {}): Promise<void> => {
   lines = [];
-  return installOkala(machine, { source, nodeCandidates: ["/usr/bin/node"], out: (line) => lines.push(line), ...options });
+  return installOkala(machine, { source, nodeCandidates: ["/usr/bin/node"], out: (line, kind) => lines.push(plainLine(line, kind)), ...options });
 };
 /** Every file with its mode and content. */
 async function snapshot(dir: string): Promise<string[]> {
@@ -33,9 +34,10 @@ beforeEach(async () => {
 describe("installOkala", () => {
   it("leaves the next step to the guide when there is one", async () => {
     await setup({ repo: "o/r" });
-    expect(lines.filter((line) => line.startsWith("next:"))).toEqual(["next: sudo okala auth github, sudo okala auth claude, then sudo okala doctor"]);
+    expect(lines.slice(-4)).toEqual(["\nokala is installed. Next:", "  sudo okala auth github", "  sudo okala auth claude", "  sudo okala doctor"]);
+    const before = lines.length;
     await setup({ repo: "o/r", guided: true });
-    expect(lines.filter((line) => line.startsWith("next:"))).toEqual([]);
+    expect(lines.slice(before).join("\n")).not.toContain("Next:");
   });
 
   it("creates the accounts, the installation, the registry and the sudo rules", async () => {
@@ -288,9 +290,9 @@ describe("upgrading", () => {
 
   it("asks for credentials only when some are missing", async () => {
     await setup();
-    expect(lines.at(-1)).toBe("next: sudo okala doctor");
+    expect(lines.slice(-2)).toEqual(["\nokala is installed. Next:", "  sudo okala doctor"]);
     await setup({ repo: "o/other" });
-    expect(lines.at(-1)).toBe("next: sudo okala auth github --repo o/other, then sudo okala doctor");
+    expect(lines.slice(-2)).toEqual(["  sudo okala auth github --repo o/other", "  sudo okala doctor"]);
   });
 });
 

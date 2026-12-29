@@ -6,6 +6,9 @@
  * 029). Nothing here is trusted: jobs move, and costs are booked, through
  * `okala-job` only.
  */
+import { clock, duration, usd } from "../core/present.js";
+import { spoken, spokenJob, wait } from "./spoken.js";
+import type { Out } from "./terminal.js";
 import { mkdir, readFile, readdir, rm } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { z } from "zod";
@@ -39,7 +42,7 @@ export interface RunDeps {
   readonly home: string;
   readonly repo: RegisteredRepo;
   readonly now: () => number;
-  readonly out: (line: string) => void;
+  readonly out: Out;
   /** Calls the spine (`okala-job`). */
   readonly job: (args: readonly string[]) => Promise<RunResult>;
   /**
@@ -108,8 +111,9 @@ async function spine(deps: RunDeps, ...args: string[]): Promise<string> {
 }
 const readWork = async (deps: RunDeps): Promise<WorkReport> => parseAnswer(workSchema, await spine(deps, "work"));
 const say = (deps: RunDeps, text: string): void => {
-  for (const line of text.split("\n")) if (line.trim() !== "") deps.out(line);
+  for (const line of text.split("\n")) if (line.trim() !== "") deps.out(...spoken(line));
 };
+const nameOf = ({ repo }: RunDeps): string => `${repo.owner}/${repo.repo}`;
 
 /** One pass over a repository. `false` when something went wrong; a second pass at the same time does nothing. */
 export async function runRepo(deps: RunDeps, options: { readonly force: boolean }): Promise<boolean> {
@@ -118,11 +122,12 @@ export async function runRepo(deps: RunDeps, options: { readonly force: boolean 
     release = await jobStore({ home: deps.home, owner: deps.repo.owner, repo: deps.repo.repo }).acquireRunLock();
   } catch (error) {
     if (!(error instanceof LockHeld)) throw error;
-    deps.out(`okala run is already running for ${deps.repo.owner}/${deps.repo.repo}`);
+    deps.out(`okala run is already running for **${nameOf(deps)}**. Follow it with \`okala watch\`.`, "info");
     return true;
   }
   const reporter = startReport(deps);
   try {
+    deps.out(`okala run on ${nameOf(deps)}`, "title");
     const healthy = await pass(deps, options.force, reporter);
     reporter.end(healthy);
     return healthy;
@@ -148,7 +153,7 @@ interface Reporter {
 }
 
 function startReport(deps: RunDeps): Reporter {
-  const journal = openJournal(activityPath(deps.home, deps.repo), (problem) => { deps.out(`the activity journal is not written: ${problem}`); });
+  const journal = openJournal(activityPath(deps.home, deps.repo), (problem) => { deps.out(`\`okala watch\` will miss this run, its activity journal is not written: ${problem}`, "warn"); });
   let shown = "";
   let spentUsd = 0;
   const tell = (event: Told): void => { journal.write({ at: new Date(deps.now()).toISOString(), ...event }); };
@@ -209,7 +214,7 @@ async function pass(deps: RunDeps, force: boolean, reporter: Reporter): Promise<
     } catch (error) {
       // What stops every session stops the pass; one job in trouble does not hold the others.
       if (state === undefined && step.does.type !== "gate" && step.does.type !== "merge") throw error;
-      deps.out(`${step.key}: ${messageOf(error)}`);
+      deps.out(`**${step.key}**: ${messageOf(error)}`, "fail");
       healthy = false;
     }
     if (result === "stopped") return false;
@@ -223,7 +228,7 @@ async function pass(deps: RunDeps, force: boolean, reporter: Reporter): Promise<
       await noteProgress(state, step.key, !present.has(step.key));
     }
   }
-  if (!agentsWorked) deps.out("nothing more to do for now");
+  if (!agentsWorked) deps.out("Nothing more to do for now.", "info");
   return healthy && (state?.healthy ?? true);
 }
 
@@ -257,15 +262,15 @@ async function agentStep(state: Pass, { key, does }: Step): Promise<StepResult> 
   if (job.runs.length > 0) {
     const stall = state.stalls[key];
     if (!state.force && stall !== undefined && deps.now() < stall.until) {
-      deps.out(`${key}: no progress in the last ${stall.count === 1 ? "try" : `${String(stall.count)} tries`}; next try after ${new Date(stall.until).toISOString()}, or now with --force`);
+      deps.out(`**${key}**: no progress in the last ${stall.count === 1 ? "try" : `${String(stall.count)} tries`}. Next try in ${wait(stall.until - deps.now())}, or now with \`okala run --force\`.`, "wait");
       return "done";
     }
     const leftInRun = state.settings.maxUsdPerRun - state.spentUsd;
     const share = Math.min(job.leftUsd, leftInRun) / job.runs.length;
     if (share < MIN_SESSION_USD) {
       deps.out(leftInRun < job.leftUsd
-        ? `${key}: the budget of this run is used ($${state.spentUsd.toFixed(2)} of $${String(state.settings.maxUsdPerRun)}); the next run goes on`
-        : `${key}: $${job.leftUsd.toFixed(2)} left in the job's budget is not enough for ${String(job.runs.length)} agent(s); raise budget.max_usd_per_job on ${state.settings.baseBranch}`);
+        ? `**${key}**: the budget of this run is used ($${state.spentUsd.toFixed(2)} of $${String(state.settings.maxUsdPerRun)}). The next run goes on from here.`
+        : `**${key}**: only ${usd(job.leftUsd)} left in the job's budget, not enough for ${job.runs.length === 1 ? "its agent" : `its ${String(job.runs.length)} agents`}. To go on, raise budget.max_usd_per_job on ${state.settings.baseBranch}.`, "warn");
       return "done";
     }
     const files = await jobFiles(deps, job.id);
@@ -290,8 +295,7 @@ async function runAgent(state: Pass, job: AgentWork, run: AgentRun, files: reado
   const jobDir = jobStoreOf(deps).jobDir(job.id);
   const worktree = join(rootOf(deps.home, deps.repo), "worktrees", job.id);
   const session = await agentSession({ repo: deps.repo, settings, job, run, files, maxUsd, jobDir, worktree });
-  const name = `${job.id} ${run.agent}`;
-  deps.out(`${name}: starting (${run.model}, at most $${maxUsd.toFixed(2)})`);
+  deps.out(`**${job.id}**: ${run.agent} is at work (${run.model}, up to ${usd(maxUsd)})`, "work");
   const startedAt = deps.now();
   const step = { job: job.id, stage: job.stage, round: job.round, agent: run.agent };
   reporter.tell({ type: "step-started", ...step, model: run.model });
@@ -321,7 +325,9 @@ async function runAgent(state: Pass, job: AgentWork, run: AgentRun, files: reado
     stdout: result.stdout,
     stderr: result.stderr,
   });
-  deps.out(`${name}: ${failure === null ? "done" : `failed: ${failure}`}, ${reported === null ? "cost unknown" : `$${costUsd.toFixed(2)}`}`);
+  const spent = `${duration(deps.now() - startedAt)}, ${reported === null ? "cost unknown" : usd(costUsd)}`;
+  if (failure === null) deps.out(`**${job.id}**: ${run.agent} is done (${spent})`, "ok");
+  else deps.out(`**${job.id}**: ${run.agent} failed (${spent}): ${failure}`, "fail");
   return { costUsd, stopped: result.ended === "stopped" };
 }
 
@@ -396,15 +402,18 @@ function failureOf(result: LaunchResult): string | null {
 /** Shows the jobs and the last session; changes nothing. */
 export async function status(deps: RunDeps): Promise<void> {
   const jobs = (await spine(deps, "summary")).split("\n").filter((line) => line !== "");
-  deps.out(`${deps.repo.owner}/${deps.repo.repo}`);
-  for (const line of jobs.length === 0 ? ["no job yet"] : jobs) deps.out(`  ${line}`);
+  deps.out(nameOf(deps), "title");
+  if (jobs.length === 0) deps.out("No job yet. Put the label okala on an issue, then start `okala run`.", "info");
+  for (const line of jobs) deps.out(...spokenJob(line));
   const dir = sessionsDir(deps.home, deps.repo);
   const last = (await readdir(dir).catch(() => [])).filter((name) => name.endsWith(".json")).sort().at(-1);
   const session = last === undefined ? undefined : await readJson(join(dir, last), sessionSchema);
-  deps.out(`  last session: ${session === undefined ? "none" : `${session.startedAt}, ${session.job} ${session.agent}, ${session.ok ? "ok" : `failed: ${session.reason}`}, $${session.costUsd.toFixed(2)}`}`);
+  if (session !== undefined) {
+    deps.out(`Last session: ${session.agent} on ${session.job}, ${clock(session.startedAt, deps.now())}, ${usd(session.costUsd)}, ${session.ok ? "done" : `failed: ${session.reason}`}`, session.ok ? "info" : "fail");
+  }
   const stalls = (await readJson(stallsPath(deps), stallsSchema)) ?? {};
   for (const [key, { until }] of Object.entries(stalls)) {
-    if (deps.now() < until) deps.out(`  ${key}: no progress; next try after ${new Date(until).toISOString()}`);
+    if (deps.now() < until) deps.out(`**${key}**: no progress. Next try in ${wait(until - deps.now())}, or now with \`okala run --force\`.`, "wait");
   }
 }
 
