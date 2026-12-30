@@ -1,20 +1,27 @@
-import { defineConfig, type DefaultTheme, type LocaleSpecificConfig } from "vitepress";
+import { readFileSync } from "node:fs";
+import { defineConfigWithTheme, type DefaultTheme, type LocaleSpecificConfig } from "vitepress";
 import { icons, shareTags } from "./head.js";
+import { versionMenu, versionNotice, type SiteTheme } from "./version.js";
 
 const editLink = (text: string): DefaultTheme.EditLink => ({
   pattern: ({ filePath }) => `https://github.com/mikamboo/okala/edit/main/docs/${filePath.replace(/(^|\/)index\.md$/, "$1README.md")}`,
   text,
 });
-const CHANGELOG = "https://github.com/mikamboo/okala/blob/main/CHANGELOG.md";
 
-const en: LocaleSpecificConfig<DefaultTheme.Config> = {
+// Read at each build: a release changes both files, so the site follows it by itself (decision 047).
+const read = (path: string): string => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+const { version } = JSON.parse(read("package.json")) as { version: string };
+const changelog = read("CHANGELOG.md");
+
+const en: LocaleSpecificConfig<SiteTheme> = {
   description: "Agentic SDLC factory: GitHub issues in, merged pull requests out.",
   themeConfig: {
     nav: [
       { text: "Guide", link: "/concepts" },
       { text: "Roadmap", link: "/roadmap" },
-      { text: "Changelog", link: CHANGELOG },
+      versionMenu(version, "en"),
     ],
+    versionNotice: versionNotice(changelog, version, "en"),
     sidebar: [
       {
         text: "Understand",
@@ -52,14 +59,15 @@ const en: LocaleSpecificConfig<DefaultTheme.Config> = {
   },
 };
 
-const fr: LocaleSpecificConfig<DefaultTheme.Config> = {
+const fr: LocaleSpecificConfig<SiteTheme> = {
   description: "Usine à logiciel pilotée par des agents : des issues GitHub en entrée, des pull requests fusionnées en sortie.",
   themeConfig: {
     nav: [
       { text: "Guide", link: "/fr/concepts" },
       { text: "Feuille de route", link: "/fr/roadmap" },
-      { text: "Changelog", link: CHANGELOG },
+      versionMenu(version, "fr"),
     ],
+    versionNotice: versionNotice(changelog, version, "fr"),
     sidebar: [
       {
         text: "Comprendre",
@@ -126,7 +134,7 @@ const searchInFrench: Partial<DefaultTheme.LocalSearchOptions> = {
  * readable on GitHub as they are; docs/README.md becomes the home page.
  * docs/fr/ is the French version (decision 036).
  */
-export default defineConfig({
+export default defineConfigWithTheme<SiteTheme>({
   title: "okala",
   cleanUrls: true,
   lastUpdated: true,

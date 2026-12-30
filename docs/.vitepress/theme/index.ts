@@ -1,5 +1,7 @@
 import DefaultTheme from "vitepress/theme";
 import type { Theme } from "vitepress";
+import { h } from "vue";
+import VersionNotice from "./VersionNotice.vue";
 import PipelineDiagram from "./job-lifecycle/PipelineDiagram.vue";
 import JobWalkthrough from "./job-lifecycle/JobWalkthrough.vue";
 import AccountsDiagram from "./getting-started/AccountsDiagram.vue";
@@ -10,6 +12,7 @@ import "./getting-started/style.css";
 
 export default {
   extends: DefaultTheme,
+  Layout: () => h(DefaultTheme.Layout, null, { "doc-before": () => h(VersionNotice) }),
   enhanceApp({ app }) {
     app.component("PipelineDiagram", PipelineDiagram);
     app.component("JobWalkthrough", JobWalkthrough);

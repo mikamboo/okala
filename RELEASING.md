@@ -36,7 +36,7 @@ On `main`, CI runs every check again, then creates the tag, the [GitHub release]
 
 ## Approve it on npm
 
-Once the GitHub release is out, the job **Stage on npm** sends the package to npm. Nobody can install it yet: it waits for a person with two-factor authentication (decision 046).
+Once the GitHub release is out, the job **Stage on npm** sends the package to npm. Nobody can install it yet: it waits for a person with two-factor authentication (decision 046). Do not leave it waiting: the docs site already shows this version as the latest (decision 047).
 
 1. On [npmjs.com](https://www.npmjs.com/package/okala), open **Staged Packages** and look at the version. Or, in a terminal, with npm 11.15.0 or later:
 
