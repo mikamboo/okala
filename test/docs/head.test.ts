@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { icons, shareTags, SITE_URL } from "../../docs/.vitepress/head.js";
 
@@ -30,5 +30,19 @@ describe("page head of the docs site", () => {
     const image = tag(file, "og:image") ?? "";
     expect(image.startsWith(`${SITE_URL}/`)).toBe(true);
     expect(publicFile(image.slice(SITE_URL.length))).toBe(true);
+  });
+});
+
+describe("address of the docs site", () => {
+  const root = new URL("../../", import.meta.url);
+  const text = (file: string): string => readFileSync(new URL(file, root), "utf8");
+
+  it("is the one npm shows", () => {
+    expect((JSON.parse(text("package.json")) as { homepage: string }).homepage).toBe(SITE_URL);
+  });
+
+  it.each(["README.md", "docs/README.md", "docs/fr/README.md"])("is the only one %s links to", (file) => {
+    const links = [...text(file).matchAll(/\]\((https:\/\/[a-z-]+\.vercel\.app)/g)].map(([, link]) => link);
+    expect(new Set(links)).toEqual(new Set([SITE_URL]));
   });
 });

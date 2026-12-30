@@ -1,7 +1,7 @@
 import type { HeadConfig } from "vitepress";
 
 /** Where the site is published: link previews need absolute addresses. */
-export const SITE_URL = "https://okala-docs.vercel.app";
+export const SITE_URL = "https://okala-sdlc.vercel.app";
 
 /** Icons, the same on every page. The files are in docs/public/. */
 export const icons: HeadConfig[] = [

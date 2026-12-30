@@ -6,6 +6,9 @@ Every pull request that changes behaviour (`src/`, `agents/`, `templates/`, `INS
 
 ## [Unreleased]
 
+### Changed
+- **The documentation has a new address:** [okala-sdlc.vercel.app](https://okala-sdlc.vercel.app).
+
 ## [0.3.0] - 2026-12-29
 
 okala is easier to follow, in the terminal and in the browser.
