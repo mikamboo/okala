@@ -4,6 +4,7 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 
 | # | Date | Decision | Status |
 |---|---|---|---|
+| 047 | 2026-12-30 | The docs site shows the current version, and says when it may be ahead of it | Accepted |
 | 046 | 2026-12-29 | CI stages each version on npm without a token; a person approves it | Accepted, supersedes 043 in part |
 | 045 | 2026-12-29 | The docs site is open to everyone, with the public repository | Accepted, supersedes 027 |
 | 044 | 2026-12-28 | In a terminal, `okala install` guides a person to a ready machine, from their own account | Accepted |
@@ -52,6 +53,12 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 | 001 | 2026-11-29 | Labels and commands follow Kubernetes/Prow conventions | Accepted |
 
 ---
+
+### 047 · The docs site shows the current version
+- **Decision:** every page of the docs site shows the version of `package.json` in a menu, with links to its notes, to all releases and to the changelog. While **Unreleased** has entries in `CHANGELOG.md`, a notice says that the pages may describe later changes. The site is still published at each merge to `main` (045).
+- **Why:** a reader could not tell what the current version is, nor that a page could describe something not released yet. Both are read when the site is built, so a release needs no extra step.
+- **Why not a site built from the latest release, with a second one for `main`:** a fix to a page would wait for the next release, or need its own route. Why not an archive of past versions: before 1.0.0, people are expected to follow the latest one.
+- **Cost:** the notice does not say which sentences are ahead. The number changes when the release pull request is merged, so the site is ahead of npm until a person approves the version there (046).
 
 ### 046 · npm: CI stages, a person approves
 - **Decision:** after the GitHub release, a CI job sends the package to npm with `npm stage publish`. It stays invisible to users until a person approves it with two-factor authentication. This replaces the publication by hand of 043, which was only needed for the first version. Asked for by the owner on 2026-12-29.
