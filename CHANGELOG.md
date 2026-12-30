@@ -6,6 +6,9 @@ Every pull request that changes behaviour (`src/`, `agents/`, `templates/`, `INS
 
 ## [Unreleased]
 
+### Added
+- **The current version on the docs site:** a menu shows it on every page, with its release notes and all the releases. A notice says when the docs may be ahead of it (decision 047).
+
 ## [0.3.0] - 2026-12-29
 
 okala is easier to follow, in the terminal and in the browser.
