@@ -1,5 +1,11 @@
 # okala
 
+[![CI](https://img.shields.io/github/actions/workflow/status/mikamboo/okala/ci.yml?branch=main&label=CI)](https://github.com/mikamboo/okala/actions/workflows/ci.yml?query=branch%3Amain)
+[![npm version](https://img.shields.io/npm/v/okala)](https://www.npmjs.com/package/okala)
+[![Node version](https://img.shields.io/node/v/okala)](https://www.npmjs.com/package/okala)
+[![License: MIT](https://img.shields.io/npm/l/okala)](https://github.com/mikamboo/okala/blob/main/LICENSE)
+[![Documentation](https://img.shields.io/badge/docs-okala--docs.vercel.app-blue)](https://okala-docs.vercel.app)
+
 **Agentic SDLC factory.** You write intentions as GitHub issues. okala turns each one into a merged pull request: an intake agent judges and scopes it, a spec writer and an architect plan it, a builder implements it test-first, reviewers check it, and an approver merges what it is sure of. You get the rest, with a precise question.
 
 > Status: early development (v0.x). For sandbox repositories only. See the roadmap below.
