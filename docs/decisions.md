@@ -55,7 +55,7 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 ---
 
 ### 047 · The docs site shows the current version
-- **Decision:** every page of the docs site shows the version of `package.json` in a menu, with links to its notes and to all releases. While **Unreleased** has entries in `CHANGELOG.md`, a notice says that the pages may describe later changes. The site is still published at each merge to `main` (045).
+- **Decision:** every page of the docs site shows the version of `package.json` in a menu, with links to its notes, to all releases and to the changelog. While **Unreleased** has entries in `CHANGELOG.md`, a notice says that the pages may describe later changes. The site is still published at each merge to `main` (045).
 - **Why:** a reader could not tell what the current version is, nor that a page could describe something not released yet. Both are read when the site is built, so a release needs no extra step.
 - **Why not a site built from the latest release, with a second one for `main`:** a fix to a page would wait for the next release, or need its own route. Why not an archive of past versions: before 1.0.0, people are expected to follow the latest one.
 - **Cost:** the notice does not say which sentences are ahead. The number changes when the release pull request is merged, so the site is ahead of npm until a person approves the version there (046).

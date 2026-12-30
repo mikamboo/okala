@@ -12,12 +12,13 @@ describe("version menu of the docs site", () => {
   it.each([
     ["en", "Latest: 1.2.3", "What's new in 1.2.3", "All releases"],
     ["fr", "Version 1.2.3", "Nouveautés de la 1.2.3", "Toutes les versions"],
-  ] as const)("names the version in %s, and links to its notes and to all releases", (lang, text, notes, all) => {
+  ] as const)("names the version in %s, and links to its notes, all releases and the changelog", (lang, text, notes, all) => {
     expect(versionMenu("1.2.3", lang)).toEqual({
       text,
       items: [
         { text: notes, link: "https://github.com/mikamboo/okala/releases/tag/v1.2.3" },
         { text: all, link: "https://github.com/mikamboo/okala/releases" },
+        { text: "Changelog", link: "https://github.com/mikamboo/okala/blob/main/CHANGELOG.md" },
       ],
     });
   });
