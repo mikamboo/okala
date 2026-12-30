@@ -46,7 +46,7 @@ On Linux and WSL, the [three OS users](os-users.md) and the [administration comm
 
 ## Reading these docs
 
-They are published at [okala-docs.vercel.app](https://okala-docs.vercel.app), open to everyone and rebuilt on every merge to `main`. Locally: `pnpm docs:dev`. Every page of the guide also exists [in French](fr/README.md).
+They are published at [okala-sdlc.vercel.app](https://okala-sdlc.vercel.app), open to everyone and rebuilt on every merge to `main`. Locally: `pnpm docs:dev`. Every page of the guide also exists [in French](fr/README.md).
 
 ## Keeping these docs current
 

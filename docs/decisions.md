@@ -4,6 +4,7 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 
 | # | Date | Decision | Status |
 |---|---|---|---|
+| 048 | 2026-12-30 | The docs site moves to `okala-sdlc.vercel.app`; the old address redirects to it | Accepted |
 | 047 | 2026-12-30 | The docs site shows the current version, and says when it may be ahead of it | Accepted |
 | 046 | 2026-12-29 | CI stages each version on npm without a token; a person approves it | Accepted, supersedes 043 in part |
 | 045 | 2026-12-29 | The docs site is open to everyone, with the public repository | Accepted, supersedes 027 |
@@ -53,6 +54,11 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 | 001 | 2026-11-29 | Labels and commands follow Kubernetes/Prow conventions | Accepted |
 
 ---
+
+### 048 · The docs site at okala-sdlc.vercel.app
+- **Decision:** the docs site is published at `okala-sdlc.vercel.app` instead of `okala-docs.vercel.app`. "Okala SDLC" names the docs site only, for now: the product, the npm package and the command stay `okala`.
+- **Why:** the address says what okala is, a factory for the software development life cycle, and not only that it has docs.
+- **Cost:** the old address must stay in the Vercel project and redirect to the new one, because the npm page of 0.3.0 and links already shared point to it. The redirect is a project setting, not code.
 
 ### 047 · The docs site shows the current version
 - **Decision:** every page of the docs site shows the version of `package.json` in a menu, with links to its notes, to all releases and to the changelog. While **Unreleased** has entries in `CHANGELOG.md`, a notice says that the pages may describe later changes. The site is still published at each merge to `main` (045).

@@ -46,7 +46,7 @@ Sur Linux et WSL, les [trois utilisateurs système](os-users.md) et les [command
 
 ## Lire cette documentation {#reading-these-docs}
 
-Elle est publiée sur [okala-docs.vercel.app](https://okala-docs.vercel.app), ouverte à tous et reconstruite à chaque fusion sur `main`. En local : `pnpm docs:dev`. Chaque page du guide existe aussi [en anglais](../README.md).
+Elle est publiée sur [okala-sdlc.vercel.app](https://okala-sdlc.vercel.app), ouverte à tous et reconstruite à chaque fusion sur `main`. En local : `pnpm docs:dev`. Chaque page du guide existe aussi [en anglais](../README.md).
 
 ## Tenir cette documentation à jour {#keeping-these-docs-current}
 

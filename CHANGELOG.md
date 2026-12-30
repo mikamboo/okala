@@ -9,6 +9,9 @@ Every pull request that changes behaviour (`src/`, `agents/`, `templates/`, `INS
 ### Added
 - **The current version on the docs site:** a menu shows it on every page, with its release notes, all the releases and the changelog. A notice says when the docs may be ahead of it (decision 047).
 
+### Changed
+- **The documentation has a new address:** [okala-sdlc.vercel.app](https://okala-sdlc.vercel.app).
+
 ## [0.3.0] - 2026-12-29
 
 okala is easier to follow, in the terminal and in the browser.
