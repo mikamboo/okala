@@ -20,6 +20,18 @@ Tu travailles sur GitHub, avec des issues et des commentaires comme `/approve`. 
 
 Pour en savoir plus : [Concepts](concepts.md) et [Quel utilisateur système exécute okala](os-users.md).
 
+## Avec Claude Code {#with-claude-code}
+
+Claude Code peut préparer le projet à ta place. Ouvre-le à la racine de ton projet et colle :
+
+```text
+Install okala in this project by following https://github.com/mikamboo/okala/blob/main/INSTALL.md
+```
+
+Il ouvre une pull request avec les fichiers de l'étape 3, que tu relis et fusionnes. Il ne lance jamais `sudo` et ne voit jamais de token : il te donne donc ensuite les commandes qui préparent la machine. Continue à l'étape 4 une fois qu'elles sont faites.
+
+Pour tout faire toi-même, suis les étapes ci-dessous.
+
 ## Étape 1 : installer okala {#step-1-install-okala}
 
 Avec ton compte, et **sans `sudo`** :

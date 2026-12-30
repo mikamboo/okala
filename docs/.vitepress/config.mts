@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { defineConfigWithTheme, type DefaultTheme, type LocaleSpecificConfig } from "vitepress";
+import { skipCommentsOnCopy } from "./code.js";
 import { icons, shareTags } from "./head.js";
 import { versionMenu, versionNotice, type SiteTheme } from "./version.js";
 
@@ -143,6 +144,10 @@ export default defineConfigWithTheme<SiteTheme>({
   rewrites: { "README.md": "index.md", "fr/README.md": "fr/index.md" },
   // Only links leaving the site, which VitePress cannot check, are allowed to dangle.
   ignoreDeadLinks: [/^https?:\/\//],
+  markdown: { codeTransformers: [skipCommentsOnCopy] },
+  // The home page has no outline, so its hero gets the width. Set here and not
+  // in the page: GitHub would show the frontmatter as a table.
+  transformPageData: (page) => (/^(fr\/)?index\.md$/.test(page.relativePath) ? { frontmatter: { ...page.frontmatter, aside: false } } : undefined),
   head: icons,
   transformHead: ({ pageData, title, description }) => shareTags({ file: pageData.relativePath, title, description }),
   locales: {

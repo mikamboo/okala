@@ -1,12 +1,16 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import { useData } from "vitepress";
 import type { SiteTheme } from "../version.js";
 
-const { theme } = useData<SiteTheme>();
+/** The home page opens with its hero, so the notice goes to its end. */
+const props = defineProps<{ home?: boolean }>();
+const { theme, page } = useData<SiteTheme>();
+const here = computed(() => /^(fr\/)?index\.md$/.test(page.value.relativePath) === props.home);
 </script>
 
 <template>
-  <p v-if="theme.versionNotice" class="version-notice">
+  <p v-if="theme.versionNotice && here" class="version-notice">
     {{ theme.versionNotice.text }}
     <a :href="theme.versionNotice.link" target="_blank" rel="noreferrer">{{ theme.versionNotice.linkText }}</a>
   </p>

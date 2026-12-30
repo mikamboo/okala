@@ -1,11 +1,28 @@
-# Documentation d'okala
+<div class="start-hero">
+
+# Okala SDLC
+
+Des issues GitHub en entrée, des pull requests fusionnées en sortie.
+
+```bash
+npx okala install                  # 1. prépare la machine
+cd ~/your-project && okala init    # 2. prépare le projet
+okala run                          # 3. transforme les issues en pull requests
+okala watch --web                  # 4. suis les agents en direct, dans ton navigateur
+```
+
+</div>
+
+Lance les commandes une par une, sans `sudo`, sur Linux ou WSL. Entre la 2 et la 3, pousse sur ta branche de base les fichiers écrits par `okala init`, et pose le label `okala` sur une issue. Lance la 4 dans un second terminal, pendant que la 3 travaille.
+
+La [prise en main](getting-started.md) explique chaque étape. Tu préfères laisser Claude Code préparer le projet ? [Donne-lui ce prompt](getting-started.md#with-claude-code).
+
+> okala est au début de son développement (v0.x). Chaque page indique si une fonction est **disponible** ou **prévue**. Utilisable aujourd'hui, sur un dépôt bac à sable : l'installation, le spine et les agents (commence par le [tutoriel de prise en main](getting-started.md)). La suite est dans la [feuille de route](roadmap.md).
 
 <video controls preload="none" poster="/video/okala-fr-poster.jpg" width="1600" height="900" aria-label="Présentation d'okala en 1 minute 47">
   <source src="/video/okala-fr.mp4" type="video/mp4">
   <track kind="captions" src="/video/okala-fr.vtt" srclang="fr" label="Français">
 </video>
-
-> okala est au début de son développement (v0.x). Chaque page indique si une fonction est **disponible** ou **prévue**. Utilisable aujourd'hui, sur un dépôt bac à sable : l'installation, le spine et les agents (commence par le [tutoriel de prise en main](getting-started.md)). La suite est dans la [feuille de route](roadmap.md).
 
 | Page | Ce qu'elle explique |
 |---|---|
@@ -23,26 +40,6 @@
 | [Partir d'un WSL neuf](wsl.md) | D'une machine Windows vide à un `okala doctor` au vert, dans une distribution dédiée |
 | [Cycle de vie d'un job](job-lifecycle.md) | Schéma interactif des étapes, des commandes qui en font sortir et des portes |
 | [Modèle de sécurité](security.md) | Frontières de confiance, tokens, injection de prompt, ce qu'okala ne fera jamais |
-
-## Démarrage rapide {#quick-start}
-
-1. Dans Claude Code, à la racine de ton projet :
-   > Install okala in this project by following https://github.com/mikamboo/okala/blob/main/INSTALL.md
-2. Relis et fusionne la PR d'installation que l'agent ouvre.
-3. Fais les étapes manuelles qu'elle liste : créer un token GitHub à permissions fines, `sudo okala install`, `sudo okala auth github`, `sudo okala auth claude`.
-4. Lance `sudo okala doctor`, puis un premier `okala run` sous tes yeux, puis `sudo okala schedule`.
-5. Pose le label `okala` sur une issue. Regarde-la devenir une pull request.
-
-## Disponible aujourd'hui {#available-today}
-
-```bash
-npx okala install                                              # prépare la machine : Linux et WSL
-npx okala config validate <your project>/.okala/config.yml
-```
-
-Sur Linux et WSL, les [trois utilisateurs système](os-users.md) et les [commandes d'administration](commands.md#administration-install-auth-labels-doctor) sont aussi disponibles, ainsi que [`okala run`, `watch`, `status`, `chat` et `schedule`](commands.md#run-okala-run-watch-status-chat-schedule). [`okala watch`](commands.md#follow-a-run-okala-watch) montre un passage en direct, dans un terminal ou sur une page locale. [`okala init`](commands.md#prepare-a-project-okala-init) prépare un projet sur n'importe quel système.
-
-`okala config validate` affiche la configuration résolue (valeurs par défaut comprises), ou sort avec le code 2 et un message qui nomme la clé fautive.
 
 ## Lire cette documentation {#reading-these-docs}
 

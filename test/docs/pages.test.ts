@@ -53,6 +53,12 @@ describe("pages of the docs", () => {
     expect(pagesIn("fr/")).toEqual(pagesIn("."));
   });
 
+  it("starts okala with the same commands in the README and on the home page", () => {
+    const [start] = code("README.md");
+    expect(start).toContain("npx okala install\n");
+    expect(code("../README.md")).toContain(start);
+  });
+
   describe.each(pagesIn(".").filter((page) => !ENGLISH_ONLY.includes(page)))("docs/fr/%s follows the English page", (page) => {
     it("has the same sections, with the same ids", () => {
       expect(sections(`fr/${page}`)).toEqual(sections(page));
