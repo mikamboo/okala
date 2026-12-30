@@ -23,7 +23,7 @@ Goal: an issue labeled `okala` on `okala-sandbox` goes to a merged PR without he
 | M2 | Manual test of the spine on `okala-sandbox` | ✅ |
 | 6 | Operations CLI: `init`, `auth`, `install`, `doctor`, `run`, `schedule`, `status`, `chat`. In four parts: token boundary ✅, accounts ✅ (`install`, `auth`, `doctor`), project ✅ (`init`, `labels`), execution ✅ (`run`, `schedule`, `status`, `chat`), then `passwordless` ✅ | ✅ |
 | 7 | Agents. In four parts: what the spine gives them ✅ (full text at G1/G2, diff, agents to launch, merge message), the 8 agents launched one by one by `okala run` ✅, `INSTALL.md` and a first real job on `okala-sandbox` ✅ (2026-12-27: issue to merge in 5 minutes, one round, $0.67), live view ✅ (`okala watch`, which replaces the dashboard: journal of the run ✅, terminal ✅, local page ✅; tried on WSL) | ✅ |
-| 8 | End-to-end on `okala-sandbox`, [release management](#release-management), release `v0.1.0` | 💤 |
+| 8 | End-to-end on `okala-sandbox` ✅, [release management](#release-management) 🚧, release `v0.1.0` ✅ | 🚧 |
 
 ### Release management 🚧 {#release-management}
 
