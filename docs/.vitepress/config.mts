@@ -15,7 +15,7 @@ const { version } = JSON.parse(read("package.json")) as { version: string };
 const changelog = read("CHANGELOG.md");
 
 const en: LocaleSpecificConfig<SiteTheme> = {
-  description: "Agentic SDLC factory: GitHub issues in, merged pull requests out.",
+  description: "You write the intent, the factory does the rest.",
   themeConfig: {
     nav: [
       { text: "Guide", link: "/concepts" },
@@ -61,7 +61,7 @@ const en: LocaleSpecificConfig<SiteTheme> = {
 };
 
 const fr: LocaleSpecificConfig<SiteTheme> = {
-  description: "Usine à logiciel pilotée par des agents : des issues GitHub en entrée, des pull requests fusionnées en sortie.",
+  description: "Tu écris l'intention, l'usine fait le reste.",
   themeConfig: {
     nav: [
       { text: "Guide", link: "/fr/concepts" },
