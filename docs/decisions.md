@@ -4,6 +4,7 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 
 | # | Date | Decision | Status |
 |---|---|---|---|
+| 053 | 2026-12-31 | VitePress runs on Vite 6.4.6, outside the range it asks for, until a stable VitePress asks for a fixed Vite | Accepted |
 | 048 | 2026-12-30 | The docs site moves to `okala-sdlc.vercel.app`; the old address redirects to it | Accepted |
 | 047 | 2026-12-30 | The docs site shows the current version, and says when it may be ahead of it | Accepted |
 | 046 | 2026-12-29 | CI stages each version on npm without a token; a person approves it | Accepted, supersedes 043 in part |
@@ -54,6 +55,13 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 | 001 | 2026-11-29 | Labels and commands follow Kubernetes/Prow conventions | Accepted |
 
 ---
+
+### 053 · A fixed Vite for the docs site
+- **Decision:** an override in `pnpm-workspace.yaml` gives VitePress 1.6.4 Vite 6.4.6 instead of Vite 5. It applies to VitePress only: Vitest keeps its own Vite.
+- **Why:** Vite 5 has no fixed version for a critical advisory (GHSA-p4f5-76q4-ffq7) and a high one (GHSA-587h-7wmj-h5pm), and the latest stable VitePress asks for `^5.4.14`. The published site is static files, so the risk was for a person who works on the docs.
+- **Why not VitePress 2:** it is still an alpha.
+- **Cost:** VitePress does not test this pair. `pnpm docs:dev` prints a warning about `/@localSearchIndex`; the search works.
+- **Revisit:** when a stable VitePress asks for a fixed Vite, remove the override.
 
 ### 048 · The docs site at okala-sdlc.vercel.app
 - **Decision:** the docs site is published at `okala-sdlc.vercel.app` instead of `okala-docs.vercel.app`. "Okala SDLC" names the docs site only, for now: the product, the npm package and the command stay `okala`.
