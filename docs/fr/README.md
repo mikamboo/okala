@@ -2,7 +2,7 @@
 
 # Okala SDLC
 
-Des issues GitHub en entrée, des pull requests fusionnées en sortie.
+Tu écris l'intention, l'usine fait le reste.
 
 <video controls preload="none" poster="/video/okala-fr-poster.jpg" width="1600" height="900" aria-label="Présentation d'okala en 1 minute 47">
   <source src="/video/okala-fr.mp4" type="video/mp4">

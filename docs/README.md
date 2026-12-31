@@ -2,7 +2,7 @@
 
 # Okala SDLC
 
-GitHub issues in, merged pull requests out.
+You write the intent, the factory does the rest.
 
 <video controls preload="none" poster="/video/okala-en-poster.jpg" width="1600" height="900" aria-label="okala presented in 1 minute 45">
   <source src="/video/okala-en.mp4" type="video/mp4">

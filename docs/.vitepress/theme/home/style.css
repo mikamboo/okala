@@ -18,7 +18,7 @@
 .vp-doc .start-hero h1 + p {
   margin: 16px 0 24px;
   color: var(--vp-c-text-2);
-  font-size: clamp(20px, 3vw, 26px);
+  font-size: clamp(17px, 2vw, 20px);
   line-height: 1.35;
 }
 
