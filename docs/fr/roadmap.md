@@ -8,9 +8,9 @@ Légende : ✅ fait · 🚧 en cours · ⏳ ensuite · 💤 plus tard
 
 Prouver que `claude -p` sans interface + des sous-agents en arrière-plan + le spine par sudo fonctionnent, avec un abonnement Claude. **GO le 2026-12-08, 9 critères sur 9** ([rapport](https://github.com/mikamboo/okala/blob/main/spike/REPORT.md)).
 
-## Phase 1 : v0.1.0, le prototype 🚧 {#phase-1-v0-1-0-the-prototype}
+## Phase 1 : v0.1.0, le prototype ✅ {#phase-1-v0-1-0-the-prototype}
 
-Objectif : une issue avec le label `okala` sur `okala-sandbox` va jusqu'à une PR fusionnée sans aide ; une feature à risque élevé s'arrête à G1 et G2.
+Objectif : une issue avec le label `okala` sur `okala-sandbox` va jusqu'à une PR fusionnée sans aide ; une feature à risque élevé s'arrête à G1 et G2. **Atteint le 2026-12-28.** Au 2026-12-29, okala y avait fusionné 11 jobs : 10 à risque faible sans approbation (8 en un seul tour, et un après qu'okala a demandé une précision qui manquait dans l'issue), et un [à risque élevé](https://github.com/mikamboo/okala-sandbox/issues/25) qui s'est arrêté à G1 et G2 pour une approbation. Ce sont de petits changements dans un projet témoin : ils ne remplacent pas les évaluations de la [phase 3](#phase-3-evals-models-and-harnesses).
 
 | Lot | Périmètre | État |
 |---|---|---|
@@ -23,9 +23,9 @@ Objectif : une issue avec le label `okala` sur `okala-sandbox` va jusqu'à une P
 | M2 | Test manuel du spine sur `okala-sandbox` | ✅ |
 | 6 | CLI d'exploitation : `init`, `auth`, `install`, `doctor`, `run`, `schedule`, `status`, `chat`. En quatre parties : frontière du token ✅, comptes ✅ (`install`, `auth`, `doctor`), projet ✅ (`init`, `labels`), exécution ✅ (`run`, `schedule`, `status`, `chat`), puis `passwordless` ✅ | ✅ |
 | 7 | Agents. En quatre parties : ce que le spine leur donne ✅ (texte complet à G1/G2, diff, agents à lancer, message de fusion), les 8 agents lancés un par un par `okala run` ✅, `INSTALL.md` et un premier vrai job sur `okala-sandbox` ✅ (2026-12-27 : de l'issue à la fusion en 5 minutes, un tour, 0,67 $), vue en direct ✅ (`okala watch`, qui remplace le tableau de bord : journal du passage ✅, terminal ✅, page locale ✅ ; essayé sur WSL) | ✅ |
-| 8 | De bout en bout sur `okala-sandbox` ✅, [gestion des versions](#release-management) 🚧, publication de `v0.1.0` ✅ | 🚧 |
+| 8 | De bout en bout sur `okala-sandbox` ✅, [gestion des versions](#release-management) ✅, publication de `v0.1.0` ✅ | ✅ |
 
-### Gestion des versions 🚧 {#release-management}
+### Gestion des versions ✅ {#release-management}
 
 Objectif : que les utilisateurs prennent chaque nouvelle version sans difficulté. Elle arrive avant `v0.1.0` ou avec elle.
 
@@ -37,7 +37,7 @@ Objectif : que les utilisateurs prennent chaque nouvelle version sans difficult�
 | Publication | Fusionner la pull request de version la publie : vérifications, tag, version GitHub avec ses notes et une archive ([comment](https://github.com/mikamboo/okala/blob/main/RELEASING.md), décision 038). La CI la dépose ensuite sur npm, où une personne l'approuve ✅ (décision 046) | ✅ |
 | Recevoir une version | Les utilisateurs installent un tag ; `okala upgrade` prend le suivant ou revient en arrière, et `doctor` signale quand une version plus récente existe (décision 040) | ✅ |
 | Installer | `okala install` remplace `setup-users` ✅ (décision 042) ; un seul fichier à installer, sans clone ni compilation ✅ (décision 043) ; une seule commande, du téléchargement à une machine prête ✅ (décision 044) ; sur npm depuis la `v0.2.0` : `npx okala install` ✅ | ✅ |
-| Compatibilité | Les jobs en cours et les configurations de la version précédente sont testés avec la nouvelle ; une clé retirée est annoncée une version avant. Les jobs portent un format et un job illisible n'arrête plus les autres ✅ (décision 037) ; l'avertissement pour une clé retirée viendra avec le premier retrait | 🚧 |
+| Compatibilité | Les jobs en cours et les configurations de la version précédente sont testés avec la nouvelle ; une clé retirée est annoncée une version avant. Les jobs portent un format et un job illisible n'arrête plus les autres ✅ (décision 037) ; l'avertissement pour une clé retirée est une [règle des versions](https://github.com/mikamboo/okala/blob/main/RELEASING.md#remove-a-config-key), pour le premier retrait | ✅ |
 
 ## Phase 2 : installation Docker ⏳ {#phase-2-docker-install}
 

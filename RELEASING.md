@@ -11,6 +11,15 @@ okala is before 1.0.0:
 
 A number is never used twice, even in another repository that takes the name okala.
 
+## Remove a config key
+
+okala refuses a key it does not know, so removing one stops the projects that still use it. Do it over two minor versions:
+
+1. **Announce it:** the key still works, okala warns when a config uses it, and the notes say what replaces it. The first removal has to add that warning: it does not exist yet.
+2. **Remove it** in the next minor version, and say so under `### What to do`.
+
+The same goes for a value of a key, unless okala already refused to run with it.
+
 ## Prepare it
 
 1. For a minor version, add `test/compat/<version>/`: copy the folder of the previous version, then bring its config and its jobs to what the new version writes. Remove the folders older than the previous minor version, with the code that read them.
