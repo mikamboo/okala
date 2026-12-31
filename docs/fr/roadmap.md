@@ -23,7 +23,7 @@ Objectif : une issue avec le label `okala` sur `okala-sandbox` va jusqu'à une P
 | M2 | Test manuel du spine sur `okala-sandbox` | ✅ |
 | 6 | CLI d'exploitation : `init`, `auth`, `install`, `doctor`, `run`, `schedule`, `status`, `chat`. En quatre parties : frontière du token ✅, comptes ✅ (`install`, `auth`, `doctor`), projet ✅ (`init`, `labels`), exécution ✅ (`run`, `schedule`, `status`, `chat`), puis `passwordless` ✅ | ✅ |
 | 7 | Agents. En quatre parties : ce que le spine leur donne ✅ (texte complet à G1/G2, diff, agents à lancer, message de fusion), les 8 agents lancés un par un par `okala run` ✅, `INSTALL.md` et un premier vrai job sur `okala-sandbox` ✅ (2026-12-27 : de l'issue à la fusion en 5 minutes, un tour, 0,67 $), vue en direct ✅ (`okala watch`, qui remplace le tableau de bord : journal du passage ✅, terminal ✅, page locale ✅ ; essayé sur WSL) | ✅ |
-| 8 | De bout en bout sur `okala-sandbox`, [gestion des versions](#release-management), publication de `v0.1.0` | 💤 |
+| 8 | De bout en bout sur `okala-sandbox` ✅, [gestion des versions](#release-management) 🚧, publication de `v0.1.0` ✅ | 🚧 |
 
 ### Gestion des versions 🚧 {#release-management}
 

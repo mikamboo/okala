@@ -1,0 +1,102 @@
+/* Narrow enough for the video to leave the first commands in view on a laptop. */
+.home .VPDoc .content-container {
+  max-width: 800px;
+}
+
+/* The top of the home page: title, tagline, video, and the commands that start okala in a terminal window. */
+.start-hero {
+  padding: 0 0 8px;
+}
+
+.vp-doc .start-hero h1 {
+  font-size: clamp(48px, 9vw, 72px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.vp-doc .start-hero h1 + p {
+  margin: 16px 0 24px;
+  color: var(--vp-c-text-2);
+  font-size: clamp(17px, 2vw, 20px);
+  line-height: 1.35;
+}
+
+.vp-doc .start-hero h2 {
+  margin: 32px 0 16px;
+  padding: 0;
+  border: 0;
+}
+
+/* The terminal has the dark green of the logo in both themes. */
+.vp-doc .start-hero div[class*="language-"] {
+  margin: 0 0 24px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #0a2f2a;
+  box-shadow: 0 24px 48px -24px rgb(10 47 42 / 55%);
+}
+
+.dark .vp-doc .start-hero div[class*="language-"] {
+  box-shadow: 0 0 0 1px rgb(108 229 179 / 22%);
+}
+
+/* Title bar, with three window buttons. */
+.vp-doc .start-hero div[class*="language-"]::before {
+  content: "";
+  display: block;
+  height: 40px;
+  background:
+    radial-gradient(circle at 24px 50%, #6ce5b3 5px, transparent 5.5px),
+    radial-gradient(circle at 44px 50%, rgb(108 229 179 / 50%) 5px, transparent 5.5px),
+    radial-gradient(circle at 64px 50%, rgb(108 229 179 / 25%) 5px, transparent 5.5px),
+    #10231f;
+}
+
+.vp-doc .start-hero [class*="language-"] pre {
+  padding: 24px 0;
+}
+
+.vp-doc .start-hero [class*="language-"] code {
+  padding: 0 24px;
+  font-size: 16px;
+  line-height: 2;
+}
+
+.vp-doc .start-hero .vp-code span {
+  color: #fdf9ef;
+}
+
+.vp-doc .start-hero .vp-code .vp-copy-ignore {
+  color: #6ce5b3;
+}
+
+.vp-doc .start-hero span.lang {
+  display: none;
+}
+
+/* The copy button is in the title bar, where it never covers a command. */
+.vp-doc .start-hero [class*="language-"] > button.copy {
+  top: 0;
+  right: 8px;
+  border-color: transparent;
+  background-color: transparent;
+  opacity: 1;
+  filter: none;
+}
+
+.vp-doc .start-hero [class*="language-"] > button.copy:focus-visible {
+  outline: 2px solid #6ce5b3;
+  outline-offset: -4px;
+}
+
+@media (max-width: 639px) {
+  .vp-doc .start-hero div[class*="language-"] {
+    margin: 0 0 24px;
+    border-radius: 12px;
+  }
+
+  .vp-doc .start-hero [class*="language-"] code {
+    font-size: 14px;
+  }
+}

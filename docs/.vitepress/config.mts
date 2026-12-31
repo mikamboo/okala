@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { defineConfigWithTheme, type DefaultTheme, type LocaleSpecificConfig } from "vitepress";
+import { skipCommentsOnCopy } from "./code.js";
 import { icons, shareTags } from "./head.js";
 import { versionMenu, versionNotice, type SiteTheme } from "./version.js";
 
@@ -14,7 +15,7 @@ const { version } = JSON.parse(read("package.json")) as { version: string };
 const changelog = read("CHANGELOG.md");
 
 const en: LocaleSpecificConfig<SiteTheme> = {
-  description: "Agentic SDLC factory: GitHub issues in, merged pull requests out.",
+  description: "You write the intent, the factory does the rest.",
   themeConfig: {
     nav: [
       { text: "Guide", link: "/concepts" },
@@ -60,7 +61,7 @@ const en: LocaleSpecificConfig<SiteTheme> = {
 };
 
 const fr: LocaleSpecificConfig<SiteTheme> = {
-  description: "Usine à logiciel pilotée par des agents : des issues GitHub en entrée, des pull requests fusionnées en sortie.",
+  description: "Tu écris l'intention, l'usine fait le reste.",
   themeConfig: {
     nav: [
       { text: "Guide", link: "/fr/concepts" },
@@ -143,6 +144,14 @@ export default defineConfigWithTheme<SiteTheme>({
   rewrites: { "README.md": "index.md", "fr/README.md": "fr/index.md" },
   // Only links leaving the site, which VitePress cannot check, are allowed to dangle.
   ignoreDeadLinks: [/^https?:\/\//],
+  markdown: { codeTransformers: [skipCommentsOnCopy] },
+  // The home page has no outline, its own class for the hero, and leads to the
+  // tutorial. Set here and not in the page: GitHub would show the frontmatter as a table.
+  transformPageData: (page) => {
+    if (!/^(fr\/)?index\.md$/.test(page.relativePath)) return undefined;
+    const next = page.relativePath.startsWith("fr/") ? { text: "Prise en main", link: "/fr/getting-started" } : { text: "Getting started", link: "/getting-started" };
+    return { frontmatter: { ...page.frontmatter, aside: false, pageClass: "home", next } };
+  },
   head: icons,
   transformHead: ({ pageData, title, description }) => shareTags({ file: pageData.relativePath, title, description }),
   locales: {

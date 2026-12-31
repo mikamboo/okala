@@ -20,6 +20,18 @@ You work on GitHub, with issues and comments such as `/approve`. The terminal is
 
 More in [Concepts](concepts.md) and [Which OS user runs okala](os-users.md).
 
+## With Claude Code
+
+Claude Code can prepare the project for you. Open it at the root of your project and paste:
+
+```text
+Install okala in this project by following https://github.com/mikamboo/okala/blob/main/INSTALL.md
+```
+
+It opens a pull request with the files of step 3, for you to read and merge. It never runs `sudo` and never sees a token, so it then gives you the commands that prepare the machine. Go on from step 4 once they are done.
+
+To do it all yourself, follow the steps below.
+
 ## Step 1: install okala
 
 As yourself, and **without `sudo`**:

@@ -10,6 +10,19 @@
 
 > Status: early development (v0.x). For sandbox repositories only. See the roadmap below.
 
+## Quick start
+
+```bash
+npx okala install                  # 1. prepare the machine
+cd ~/your-project && okala init    # 2. prepare the project
+okala run                          # 3. turn issues into pull requests
+okala watch --web                  # 4. follow the agents live, in your browser
+```
+
+Run the commands one at a time, without `sudo`, on Linux or WSL. Between 2 and 3, push the files `okala init` wrote to your base branch, and label an issue `okala`. Start 4 in a second terminal, while 3 works.
+
+[Getting started](docs/getting-started.md) explains every step, and a [short video](https://okala-sdlc.vercel.app) shows okala at work. Prefer to let Claude Code prepare the project? [Give it this prompt](docs/getting-started.md#with-claude-code).
+
 ## How it works
 
 ![okala architecture](docs/architecture.svg)
@@ -28,16 +41,6 @@ Details: [architecture](docs/architecture.md).
 ## Documentation
 
 Read it in [docs/](docs/README.md), or on the [docs site](https://okala-sdlc.vercel.app): concepts, configuration, commands, agent output contract, security model.
-
-## Install
-
-In Claude Code, at the root of your project:
-
-> Install okala in this project by following https://github.com/mikamboo/okala/blob/main/INSTALL.md
-
-The agent prepares a pull request, then gives you the commands that need `sudo` or a token. You can also follow [INSTALL.md](INSTALL.md) yourself.
-
-To prepare the machine on its own, on Linux or WSL: `npx okala install`, without `sudo`. [Getting started](docs/getting-started.md) explains each step.
 
 ## Roadmap and changes
 
