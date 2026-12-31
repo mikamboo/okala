@@ -4,6 +4,11 @@
 
 GitHub issues in, merged pull requests out.
 
+<video controls preload="none" poster="/video/okala-en-poster.jpg" width="1600" height="900" aria-label="okala presented in 1 minute 45">
+  <source src="/video/okala-en.mp4" type="video/mp4">
+  <track kind="captions" src="/video/okala-en.vtt" srclang="en" label="English">
+</video>
+
 ```bash
 npx okala install                  # 1. prepare the machine
 cd ~/your-project && okala init    # 2. prepare the project
@@ -13,31 +18,26 @@ okala watch --web                  # 4. follow the agents live, in your browser
 
 </div>
 
-Run the commands one at a time, without `sudo`, on Linux or WSL. Between 2 and 3, push the files `okala init` wrote to your base branch, and label an issue `okala`. Start 4 in a second terminal, while 3 works.
+**You need** Linux or WSL, Node.js 22.12 to 24 installed system-wide, a Claude plan, and a **sandbox** GitHub repository: okala is still young, so do not start with a project that matters. Allow about 30 minutes.
+
+Run the commands one at a time, without `sudo`. Between 2 and 3, push the files `okala init` wrote to your base branch, and label an issue `okala`. Start 4 in a second terminal, while 3 works.
 
 [Getting started](getting-started.md) explains every step. Prefer to let Claude Code prepare the project? [Give it this prompt](getting-started.md#with-claude-code).
 
-<video controls preload="none" poster="/video/okala-en-poster.jpg" width="1600" height="900" aria-label="okala presented in 1 minute 45">
-  <source src="/video/okala-en.mp4" type="video/mp4">
-  <track kind="captions" src="/video/okala-en.vtt" srclang="en" label="English">
-</video>
+## Why you can let it merge
 
-| Page | What it covers |
-|---|---|
-| [Roadmap](roadmap.md) | Phases and lots, with their status |
-| [Design decisions](decisions.md) | Why okala is built this way, newest first |
-| [Architecture](architecture.md) | The components, the sudo boundary, how the launcher evolves |
-| [Concepts](concepts.md) | The pipeline, stages, gates, risk routing, agents, who decides what |
-| [Configuration](configuration.md) | Which repositories okala works on; every key of `.okala/config.yml`, defaults, validation |
-| [Commands and labels](commands.md) | Slash commands you type on issues and PRs, labels okala uses |
-| [Agent output contract](agent-output.md) | The file each agent must write, and why okala rejects malformed ones |
-| [Which OS user runs okala](os-users.md) | A dedicated `okala` user, never your own; setup on Linux, WSL and macOS |
-| [GitHub token](github-token.md) | `OKALA_GITHUB_TOKEN`: what reads it, least-privilege permissions, how to set it, caveats |
-| [Getting started](getting-started.md) | Tutorial: install okala, prepare a repository, check it and hand over a first issue |
-| [Upgrade okala](upgrade.md) | Take a new version: what is kept, the steps, how to go back |
-| [Start from a fresh WSL](wsl.md) | From an empty Windows machine to a green `okala doctor`, in a dedicated distribution |
-| [Job lifecycle](job-lifecycle.md) | Interactive diagram of the stages, the commands that leave them and the gates |
-| [Security model](security.md) | Trust boundaries, tokens, prompt injection, what okala will never do |
+- **Agents never hold your GitHub token.** They run in a separate account on your machine. Only okala's own program, with fixed rules, pushes and merges.
+- **Your checks decide, not an agent.** Your lint, tests and build run before the review and again before the merge, from a script on your base branch that agents cannot change.
+- **Risky work waits for you.** Each issue gets a risk level. For high risk, and for new features at medium risk, okala stops and asks for your approval on GitHub before it writes code.
+
+More in the [Security model](security.md).
+
+## Where next
+
+- **Try it:** [Getting started](getting-started.md) takes you from the installation to a first merged issue. On Windows, [start from a fresh WSL](wsl.md).
+- **See how it works:** [walk a job step by step](job-lifecycle.md#walk-a-job-step-by-step), from the issue to the merge.
+- **Adapt it to your project:** the [configuration](configuration.md) sets the budgets, the models, the protected files and who approves what.
+- **Use it every day:** the [commands](commands.md) you type in the terminal and on your issues.
 
 ## Reading these docs
 

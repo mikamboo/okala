@@ -10,7 +10,7 @@ Every pull request that changes behaviour (`src/`, `agents/`, `templates/`, `INS
 - **The current version on the docs site:** a menu shows it on every page, with its release notes, all the releases and the changelog. A notice says when the docs may be ahead of it (decision 047).
 
 ### Changed
-- **Start okala from the first screen:** the docs home page opens with the commands to run, and the README shows them right after the introduction. The copy button of the docs leaves out the comments.
+- **Start okala from the first screen:** the docs home page opens with the video and the commands to run, what you need, and why you can let okala merge, and the README shows them right after the introduction. The copy button of the docs leaves out the comments.
 - **The documentation has a new address:** [okala-sdlc.vercel.app](https://okala-sdlc.vercel.app).
 
 ## [0.3.0] - 2026-12-29

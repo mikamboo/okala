@@ -4,6 +4,11 @@
 
 Des issues GitHub en entrée, des pull requests fusionnées en sortie.
 
+<video controls preload="none" poster="/video/okala-fr-poster.jpg" width="1600" height="900" aria-label="Présentation d'okala en 1 minute 47">
+  <source src="/video/okala-fr.mp4" type="video/mp4">
+  <track kind="captions" src="/video/okala-fr.vtt" srclang="fr" label="Français">
+</video>
+
 ```bash
 npx okala install                  # 1. prépare la machine
 cd ~/your-project && okala init    # 2. prépare le projet
@@ -13,31 +18,26 @@ okala watch --web                  # 4. suis les agents en direct, dans ton navi
 
 </div>
 
-Lance les commandes une par une, sans `sudo`, sur Linux ou WSL. Entre la 2 et la 3, pousse sur ta branche de base les fichiers écrits par `okala init`, et pose le label `okala` sur une issue. Lance la 4 dans un second terminal, pendant que la 3 travaille.
+**Il te faut** Linux ou WSL, Node.js 22.12 à 24 installé pour tout le système, un abonnement Claude, et un dépôt GitHub **bac à sable** : okala est encore jeune, ne commence pas par un projet important. Compte environ 30 minutes.
+
+Lance les commandes une par une, sans `sudo`. Entre la 2 et la 3, pousse sur ta branche de base les fichiers écrits par `okala init`, et pose le label `okala` sur une issue. Lance la 4 dans un second terminal, pendant que la 3 travaille.
 
 La [prise en main](getting-started.md) explique chaque étape. Tu préfères laisser Claude Code préparer le projet ? [Donne-lui ce prompt](getting-started.md#with-claude-code).
 
-<video controls preload="none" poster="/video/okala-fr-poster.jpg" width="1600" height="900" aria-label="Présentation d'okala en 1 minute 47">
-  <source src="/video/okala-fr.mp4" type="video/mp4">
-  <track kind="captions" src="/video/okala-fr.vtt" srclang="fr" label="Français">
-</video>
+## Pourquoi tu peux le laisser fusionner {#why-you-can-let-it-merge}
 
-| Page | Ce qu'elle explique |
-|---|---|
-| [Feuille de route](roadmap.md) | Les phases et les lots, avec leur état |
-| [Décisions de conception](../decisions.md) (en anglais) | Pourquoi okala est construit ainsi, de la plus récente à la plus ancienne |
-| [Architecture](architecture.md) | Les composants, la frontière sudo, l'évolution du lanceur |
-| [Concepts](concepts.md) | La chaîne, les étapes, les portes, le routage par risque, les agents, qui décide quoi |
-| [Configuration](configuration.md) | Les dépôts sur lesquels okala travaille ; chaque clé de `.okala/config.yml`, ses valeurs par défaut, sa validation |
-| [Commandes et labels](commands.md) | Les commandes à écrire sur les issues et les PR, les labels qu'okala utilise |
-| [Contrat de sortie des agents](agent-output.md) | Le fichier que chaque agent doit écrire, et pourquoi okala refuse ceux qui sont mal formés |
-| [Quel utilisateur système exécute okala](os-users.md) | Un utilisateur `okala` dédié, jamais le tien ; installation sur Linux, WSL et macOS |
-| [Token GitHub](github-token.md) | `OKALA_GITHUB_TOKEN` : qui le lit, les permissions minimales, comment le définir, les précautions |
-| [Prise en main](getting-started.md) | Tutoriel : installer okala, préparer un dépôt, le vérifier et confier une première issue |
-| [Mettre à jour okala](upgrade.md) | Prendre une nouvelle version : ce qui est conservé, les étapes, le retour en arrière |
-| [Partir d'un WSL neuf](wsl.md) | D'une machine Windows vide à un `okala doctor` au vert, dans une distribution dédiée |
-| [Cycle de vie d'un job](job-lifecycle.md) | Schéma interactif des étapes, des commandes qui en font sortir et des portes |
-| [Modèle de sécurité](security.md) | Frontières de confiance, tokens, injection de prompt, ce qu'okala ne fera jamais |
+- **Les agents n'ont jamais ton token GitHub.** Ils tournent dans un compte séparé sur ta machine. Seul le programme d'okala, aux règles fixes, pousse et fusionne.
+- **Tes vérifications décident, pas un agent.** Ton lint, tes tests et ton build passent avant la relecture, puis de nouveau avant la fusion, depuis un script de ta branche de base que les agents ne peuvent pas changer.
+- **Le travail risqué t'attend.** Chaque issue reçoit un niveau de risque. Si le risque est élevé, ou moyen pour une nouvelle fonctionnalité, okala s'arrête et demande ton accord sur GitHub avant d'écrire du code.
+
+En savoir plus : [Modèle de sécurité](security.md).
+
+## Pour continuer {#where-next}
+
+- **Essayer :** la [prise en main](getting-started.md) te mène de l'installation à une première issue fusionnée. Sur Windows, [pars d'un WSL neuf](wsl.md).
+- **Voir comment ça marche :** [suis un job pas à pas](job-lifecycle.md#walk-a-job-step-by-step), de l'issue à la fusion.
+- **L'adapter à ton projet :** la [configuration](configuration.md) règle les budgets, les modèles, les fichiers protégés et qui approuve quoi.
+- **L'utiliser au quotidien :** les [commandes](commands.md) à taper dans le terminal et sur tes issues.
 
 ## Lire cette documentation {#reading-these-docs}
 

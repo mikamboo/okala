@@ -1,18 +1,22 @@
-/* The top of the home page: title, tagline, and the commands that start okala in a terminal window. */
+/* Narrow enough for the video to leave the first commands in view on a laptop. */
+.home .VPDoc .content-container {
+  max-width: 800px;
+}
+
+/* The top of the home page: title, tagline, video, and the commands that start okala in a terminal window. */
 .start-hero {
-  padding: 16px 0 8px;
+  padding: 0 0 8px;
 }
 
 .vp-doc .start-hero h1 {
-  font-size: clamp(48px, 9vw, 88px);
+  font-size: clamp(48px, 9vw, 72px);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.045em;
 }
 
 .vp-doc .start-hero h1 + p {
-  max-width: 24em;
-  margin: 20px 0 36px;
+  margin: 16px 0 24px;
   color: var(--vp-c-text-2);
   font-size: clamp(20px, 3vw, 26px);
   line-height: 1.35;

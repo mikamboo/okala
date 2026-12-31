@@ -145,9 +145,9 @@ export default defineConfigWithTheme<SiteTheme>({
   // Only links leaving the site, which VitePress cannot check, are allowed to dangle.
   ignoreDeadLinks: [/^https?:\/\//],
   markdown: { codeTransformers: [skipCommentsOnCopy] },
-  // The home page has no outline, so its hero gets the width. Set here and not
+  // The home page has no outline, and its own class for the hero. Set here and not
   // in the page: GitHub would show the frontmatter as a table.
-  transformPageData: (page) => (/^(fr\/)?index\.md$/.test(page.relativePath) ? { frontmatter: { ...page.frontmatter, aside: false } } : undefined),
+  transformPageData: (page) => (/^(fr\/)?index\.md$/.test(page.relativePath) ? { frontmatter: { ...page.frontmatter, aside: false, pageClass: "home" } } : undefined),
   head: icons,
   transformHead: ({ pageData, title, description }) => shareTags({ file: pageData.relativePath, title, description }),
   locales: {
