@@ -17,8 +17,6 @@ Lance les commandes une par une, sans `sudo`, sur Linux ou WSL. Entre la 2 et la
 
 La [prise en main](getting-started.md) explique chaque étape. Tu préfères laisser Claude Code préparer le projet ? [Donne-lui ce prompt](getting-started.md#with-claude-code).
 
-> okala est au début de son développement (v0.x). Chaque page indique si une fonction est **disponible** ou **prévue**. Utilisable aujourd'hui, sur un dépôt bac à sable : l'installation, le spine et les agents (commence par le [tutoriel de prise en main](getting-started.md)). La suite est dans la [feuille de route](roadmap.md).
-
 <video controls preload="none" poster="/video/okala-fr-poster.jpg" width="1600" height="900" aria-label="Présentation d'okala en 1 minute 47">
   <source src="/video/okala-fr.mp4" type="video/mp4">
   <track kind="captions" src="/video/okala-fr.vtt" srclang="fr" label="Français">
@@ -48,3 +46,7 @@ Elle est publiée sur [okala-sdlc.vercel.app](https://okala-sdlc.vercel.app), ou
 ## Tenir cette documentation à jour {#keeping-these-docs-current}
 
 La documentation change dans la même pull request que le code, en anglais et en français. `test/docs/` échoue quand une clé de configuration, une commande ou un agent n'est pas documenté, ou quand une page française n'a plus la même structure que la page anglaise. La CI échoue quand un comportement change sans entrée dans le [changelog](https://github.com/mikamboo/okala/blob/main/CHANGELOG.md).
+
+## État du projet {#project-status}
+
+okala est au début de son développement (v0.x). Chaque page indique si une fonction est **disponible** ou **prévue**. Utilisable aujourd'hui, sur un dépôt bac à sable : l'installation, le spine et les agents (commence par le [tutoriel de prise en main](getting-started.md)). La suite est dans la [feuille de route](roadmap.md).

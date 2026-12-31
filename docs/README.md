@@ -17,8 +17,6 @@ Run the commands one at a time, without `sudo`, on Linux or WSL. Between 2 and 3
 
 [Getting started](getting-started.md) explains every step. Prefer to let Claude Code prepare the project? [Give it this prompt](getting-started.md#with-claude-code).
 
-> okala is in early development (v0.x). Pages mark each feature as **available** or **planned**. Usable today, on a sandbox repository: the installation, the spine and the agents (start with the [Getting started tutorial](getting-started.md)). What comes next is in the [roadmap](roadmap.md).
-
 <video controls preload="none" poster="/video/okala-en-poster.jpg" width="1600" height="900" aria-label="okala presented in 1 minute 45">
   <source src="/video/okala-en.mp4" type="video/mp4">
   <track kind="captions" src="/video/okala-en.vtt" srclang="en" label="English">
@@ -48,3 +46,7 @@ They are published at [okala-sdlc.vercel.app](https://okala-sdlc.vercel.app), op
 ## Keeping these docs current
 
 Docs change in the same pull request as the code, in English and in French. `test/docs/` fails when a config key, command or agent is undocumented, or when a French page no longer has the structure of the English one. CI fails when behaviour changes without a [changelog](https://github.com/mikamboo/okala/blob/main/CHANGELOG.md) entry.
+
+## Project status
+
+okala is in early development (v0.x). Pages mark each feature as **available** or **planned**. Usable today, on a sandbox repository: the installation, the spine and the agents (start with the [Getting started tutorial](getting-started.md)). What comes next is in the [roadmap](roadmap.md).
