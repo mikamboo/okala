@@ -9,6 +9,8 @@ Des issues GitHub en entrée, des pull requests fusionnées en sortie.
   <track kind="captions" src="/video/okala-fr.vtt" srclang="fr" label="Français">
 </video>
 
+## Démarrage rapide {#quick-start}
+
 ```bash
 npx okala install                  # 1. prépare la machine
 cd ~/your-project && okala init    # 2. prépare le projet
@@ -38,14 +40,6 @@ En savoir plus : [Modèle de sécurité](security.md).
 - **Voir comment ça marche :** [suis un job pas à pas](job-lifecycle.md#walk-a-job-step-by-step), de l'issue à la fusion.
 - **L'adapter à ton projet :** la [configuration](configuration.md) règle les budgets, les modèles, les fichiers protégés et qui approuve quoi.
 - **L'utiliser au quotidien :** les [commandes](commands.md) à taper dans le terminal et sur tes issues.
-
-## Lire cette documentation {#reading-these-docs}
-
-Elle est publiée sur [okala-sdlc.vercel.app](https://okala-sdlc.vercel.app), ouverte à tous et reconstruite à chaque fusion sur `main`. En local : `pnpm docs:dev`. Chaque page du guide existe aussi [en anglais](../README.md).
-
-## Tenir cette documentation à jour {#keeping-these-docs-current}
-
-La documentation change dans la même pull request que le code, en anglais et en français. `test/docs/` échoue quand une clé de configuration, une commande ou un agent n'est pas documenté, ou quand une page française n'a plus la même structure que la page anglaise. La CI échoue quand un comportement change sans entrée dans le [changelog](https://github.com/mikamboo/okala/blob/main/CHANGELOG.md).
 
 ## État du projet {#project-status}
 

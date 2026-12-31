@@ -10,7 +10,7 @@
 
 > Status: early development (v0.x). For sandbox repositories only. See the roadmap below.
 
-## Start
+## Quick start
 
 ```bash
 npx okala install                  # 1. prepare the machine

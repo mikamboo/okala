@@ -26,6 +26,14 @@ Read [the architecture](docs/architecture.md) and [the design decisions](docs/de
 - **Dependencies:** exact versions, released at least 14 days ago when possible.
 - **English** for code, comments and commit messages.
 
+## The documentation
+
+The pages of `docs/` are published at [okala-sdlc.vercel.app](https://okala-sdlc.vercel.app), in English and in French, and rebuilt on every merge to `main`: write nothing private there. To read them locally, run `corepack pnpm docs:dev`.
+
+`test/docs/` fails when a config key, a command or an agent is undocumented, or when a French page no longer has the structure of the English one. CI fails when behaviour changes without a changelog entry.
+
+## Isolation tests
+
 `test/isolation/` creates real OS users: run it on a disposable machine only, or let CI do it.
 
 By contributing, you agree that your work is published under the [MIT license](LICENSE).

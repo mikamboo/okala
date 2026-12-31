@@ -41,7 +41,7 @@ describe("address of the docs site", () => {
     expect((JSON.parse(text("package.json")) as { homepage: string }).homepage).toBe(SITE_URL);
   });
 
-  it.each(["README.md", "docs/README.md", "docs/fr/README.md"])("is the only one %s links to", (file) => {
+  it.each(["README.md", "CONTRIBUTING.md"])("is the only one %s links to", (file) => {
     const links = [...text(file).matchAll(/\]\((https:\/\/[a-z-]+\.vercel\.app)/g)].map(([, link]) => link);
     expect(new Set(links)).toEqual(new Set([SITE_URL]));
   });

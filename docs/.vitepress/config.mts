@@ -145,9 +145,13 @@ export default defineConfigWithTheme<SiteTheme>({
   // Only links leaving the site, which VitePress cannot check, are allowed to dangle.
   ignoreDeadLinks: [/^https?:\/\//],
   markdown: { codeTransformers: [skipCommentsOnCopy] },
-  // The home page has no outline, and its own class for the hero. Set here and not
-  // in the page: GitHub would show the frontmatter as a table.
-  transformPageData: (page) => (/^(fr\/)?index\.md$/.test(page.relativePath) ? { frontmatter: { ...page.frontmatter, aside: false, pageClass: "home" } } : undefined),
+  // The home page has no outline, its own class for the hero, and leads to the
+  // tutorial. Set here and not in the page: GitHub would show the frontmatter as a table.
+  transformPageData: (page) => {
+    if (!/^(fr\/)?index\.md$/.test(page.relativePath)) return undefined;
+    const next = page.relativePath.startsWith("fr/") ? { text: "Prise en main", link: "/fr/getting-started" } : { text: "Getting started", link: "/getting-started" };
+    return { frontmatter: { ...page.frontmatter, aside: false, pageClass: "home", next } };
+  },
   head: icons,
   transformHead: ({ pageData, title, description }) => shareTags({ file: pageData.relativePath, title, description }),
   locales: {

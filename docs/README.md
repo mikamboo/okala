@@ -9,6 +9,8 @@ GitHub issues in, merged pull requests out.
   <track kind="captions" src="/video/okala-en.vtt" srclang="en" label="English">
 </video>
 
+## Quick start
+
 ```bash
 npx okala install                  # 1. prepare the machine
 cd ~/your-project && okala init    # 2. prepare the project
@@ -38,14 +40,6 @@ More in the [Security model](security.md).
 - **See how it works:** [walk a job step by step](job-lifecycle.md#walk-a-job-step-by-step), from the issue to the merge.
 - **Adapt it to your project:** the [configuration](configuration.md) sets the budgets, the models, the protected files and who approves what.
 - **Use it every day:** the [commands](commands.md) you type in the terminal and on your issues.
-
-## Reading these docs
-
-They are published at [okala-sdlc.vercel.app](https://okala-sdlc.vercel.app), open to everyone and rebuilt on every merge to `main`. Locally: `pnpm docs:dev`. Every page of the guide also exists [in French](fr/README.md).
-
-## Keeping these docs current
-
-Docs change in the same pull request as the code, in English and in French. `test/docs/` fails when a config key, command or agent is undocumented, or when a French page no longer has the structure of the English one. CI fails when behaviour changes without a [changelog](https://github.com/mikamboo/okala/blob/main/CHANGELOG.md) entry.
 
 ## Project status
 
