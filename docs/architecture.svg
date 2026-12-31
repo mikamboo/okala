@@ -163,6 +163,6 @@
     <text x="268" y="14" class="body">LLM judgment (Claude Code)</text>
     <line x1="480" y1="9" x2="520" y2="9" stroke="#dc2626" stroke-width="2" stroke-dasharray="9 6"/>
     <text x="530" y="14" class="body">Privilege boundary (sudo)</text>
-    <text x="1180" y="14" text-anchor="end" class="body" fill="#64748b">Launcher is swappable: Hermes (phase 2), okala serve (phase 3)</text>
+    <text x="1180" y="14" text-anchor="end" class="body" fill="#64748b">Swappable: harness (phase 3), launcher okala serve (phase 5)</text>
   </g>
 </svg>

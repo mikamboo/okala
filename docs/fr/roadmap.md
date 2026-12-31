@@ -39,21 +39,62 @@ Objectif : que les utilisateurs prennent chaque nouvelle version sans difficult�
 | Installer | `okala install` remplace `setup-users` ✅ (décision 042) ; un seul fichier à installer, sans clone ni compilation ✅ (décision 043) ; une seule commande, du téléchargement à une machine prête ✅ (décision 044) ; sur npm depuis la `v0.2.0` : `npx okala install` ✅ | ✅ |
 | Compatibilité | Les jobs en cours et les configurations de la version précédente sont testés avec la nouvelle ; une clé retirée est annoncée une version avant. Les jobs portent un format et un job illisible n'arrête plus les autres ✅ (décision 037) ; l'avertissement pour une clé retirée viendra avec le premier retrait | 🚧 |
 
-## Phase 2 : durcissement 💤 {#phase-2-hardening}
+## Phase 2 : installation Docker ⏳ {#phase-2-docker-install}
 
-- Isoler les agents (conteneur, liste d'accès réseau autorisés).
-- Un utilisateur système séparé pour le builder, avant qu'okala travaille sur un projet important.
+Objectif : installer okala partout, macOS compris, sans créer de comptes sur la machine. C'est une alternative à l'installation actuelle, qui reste prise en charge (décision 050).
+
+| Lot | Périmètre | État |
+|---|---|---|
+| 1 | Essai : okala entier dans un conteneur, avec ses trois utilisateurs système et ses règles sudo | ⏳ |
+| 2 | Image officielle, que chaque projet étend avec ses propres outils | 💤 |
+| 3 | Une planification sans systemd | 💤 |
+| 4 | Volumes pour les tokens et les jobs, mise à jour, `doctor` | 💤 |
+| 5 | `okala run --web` : le passage et sa page en une commande, avec une page accessible depuis l'hôte | 💤 |
+
+**Terminée quand** une issue va jusqu'à sa fusion dans le conteneur, suivie depuis le navigateur de l'hôte, sur Linux et macOS.
+
+## Phase 3 : évaluations, modèles et harnais 💤 {#phase-3-evals-models-and-harnesses}
+
+Objectif : ne plus dépendre d'un seul modèle ni d'un seul harnais, et prouver ce que vaut chaque choix (décision 051).
+
+| Lot | Périmètre | État |
+|---|---|---|
+| 1 | Journal permanent des sessions : agent, harnais, modèle, durée, coût, résultat (décision 052) | 💤 |
+| 2 | Évaluations : 5 à 10 issues de référence avec le résultat attendu, des tests cachés, une commande pour les rejouer | 💤 |
+| 3 | Mesure de départ avec Claude Code et Claude, au moins 3 passages par issue | 💤 |
+| 4 | Fournisseur au choix : Claude Code avec DeepSeek, par son API compatible Anthropic ; clé API et tarifs | 💤 |
+| 5 | Une interface de harnais, puis OpenCode avec une API compatible OpenAI | 💤 |
+| 6 | Harnais, fournisseur et modèle réglés par agent | 💤 |
+
+**Terminée quand** le même jeu compare trois configurations (Claude Code et Claude, Claude Code et DeepSeek, OpenCode et un modèle compatible OpenAI) sur le résultat, les tours, le coût et la durée.
+
+## Phase 4 : usage réel et confiance 💤 {#phase-4-real-use-and-trust}
+
+Objectif : utiliser okala sur des projets qui comptent.
+
+| Lot | Périmètre | État |
+|---|---|---|
+| 1 | okala travaille sur son propre dépôt | 💤 |
+| 2 | Mesure continue des vrais jobs : fusions sans reprise, tours, coût | 💤 |
+| 3 | Une notification quand une porte t'attend | 💤 |
+| 4 | Le builder isolé des autres agents, dans son propre conteneur | 💤 |
+| 5 | Liste d'accès réseau autorisés, clés API protégées | 💤 |
+
+**Terminée quand** 30 vraies issues sont traitées, dont 70 % fusionnées sans reprise, et que le builder ne peut plus falsifier un verdict.
+
+**D'ici là**, garde okala pour des projets où une mauvaise fusion coûte peu, ou choisis `merge.mode: manual` ([risques restants](security.md#residual-risks)).
+
+## Phase 5 : échelle 💤 {#phase-5-scale}
+
+Démarre quand il y a une vraie demande ; son objectif sera fixé à ce moment-là.
+
+- Plusieurs jobs traités en parallèle, conflits entre jobs, plusieurs dépôts à la fois.
+- Des appels directs aux API pour les 7 agents qui n'écrivent qu'un fichier ; le builder garde un harnais.
 - Une GitHub App `okala[bot]` à la place d'un token personnel.
-- Évaluations : un jeu d'issues de référence, le taux de fusion sans reprise, les tours, le coût.
-- **Hermes Agent** comme autre lanceur (`okala run --orchestrator hermes`).
-- Des jobs en parallèle (`concurrency > 1`).
+- Le démon **`okala serve`**, des runners distants, une base de données partagée pour les jobs.
 
-## Phase 3 : fondations du SaaS 💤 {#phase-3-saas-foundations}
+## Non prévu {#not-planned}
 
-- Le démon **`okala serve`** : webhooks de la GitHub App, routage dans le code, même spine.
-- Plan de contrôle serverless, runners cloud éphémères, tableau de bord animé en temps réel.
-- Une **passerelle IA** devant les clés API du SaaS (routage, repli, budgets et mesure par client).
-
-## Phase 4 : SaaS multi-client 💤 {#phase-4-multi-tenant-saas}
-
-Isolation des clients, coffre à secrets, journal d'audit, règles par client, facturation, conformité (« Powered by Claude », DPA, hébergement dans l'UE).
+- **SaaS multi-client :** une hypothèse, à réexaminer après la phase 5. L'isolation des clients, les secrets et le journal d'audit viendraient avant le premier client.
+- **Mémoire des agents d'un job à l'autre :** écartée volontairement (décision 052).
+- **Hermes Agent** comme lanceur : abandonné (décision 051).

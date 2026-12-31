@@ -5,6 +5,10 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 | # | Date | Decision | Status |
 |---|---|---|---|
 | 053 | 2026-12-31 | VitePress runs on Vite 6.4.6, outside the range it asks for, until a stable VitePress asks for a fixed Vite | Accepted |
+| 052 | 2026-12-31 | The history of the jobs stays in files, with a permanent journal; agents keep no memory between jobs | Accepted |
+| 051 | 2026-12-31 | Evals come first, then another model behind Claude Code, then another harness; Hermes is dropped | Accepted, supersedes 008 in part |
+| 050 | 2026-12-31 | Docker is another way to install okala, not a new architecture | Accepted |
+| 049 | 2026-12-31 | After the prototype: Docker install, evals and harnesses, real use, scale; the SaaS is a hypothesis | Accepted |
 | 048 | 2026-12-30 | The docs site moves to `okala-sdlc.vercel.app`; the old address redirects to it | Accepted |
 | 047 | 2026-12-30 | The docs site shows the current version, and says when it may be ahead of it | Accepted |
 | 046 | 2026-12-29 | CI stages each version on npm without a token; a person approves it | Accepted, supersedes 043 in part |
@@ -62,6 +66,36 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 - **Why not VitePress 2:** it is still an alpha.
 - **Cost:** VitePress does not test this pair. `pnpm docs:dev` prints a warning about `/@localSearchIndex`; the search works.
 - **Revisit:** when a stable VitePress asks for a fixed Vite, remove the override.
+
+### 052 · History in files, no memory
+- **Decision:** the history of the jobs stays in files. Phase 3 adds a permanent journal, one line per session: agent, harness, model, duration, cost, result. No database until runners on several machines need to share the jobs (phase 5); it would then sit behind `JobStore`. Agents keep no memory from one job to the next. Chosen by the owner on 2026-12-31.
+- **Why a journal:** `job.json` keeps the stages, the rounds and the total cost, but the detail per agent is only in the last 200 session files, about 25 jobs with 8 agents each. Evals need more.
+- **Why no memory:** an instruction hidden in one issue could reach every later job. What deserves to be remembered goes in `CLAUDE.md` or `docs/`, versioned and read by a person.
+- **Rejected:** SQLite now (one machine and few jobs do not need it). If searching becomes slow, it can be an index rebuilt from the files, never the source.
+
+### 051 · Evals first, then other models, then other harnesses
+- **Decision:** before okala runs on anything but Claude, a reference set of issues measures it: expected outcome written in advance, hidden tests as the judge, several passes per issue. Then the model changes alone (Claude Code with DeepSeek's Anthropic-compatible API), then the harness (OpenCode, with an OpenAI-compatible API). Hermes Agent is dropped. Replaces the phases of 008; its invariant, the spine, stands. Chosen by the owner on 2026-12-31.
+- **Why this order:** changing one thing at a time says what made the difference. With another provider, the rights, the `Stop` hook and the output still come from Claude Code.
+- **Why not the approver as judge:** the factory would grade itself.
+- **Why not Hermes:** the timer already does its scheduling, its memory is refused by 052, and a notification covers the rest.
+- **To solve:** the address of the provider belongs to the machine, never to the repository, because it decides where the code and the key go. Claude Code prices a session with its own table, so budgets need the provider's prices. The code of the project goes to that provider: the docs must say so.
+- **Rejected for now:** calling an API directly. The 7 agents that write one file need only a small loop, and may get it in phase 5; for the builder it would mean writing a harness.
+- **Cost:** each harness must offer what okala takes from Claude Code today (rights per tool, budget, hook, event stream), or okala must do it. The `hermes` value of `orchestrator` stays in the config schema and is still refused at run time; removing it follows the rule for removed keys.
+
+### 050 · Docker, another way to install
+- **Decision:** phase 2 puts the whole of okala in one container, with the same three OS users and sudo rules. The current install stays supported. Chosen by the owner on 2026-12-31.
+- **Why:** nothing to create on the machine, and macOS becomes possible. The architecture does not change, and okala never talks to Docker, so no account needs the Docker socket, which gives the rights of root.
+- **What it does not do:** it protects the machine, not the agents from each other, and it does not filter the network. That is phase 4. This image holds the GitHub token and the agents together, so it is made for one person, not for several customers.
+- **To solve:** a schedule without systemd, volumes for the tokens and the jobs, and the page of `okala watch --web`, which listens on `127.0.0.1`, inside the container.
+- **Rejected:** one container per agent now (it needs a launcher and a rootless engine first); replacing the current install.
+- **Cost:** two ways to install to test and to document. Not tried yet: the first lot is a trial.
+
+### 049 · The phases after the prototype
+- **Decision:** the phases become Docker install, evals with models and harnesses, real use and trust, then scale. Each has a goal that can be checked, except scale, which waits for demand. The multi-tenant SaaS leaves the roadmap and becomes a hypothesis. Chosen by the owner on 2026-12-31.
+- **Why:** the former phases 2 to 4 had no goal to check, and prepared a SaaS nobody has asked for yet. One person on one machine needs an easy install and a choice of model first.
+- **Postponed:** the isolation of the builder and the network allowlist move from phase 2 to phase 4, because a new harness would change part of that work. The GitHub App moves to phase 5: a personal token is enough for one person.
+- **Cost:** until phase 4, a hostile builder can still forge a verdict, and an agent can still send out the code and its credentials. okala stays for projects where a bad merge is cheap, or `merge.mode: manual`. An API key costs money when it leaks: use one made for okala, with a spending limit.
+- **What keeps a SaaS possible:** API keys from phase 3 (005), and a builder isolated in a container rather than by a fourth OS user.
 
 ### 048 · The docs site at okala-sdlc.vercel.app
 - **Decision:** the docs site is published at `okala-sdlc.vercel.app` instead of `okala-docs.vercel.app`. "Okala SDLC" names the docs site only, for now: the product, the npm package and the command stay `okala`.

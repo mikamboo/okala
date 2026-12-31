@@ -13,7 +13,7 @@ Tu écris des **intentions** sous forme d'issues GitHub et tu leur donnes le lab
 | **Spine** (`okala job …`) | Machine à états, routage, porte des vérifications, garde-fous de fusion, GitHub, coût | disponible |
 | **Agents** (une session Claude Code chacun) | intake, spec-writer, architect, builder, relecteurs, approver | disponible |
 
-Le lanceur est remplaçable : `okala run` en phase 1, Hermes Agent comme autre choix en phase 2, un démon dédié `okala serve` pour passer à l'échelle. Le spine, les agents et les portes restent les mêmes.
+Le lanceur est remplaçable : `okala run` aujourd'hui, un démon dédié `okala serve` pour passer à l'échelle. D'autres modèles et harnais que Claude Code arrivent en [phase 3](roadmap.md#phase-3-evals-models-and-harnesses). Le spine, les agents et les portes restent les mêmes.
 
 ### Ce que chaque agent peut faire {#what-each-agent-may-do}
 

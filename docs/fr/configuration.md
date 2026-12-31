@@ -87,9 +87,9 @@ Tout le reste a une valeur par défaut.
 | `owners` | liste d'identifiants GitHub, **obligatoire** | — | Qui peut commander okala (`/approve`, `/hold`…). Les commandes des autres sont ignorées. |
 | `base_branch` | texte | `main` | La branche que visent les PR et d'où sont lues les vérifications. |
 | `queue_label` | texte | `okala` | Le label qui fait entrer une issue dans l'usine. |
-| `orchestrator` | `claude-code` \| `hermes` \| `daemon` | `claude-code` | Ce qui lance les agents. Seul `claude-code` (`okala run`) est prévu pour la v0.1.0. |
+| `orchestrator` | `claude-code` \| `hermes` \| `daemon` | `claude-code` | Ce qui lance les agents. Seul `claude-code` (`okala run`) fonctionne ; `hermes` n'est plus prévu. |
 | `schedule_every` | durée (`10m`, `1h`) | `10m` | Temps entre deux passages, utilisé par `okala schedule` ; relance cette commande après un changement. |
-| `concurrency` | entier de 1 à 10 | `1` | Nombre de jobs traités en même temps. |
+| `concurrency` | entier de 1 à 10 | `1` | Nombre de jobs en cours à la fois : au-delà, okala ne prend pas de nouvelle issue. Les jobs qui t'attendent ne comptent pas. Ils avancent quand même chacun leur tour : seuls les relecteurs d'un même job tournent en même temps. |
 | `max_rounds` | entier de 1 à 10 | `3` | Nombre de tours build → gate → review avant de te consulter. |
 | `step_timeout_minutes` | entier ≥ 1 | `30` | Limite de temps d'une session d'agent, et des vérifications. Le builder a le double, car il lance aussi les vérifications. |
 | `checks` | chemin | `.okala/checks.sh` | Les vérifications de ton projet. Toujours lues depuis `base_branch`, jamais depuis la branche du job. |
