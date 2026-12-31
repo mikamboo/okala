@@ -39,21 +39,62 @@ Goal: users take each new version without trouble. It comes before or with `v0.1
 | Installing | `okala install` replaces `setup-users` ✅ (decision 042); one file to install, without a clone or a build ✅ (decision 043); one command from the download to a ready machine ✅ (decision 044); on npm since `v0.2.0`: `npx okala install` ✅ | ✅ |
 | Compatibility | Jobs in progress and configs from the previous version are tested against the new one; a removed key is announced one version before. Jobs carry a format and one unreadable job no longer stops the others ✅ (decision 037); the notice for a removed key comes with the first removal | 🚧 |
 
-## Phase 2: hardening 💤 {#phase-2-hardening}
+## Phase 2: Docker install ⏳ {#phase-2-docker-install}
 
-- Sandbox the agents (container, network allowlist).
-- A separate OS user for the builder, before okala works on a project that matters.
+Goal: install okala anywhere, macOS included, without creating accounts on the machine. It is an alternative to the current install, which stays supported (decision 050).
+
+| Lot | Scope | Status |
+|---|---|---|
+| 1 | Trial: the whole of okala in one container, with its three OS users and its sudo rules | ⏳ |
+| 2 | Official image, which each project extends with its own tools | 💤 |
+| 3 | A schedule without systemd | 💤 |
+| 4 | Volumes for the tokens and the jobs, upgrade, `doctor` | 💤 |
+| 5 | `okala run --web`: the run and its page in one command, with the page reachable from the host | 💤 |
+
+**Done when** an issue goes to its merge in the container, followed from the browser of the host, on Linux and macOS.
+
+## Phase 3: evals, models and harnesses 💤 {#phase-3-evals-models-and-harnesses}
+
+Goal: no longer depend on one model or one harness, and prove what each choice is worth (decision 051).
+
+| Lot | Scope | Status |
+|---|---|---|
+| 1 | Permanent journal of the sessions: agent, harness, model, duration, cost, result (decision 052) | 💤 |
+| 2 | Evals: 5 to 10 reference issues with the expected outcome, hidden tests, a command to replay them | 💤 |
+| 3 | Baseline with Claude Code and Claude, at least 3 passes per issue | 💤 |
+| 4 | Choice of provider: Claude Code with DeepSeek, through its Anthropic-compatible API; API key and prices | 💤 |
+| 5 | A harness interface, then OpenCode with an OpenAI-compatible API | 💤 |
+| 6 | Harness, provider and model set per agent | 💤 |
+
+**Done when** the same set compares three configurations (Claude Code and Claude, Claude Code and DeepSeek, OpenCode and an OpenAI-compatible model) on outcome, rounds, cost and duration.
+
+## Phase 4: real use and trust 💤 {#phase-4-real-use-and-trust}
+
+Goal: use okala on projects that matter.
+
+| Lot | Scope | Status |
+|---|---|---|
+| 1 | okala works on its own repository | 💤 |
+| 2 | Continuous measure of real jobs: merges without rework, rounds, cost | 💤 |
+| 3 | A notification when a gate waits for you | 💤 |
+| 4 | The builder isolated from the other agents, in its own container | 💤 |
+| 5 | Network allowlist, protected API keys | 💤 |
+
+**Done when** 30 real issues are handled, 70% of them merged without rework, and the builder can no longer forge a verdict.
+
+**Until then**, keep okala on projects where a bad merge is cheap, or set `merge.mode: manual` ([residual risks](security.md#residual-risks)).
+
+## Phase 5: scale 💤 {#phase-5-scale}
+
+Starts when there is real demand; its goal will be set then.
+
+- Several jobs worked on in parallel, conflicts between jobs, several repositories at once.
+- Direct API calls for the 7 agents that write a single file; the builder keeps a harness.
 - GitHub App `okala[bot]` instead of a personal token.
-- Evals: a reference set of issues, merge-without-rework rate, rounds, cost.
-- **Hermes Agent** as an alternative launcher (`okala run --orchestrator hermes`).
-- Parallel jobs (`concurrency > 1`).
+- **`okala serve`** daemon, remote runners, a shared database for the jobs.
 
-## Phase 3: SaaS foundations 💤 {#phase-3-saas-foundations}
+## Not planned {#not-planned}
 
-- **`okala serve`** daemon: GitHub App webhooks, routing in code, same spine.
-- Serverless control plane, ephemeral cloud runners, animated real-time dashboard.
-- **AI gateway** in front of the SaaS's own API keys (routing, fallback, per-tenant budgets and metering).
-
-## Phase 4: multi-tenant SaaS 💤 {#phase-4-multi-tenant-saas}
-
-Tenant isolation, secrets vault, audit log, per-tenant policies, billing, compliance ("Powered by Claude", DPA, EU hosting).
+- **Multi-tenant SaaS:** a hypothesis, to look at again after phase 5. Tenant isolation, secrets and the audit log would come before the first customer.
+- **Agent memory from one job to the next:** left out on purpose (decision 052).
+- **Hermes Agent** as a launcher: dropped (decision 051).

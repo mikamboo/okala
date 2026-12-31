@@ -28,7 +28,7 @@ okala fait travailler des agents autonomes sur ton code, avec un accès en écri
 - **Une session n'hérite rien de ton shell.** Elle reçoit une courte liste de variables d'environnement, et ignore les réglages Claude, les hooks et les serveurs MCP du projet. *(core)*
 - Le token Claude est lisible par `okala-agent`, donc par le code qu'il exécute. Il donne accès à Claude sur ton abonnement, pas à GitHub. Les vérifications ne peuvent pas le lire.
 - Seul le spine pousse, et seulement vers des branches `agent/*`. Seul le spine fusionne, et seulement au commit qu'il a vérifié (`sha` fixé dans l'appel de fusion) : un push fait après la porte ne peut donc pas se glisser dans la fusion.
-- La v0.1.0 utilise un token d'accès personnel à permissions fines, limité à un dépôt, enregistré par `okala auth github` (ou lu dans `OKALA_GITHUB_TOKEN` quand tu pilotes le spine à la main) : permissions, installation et précautions dans [Token GitHub](github-token.md). Ce n'est jamais un secret GitHub Actions. Une GitHub App (`okala[bot]`, tokens de courte durée, identité séparée) est prévue pour la phase 2.
+- La v0.1.0 utilise un token d'accès personnel à permissions fines, limité à un dépôt, enregistré par `okala auth github` (ou lu dans `OKALA_GITHUB_TOKEN` quand tu pilotes le spine à la main) : permissions, installation et précautions dans [Token GitHub](github-token.md). Ce n'est jamais un secret GitHub Actions. Une GitHub App (`okala[bot]`, tokens de courte durée, identité séparée) est prévue pour la phase 5.
 
 ## Sessions Claude Code {#claude-code-sessions}
 
@@ -56,8 +56,8 @@ okala fait travailler des agents autonomes sur ton code, avec un accès en écri
 
 ## Risques restants {#residual-risks}
 
-- **Le builder partage son utilisateur système avec les relecteurs et l'approver.** Un builder hostile, trompé par une issue par exemple, pourrait écrire leurs fichiers ou appeler lui-même `okala-job`. Les vérifications, les garde-fous de fusion et tes propres portes ne dépendent pas de cet utilisateur. Tant que le builder n'a pas son propre compte, utilise okala sur des projets où une mauvaise fusion coûte peu, ou choisis `merge.mode: manual`.
-- Les agents et les vérifications ont un accès réseau ouvert jusqu'à la phase 2. Ils n'ont pas de token GitHub, mais ils peuvent envoyer le code source à l'extérieur et, pour les agents, leur propre connexion Claude.
+- **Le builder partage son utilisateur système avec les relecteurs et l'approver.** Un builder hostile, trompé par une issue par exemple, pourrait écrire leurs fichiers ou appeler lui-même `okala-job`. Les vérifications, les garde-fous de fusion et tes propres portes ne dépendent pas de cet utilisateur. Tant que le builder n'est pas isolé (phase 4), utilise okala sur des projets où une mauvaise fusion coûte peu, ou choisis `merge.mode: manual`.
+- Les agents et les vérifications ont un accès réseau ouvert jusqu'à la phase 4. Ils n'ont pas de token GitHub, mais ils peuvent envoyer le code source à l'extérieur et, pour les agents, leur propre connexion Claude.
 - Le token personnel agit en ton nom : les commentaires, PR et fusions d'okala portent ton identité jusqu'à l'arrivée de la GitHub App. Quiconque lit le token peut écrire dans son dépôt jusqu'à son expiration ; choisis une durée courte et révoque-le au premier doute.
 
 - Sur un dépôt privé sans GitHub Pro, la protection de branche n'est pas disponible : « seul okala fusionne, après les portes » est garanti par la conception, pas par GitHub. Avec la protection de branche, exige le statut `okala/checks` sur la branche de base.

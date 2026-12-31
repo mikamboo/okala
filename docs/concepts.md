@@ -13,7 +13,7 @@ You write **intentions** as GitHub issues and label them `okala`. okala turns ea
 | **Spine** (`okala job …`) | State machine, routing, checks gate, merge guards, GitHub, cost | available |
 | **Agents** (one Claude Code session each) | intake, spec-writer, architect, builder, reviewers, approver | available |
 
-The launcher is replaceable: `okala run` in phase 1, Hermes Agent as an alternative in phase 2, a dedicated `okala serve` daemon for scale. The spine, the agents and the gates stay the same.
+The launcher is replaceable: `okala run` today, a dedicated `okala serve` daemon for scale. Other models and harnesses than Claude Code come in [phase 3](roadmap.md#phase-3-evals-models-and-harnesses). The spine, the agents and the gates stay the same.
 
 ### What each agent may do
 

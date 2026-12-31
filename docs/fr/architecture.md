@@ -7,7 +7,7 @@
 | Composant | Exécuté par | Nature | Responsabilité |
 |---|---|---|---|
 | **Timer systemd** | `okala-agent` | — | Lance `okala run` `schedule_every` (10 min par défaut) après la fin du passage précédent. Installé par `sudo okala schedule`. Tu peux aussi lancer un passage à la main. |
-| **`okala run`** | toi → `okala-agent` | déterministe | Prend un verrou par dépôt, laisse le spine synchroniser, vérifier et fusionner, puis lance les agents que chaque job attend, dans la limite de `concurrency`, jusqu'à ce que rien ne puisse avancer. Enregistre chaque coût par le spine. Il ne juge rien ([décision 029](../decisions.md)). |
+| **`okala run`** | toi → `okala-agent` | déterministe | Prend un verrou par dépôt, laisse le spine synchroniser, vérifier et fusionner, puis lance les agents que chaque job attend, un job à la fois, jusqu'à ce que rien ne puisse avancer. Enregistre chaque coût par le spine. Il ne juge rien ([décision 029](../decisions.md)). |
 | **Agents** | `okala-agent` | LLM | intake, spec-writer, architect, builder, relecteurs, approver. Chacun est une session Claude Code sans interface, avec son prompt (`agents/`), son modèle, ses droits et son budget. Un worktree git par job, un fichier de sortie par agent ([contrat](agent-output.md)). |
 | **Spine** (`okala job …`) | `okala` | déterministe | Machine à états, routage par risque, porte des vérifications, garde-fous de fusion, coût et budget, adaptateur GitHub. Refuse tout mouvement interdit. Seul détenteur du token GitHub et seul lien avec GitHub. |
 | **Stockage des jobs** | `okala` | données | `~/.okala/<owner>/<repo>/jobs/<id>/` : `job.json`, l'issue citée, les fichiers des agents, les journaux des vérifications, le coût. |
@@ -44,10 +44,12 @@ Les commits du builder arrivent au spine quand le job quitte `build`. Les commit
 
 ## Évolution {#evolution}
 
-Ce qui lance les agents est la seule partie qui change d'une phase à l'autre. Le spine, les agents, les portes et la configuration restent les mêmes.
+Ce qui lance les agents, et le harnais qui les fait tourner, sont les parties qui changent d'une phase à l'autre. Le spine, les rôles et les portes restent les mêmes.
 
 | Phase | Lanceur | Pourquoi |
 |---|---|---|
 | 1 | `okala run`, qui lance Claude Code | Un seul environnement, ton abonnement Claude, pas de LLM entre les agents |
-| 2 | `okala run` **ou** Hermes Agent | Hermes ajoute la planification, une passerelle Telegram/Slack et une mémoire ; il délègue le travail à `claude -p` |
-| 3+ | le démon `okala serve` | Webhooks, nombreux jobs et clients, runners dans le cloud, une passerelle IA devant les API des modèles |
+| 2 | Le même, aussi dans un conteneur | Une autre façon d'installer okala, macOS compris ([décision 050](../decisions.md)) |
+| 3 | `okala run`, avec un fournisseur et un harnais au choix | Claude Code ou OpenCode, avec d'autres modèles, comparés par des évaluations ([décision 051](../decisions.md)) |
+| 4 | Le même, avec le builder dans son propre conteneur | Un builder hostile ne peut plus falsifier un verdict |
+| 5 | le démon `okala serve` | Webhooks, jobs en parallèle, runners distants |

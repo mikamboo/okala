@@ -28,7 +28,7 @@ okala runs autonomous agents on your code with write access to your repository. 
 - **A session does not inherit from your shell.** It gets a short list of environment variables, and ignores the project's Claude settings, hooks and MCP servers. *(core)*
 - The Claude token is readable by `okala-agent`, so by the code it runs. It gives access to Claude on your plan, not to GitHub. The checks cannot read it.
 - Only the spine pushes, and only to `agent/*` branches. Only the spine merges, and only at the commit it checked (`sha` pinned on the merge call), so a push after the gate cannot slip in.
-- v0.1.0 uses a fine-grained personal access token scoped to one repository, stored by `okala auth github` (or read from `OKALA_GITHUB_TOKEN` when you drive the spine by hand): permissions, setup and caveats in [GitHub token](github-token.md). It is never a GitHub Actions secret. A GitHub App (`okala[bot]`, short-lived tokens, separate identity) is planned for phase 2.
+- v0.1.0 uses a fine-grained personal access token scoped to one repository, stored by `okala auth github` (or read from `OKALA_GITHUB_TOKEN` when you drive the spine by hand): permissions, setup and caveats in [GitHub token](github-token.md). It is never a GitHub Actions secret. A GitHub App (`okala[bot]`, short-lived tokens, separate identity) is planned for phase 5.
 
 ## Claude Code sessions
 
@@ -56,8 +56,8 @@ okala runs autonomous agents on your code with write access to your repository. 
 
 ## Residual risks
 
-- **The builder shares its OS user with the reviewers and the approver.** A hostile builder, misled by an issue for example, could write their files or call `okala-job` itself. The checks, the merge guards and your own gates do not depend on that user. Until the builder has its own account, use okala on projects where a bad merge is cheap, or set `merge.mode: manual`.
-- The agents and the checks have open network access until phase 2. They hold no GitHub token, but they can send out the source code and, for the agents, their own Claude login.
+- **The builder shares its OS user with the reviewers and the approver.** A hostile builder, misled by an issue for example, could write their files or call `okala-job` itself. The checks, the merge guards and your own gates do not depend on that user. Until the builder is isolated (phase 4), use okala on projects where a bad merge is cheap, or set `merge.mode: manual`.
+- The agents and the checks have open network access until phase 4. They hold no GitHub token, but they can send out the source code and, for the agents, their own Claude login.
 - The personal token acts as you: okala's comments, PRs and merges carry your identity until the GitHub App lands. Anyone who reads the token can write to its repository until it expires; keep it short-lived and revoke it at the first doubt.
 
 - On a private repository without GitHub Pro, branch protection is unavailable: "only okala merges, after the gates" is enforced by design, not by GitHub. With branch protection, require the `okala/checks` status on the base branch.
