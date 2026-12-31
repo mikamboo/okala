@@ -7,7 +7,7 @@
 | Component | Runs as | Kind | Responsibility |
 |---|---|---|---|
 | **systemd timer** | `okala-agent` | — | Starts `okala run` `schedule_every` (default 10 min) after the previous one ended. Installed by `sudo okala schedule`. You can also run it by hand. |
-| **`okala run`** | you → `okala-agent` | deterministic | Takes a per-repo lock, lets the spine sync, check and merge, then launches the agents each job waits for, up to `concurrency`, until nothing can move. Books each cost through the spine. It judges nothing ([decision 029](decisions.md)). |
+| **`okala run`** | you → `okala-agent` | deterministic | Takes a per-repo lock, lets the spine sync, check and merge, then launches the agents each job waits for, one job at a time, until nothing can move. Books each cost through the spine. It judges nothing ([decision 029](decisions.md)). |
 | **Agents** | `okala-agent` | LLM | intake, spec-writer, architect, builder, reviewers, approver. Each is one headless Claude Code session with its own prompt (`agents/`), model, rights and budget. One git worktree per job, one output file per agent ([contract](agent-output.md)). |
 | **Spine** (`okala job …`) | `okala` | deterministic | State machine, risk routing, checks gate, merge guards, cost and budget, GitHub adapter. Refuses every illegal move. The only holder of the GitHub token and the only link to GitHub. |
 | **Job store** | `okala` | data | `~/.okala/<owner>/<repo>/jobs/<id>/`: `job.json`, quoted issue, agent files, check logs, cost. |
@@ -44,10 +44,12 @@ The builder's commits reach the spine when the job leaves `build`. Commits made 
 
 ## Evolution
 
-What launches the agents is the only part that changes between phases. The spine, agents, gates and config stay the same.
+What launches the agents, and the harness that runs them, are the parts that change between phases. The spine, the roles and the gates stay the same.
 
 | Phase | Launcher | Why |
 |---|---|---|
 | 1 | `okala run`, which starts Claude Code | One runtime, your Claude plan, no LLM between the agents |
-| 2 | `okala run` **or** Hermes Agent | Hermes adds cron, a Telegram/Slack gateway and memory; it delegates the work to `claude -p` |
-| 3+ | `okala serve` daemon | Webhooks, many jobs and tenants, cloud runners, an AI gateway in front of the model APIs |
+| 2 | The same, also in a container | Another way to install okala, macOS included ([decision 050](decisions.md)) |
+| 3 | `okala run`, with a choice of provider and harness | Claude Code or OpenCode, with other models, compared by evals ([decision 051](decisions.md)) |
+| 4 | The same, with the builder in its own container | A hostile builder can no longer forge a verdict |
+| 5 | `okala serve` daemon | Webhooks, jobs in parallel, remote runners |

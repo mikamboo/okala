@@ -83,13 +83,13 @@ Before merging, the spine needs every CI result on the commit it will merge. It 
 - **commit statuses** (`Commit statuses: Read`), which include `okala/checks` and older CI integrations;
 - **check runs**, through the check-runs API. GitHub serves that API to GitHub App tokens only, so a fine-grained token gets `403`. The spine then reads the commit's **GitHub Actions workflow runs** instead (`Actions: Read`).
 
-Limit: on that path, check runs posted by third-party GitHub Apps (not Actions, not commit statuses) are invisible to okala. If you rely on one, make it a required check in branch protection, so GitHub itself refuses the merge while it is red. The GitHub App planned for phase 2 reads every check run.
+Limit: on that path, check runs posted by third-party GitHub Apps (not Actions, not commit statuses) are invisible to okala. If you rely on one, make it a required check in branch protection, so GitHub itself refuses the merge while it is red. The GitHub App planned for phase 5 reads every check run.
 
 If the token can read neither, `okala job merge` stops with an error naming the missing permission instead of merging blind.
 
 ## Security caveats
 
-- **The token acts as you.** Comments, PRs and merges appear under your account. "Only okala merges, after the gates" holds by design, not by GitHub identity. A GitHub App (`okala[bot]`, short-lived tokens, its own identity) replaces the token in phase 2.
+- **The token acts as you.** Comments, PRs and merges appear under your account. "Only okala merges, after the gates" holds by design, not by GitHub identity. A GitHub App (`okala[bot]`, short-lived tokens, its own identity) replaces the token in phase 5.
 - **Scope limits the damage, not the risk.** Anyone who reads the token can write to that repository until it expires. Keep the expiration short and the repository list to one.
 - **If it leaks**, revoke it at once (*Settings → Developer settings → Fine-grained tokens → Delete*), then create a new one. Check the repository's recent pushes, merges and labels.
 - **Branch protection** on the base branch, where your plan allows it, is the backstop: require the `okala/checks` status and forbid force pushes.

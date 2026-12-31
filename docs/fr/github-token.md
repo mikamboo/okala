@@ -83,13 +83,13 @@ Avant de fusionner, le spine a besoin de tous les résultats de CI sur le commit
 - **les statuts de commit** (`Commit statuses: Read`), qui comprennent `okala/checks` et les intégrations de CI plus anciennes ;
 - **les check runs**, par l'API check-runs. GitHub ne la sert qu'aux tokens de GitHub App : un token à permissions fines reçoit donc `403`. Le spine lit alors à la place les **exécutions de workflows GitHub Actions** du commit (`Actions: Read`).
 
-Limite : par ce chemin, les check runs publiés par des GitHub Apps tierces (ni Actions, ni statuts de commit) sont invisibles pour okala. Si tu comptes sur l'une d'elles, rends-la obligatoire dans la protection de branche, pour que GitHub refuse lui-même la fusion tant qu'elle est rouge. La GitHub App prévue pour la phase 2 lit tous les check runs.
+Limite : par ce chemin, les check runs publiés par des GitHub Apps tierces (ni Actions, ni statuts de commit) sont invisibles pour okala. Si tu comptes sur l'une d'elles, rends-la obligatoire dans la protection de branche, pour que GitHub refuse lui-même la fusion tant qu'elle est rouge. La GitHub App prévue pour la phase 5 lit tous les check runs.
 
 Si le token ne peut lire ni l'une ni l'autre, `okala job merge` s'arrête avec une erreur qui nomme la permission manquante, au lieu de fusionner à l'aveugle.
 
 ## Précautions de sécurité {#security-caveats}
 
-- **Le token agit en ton nom.** Les commentaires, PR et fusions apparaissent sous ton compte. « Seul okala fusionne, après les portes » est garanti par la conception, pas par l'identité GitHub. Une GitHub App (`okala[bot]`, tokens de courte durée, identité propre) remplace le token en phase 2.
+- **Le token agit en ton nom.** Les commentaires, PR et fusions apparaissent sous ton compte. « Seul okala fusionne, après les portes » est garanti par la conception, pas par l'identité GitHub. Une GitHub App (`okala[bot]`, tokens de courte durée, identité propre) remplace le token en phase 5.
 - **Le périmètre limite les dégâts, pas le risque.** Quiconque lit le token peut écrire dans ce dépôt jusqu'à son expiration. Choisis une expiration courte et un seul dépôt.
 - **S'il fuite**, révoque-le tout de suite (*Settings → Developer settings → Fine-grained tokens → Delete*), puis crée-en un nouveau. Contrôle les pushs, fusions et labels récents du dépôt.
 - **La protection de branche** sur la branche de base, si ton offre GitHub la permet, est le dernier rempart : exige le statut `okala/checks` et interdis les push forcés.

@@ -87,9 +87,9 @@ Everything else has a default.
 | `owners` | list of GitHub logins, **required** | — | Who can command okala (`/approve`, `/hold`…). Commands from anyone else are ignored. |
 | `base_branch` | string | `main` | Branch PRs target and checks are read from. |
 | `queue_label` | string | `okala` | Label that lets an issue into the factory. |
-| `orchestrator` | `claude-code` \| `hermes` \| `daemon` | `claude-code` | What launches the agents. Only `claude-code` (`okala run`) is planned for v0.1.0. |
+| `orchestrator` | `claude-code` \| `hermes` \| `daemon` | `claude-code` | What launches the agents. Only `claude-code` (`okala run`) works; `hermes` is no longer planned. |
 | `schedule_every` | duration (`10m`, `1h`) | `10m` | Time between two runs, used by `okala schedule`; run it again after a change. |
-| `concurrency` | integer 1–10 | `1` | Jobs worked on at the same time. |
+| `concurrency` | integer 1–10 | `1` | Jobs in progress at once: okala takes no new issue beyond it. Jobs that wait for you do not count. They still take turns: only the reviewers of one job run at the same time. |
 | `max_rounds` | integer 1–10 | `3` | Build → gate → review rounds before escalating. |
 | `step_timeout_minutes` | integer ≥ 1 | `30` | Time limit of an agent's session, and of the checks. The builder gets twice as long, because it runs the checks too. |
 | `checks` | path | `.okala/checks.sh` | Your project's checks. Always read from `base_branch`, never from the job branch. |
