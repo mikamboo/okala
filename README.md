@@ -10,8 +10,6 @@
 
 > Status: early development (v0.x). For sandbox repositories only. See the roadmap below.
 
-[![Watch okala in 1 minute 45](docs/public/video/okala-en-poster.jpg)](https://okala-sdlc.vercel.app)
-
 ## Start
 
 ```bash
@@ -23,7 +21,7 @@ okala watch --web                  # 4. follow the agents live, in your browser
 
 Run the commands one at a time, without `sudo`, on Linux or WSL. Between 2 and 3, push the files `okala init` wrote to your base branch, and label an issue `okala`. Start 4 in a second terminal, while 3 works.
 
-[Getting started](docs/getting-started.md) explains every step. Prefer to let Claude Code prepare the project? [Give it this prompt](docs/getting-started.md#with-claude-code).
+[Getting started](docs/getting-started.md) explains every step, and a [short video](https://okala-sdlc.vercel.app) shows okala at work. Prefer to let Claude Code prepare the project? [Give it this prompt](docs/getting-started.md#with-claude-code).
 
 ## How it works
 
