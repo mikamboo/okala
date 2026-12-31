@@ -4,6 +4,7 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 
 | # | Date | Decision | Status |
 |---|---|---|---|
+| 054 | 2026-12-31 | `hermes` leaves the config schema at once, without a notice | Accepted, supersedes 051 in part |
 | 053 | 2026-12-31 | VitePress runs on Vite 6.4.6, outside the range it asks for, until a stable VitePress asks for a fixed Vite | Accepted |
 | 052 | 2026-12-31 | The history of the jobs stays in files, with a permanent journal; agents keep no memory between jobs | Accepted |
 | 051 | 2026-12-31 | Evals come first, then another model behind Claude Code, then another harness; Hermes is dropped | Accepted, supersedes 008 in part |
@@ -59,6 +60,11 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 | 001 | 2026-11-29 | Labels and commands follow Kubernetes/Prow conventions | Accepted |
 
 ---
+
+### 054 · `hermes` leaves the config
+- **Decision:** `orchestrator: hermes` is refused when the config is read. It goes without the notice one version before that a removed key gets. `daemon` stays, for `okala serve`. Supersedes the last point of 051. Chosen by the owner on 2026-12-31.
+- **Why:** `okala run` always refused to start with this value, so no project can depend on it. Its message said "not available yet", for something that will not come.
+- **Cost:** a config that still names it is now refused by every command, `okala upgrade` included, which says which key to change.
 
 ### 053 · A fixed Vite for the docs site
 - **Decision:** an override in `pnpm-workspace.yaml` gives VitePress 1.6.4 Vite 6.4.6 instead of Vite 5. It applies to VitePress only: Vitest keeps its own Vite.

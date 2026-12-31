@@ -288,8 +288,8 @@ describe("runRepo", () => {
 
   it("reports what stops every session from starting", async () => {
     works = [building];
-    settings = { ...settings, orchestrator: "hermes" };
-    await expect(run()).rejects.toThrow(/hermes.*not available/);
+    settings = { ...settings, orchestrator: "daemon" };
+    await expect(run()).rejects.toThrow(/daemon.*not available/);
     settings = { ...settings, orchestrator: "claude-code" };
     home = await mkdtemp(join(tmpdir(), "okala-run-"));
     await expect(run()).rejects.toThrow(/Claude Code is not installed/);
