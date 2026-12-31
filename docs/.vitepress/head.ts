@@ -34,7 +34,7 @@ export function shareTags({ file, title, description }: SharedPage): HeadConfig[
     property("og:image", `${SITE_URL}/${french ? "og-image-fr" : "og-image"}.png`),
     property("og:image:width", "1200"),
     property("og:image:height", "630"),
-    property("og:image:alt", french ? "okala : des issues GitHub en entrée, des pull requests fusionnées en sortie." : "okala: GitHub issues in, merged pull requests out."),
+    property("og:image:alt", french ? "okala : tu écris l'intention, l'usine fait le reste." : "okala: you write the intent, the factory does the rest."),
     ["meta", { name: "twitter:card", content: "summary_large_image" }],
   ];
 }
