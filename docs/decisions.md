@@ -4,7 +4,8 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 
 | # | Date | Decision | Status |
 |---|---|---|---|
-| 053 | 2026-12-31 | `hermes` leaves the config schema at once, without a notice | Accepted, supersedes 051 in part |
+| 054 | 2026-12-31 | `hermes` leaves the config schema at once, without a notice | Accepted, supersedes 051 in part |
+| 053 | 2026-12-31 | VitePress runs on Vite 6.4.6, outside the range it asks for, until a stable VitePress asks for a fixed Vite | Accepted |
 | 052 | 2026-12-31 | The history of the jobs stays in files, with a permanent journal; agents keep no memory between jobs | Accepted |
 | 051 | 2026-12-31 | Evals come first, then another model behind Claude Code, then another harness; Hermes is dropped | Accepted, supersedes 008 in part |
 | 050 | 2026-12-31 | Docker is another way to install okala, not a new architecture | Accepted |
@@ -60,10 +61,17 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 
 ---
 
-### 053 · `hermes` leaves the config
+### 054 · `hermes` leaves the config
 - **Decision:** `orchestrator: hermes` is refused when the config is read. It goes without the notice one version before that a removed key gets. `daemon` stays, for `okala serve`. Supersedes the last point of 051. Chosen by the owner on 2026-12-31.
 - **Why:** `okala run` always refused to start with this value, so no project can depend on it. Its message said "not available yet", for something that will not come.
 - **Cost:** a config that still names it is now refused by every command, `okala upgrade` included, which says which key to change.
+
+### 053 · A fixed Vite for the docs site
+- **Decision:** an override in `pnpm-workspace.yaml` gives VitePress 1.6.4 Vite 6.4.6 instead of Vite 5. It applies to VitePress only: Vitest keeps its own Vite.
+- **Why:** Vite 5 has no fixed version for a critical advisory (GHSA-p4f5-76q4-ffq7) and a high one (GHSA-587h-7wmj-h5pm), and the latest stable VitePress asks for `^5.4.14`. The published site is static files, so the risk was for a person who works on the docs.
+- **Why not VitePress 2:** it is still an alpha.
+- **Cost:** VitePress does not test this pair. `pnpm docs:dev` prints a warning about `/@localSearchIndex`; the search works.
+- **Revisit:** when a stable VitePress asks for a fixed Vite, remove the override.
 
 ### 052 · History in files, no memory
 - **Decision:** the history of the jobs stays in files. Phase 3 adds a permanent journal, one line per session: agent, harness, model, duration, cost, result. No database until runners on several machines need to share the jobs (phase 5); it would then sit behind `JobStore`. Agents keep no memory from one job to the next. Chosen by the owner on 2026-12-31.

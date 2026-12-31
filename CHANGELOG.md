@@ -15,7 +15,7 @@ Every pull request that changes behaviour (`src/`, `agents/`, `templates/`, `INS
 - **A new roadmap after the prototype:** Docker install, evals with other models and harnesses, real use, then scale (decisions 049 to 052).
 
 ### Removed
-- **`orchestrator: hermes`** in `.okala/config.yml`. `okala run` never worked with it. If your config names it, use `claude-code` or remove the line (decision 053).
+- **`orchestrator: hermes`** in `.okala/config.yml`. `okala run` never worked with it. If your config names it, use `claude-code` or remove the line (decision 054).
 
 ### Fixed
 - **The docs said `concurrency` works on several jobs at the same time.** It limits how many are in progress; okala moves them one after the other.
