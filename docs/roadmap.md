@@ -45,7 +45,7 @@ Goal: install okala anywhere, macOS included, without creating accounts on the m
 
 | Lot | Scope | Status |
 |---|---|---|
-| 1 | Trial: the whole of okala in one container, with its three OS users and its sudo rules | ⏳ |
+| 1 | Trial: the whole of okala in one container, with its three OS users and its sudo rules. The install, the boundary and the volumes work ([report](https://github.com/mikamboo/okala/blob/main/spike/container/REPORT.md)); a real job is left | ⏳ |
 | 2 | Official image, which each project extends with its own tools | 💤 |
 | 3 | A schedule without systemd | 💤 |
 | 4 | Volumes for the tokens and the jobs, upgrade, `doctor` | 💤 |

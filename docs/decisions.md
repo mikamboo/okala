@@ -61,6 +61,12 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 
 ---
 
+### 055 · One container, with the accounts in the image
+- **Decision:** the Docker install runs one container per set of volumes, and commands enter it with `exec`. The image holds the three accounts with fixed ids, and `okala install` runs at each start. Completes 050.
+- **Why:** the trial showed it ([report](https://github.com/mikamboo/okala/blob/main/spike/container/REPORT.md)). A lock names a process, which a second container cannot see: both would work on the same job. The homes are volumes, so their owners must be the same in the next image.
+- **Cost:** no `docker run okala …` for each command, and no `no-new-privileges`, which stops sudo.
+- **Limit:** tried without tokens, on WSL only. A real job and macOS are still to try.
+
 ### 054 · `hermes` leaves the config
 - **Decision:** `orchestrator: hermes` is refused when the config is read. It goes without the notice one version before that a removed key gets. `daemon` stays, for `okala serve`. Supersedes the last point of 051. Chosen by the owner on 2026-12-31.
 - **Why:** `okala run` always refused to start with this value, so no project can depend on it. Its message said "not available yet", for something that will not come.

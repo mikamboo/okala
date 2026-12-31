@@ -45,7 +45,7 @@ Objectif : installer okala partout, macOS compris, sans créer de comptes sur la
 
 | Lot | Périmètre | État |
 |---|---|---|
-| 1 | Essai : okala entier dans un conteneur, avec ses trois utilisateurs système et ses règles sudo | ⏳ |
+| 1 | Essai : okala entier dans un conteneur, avec ses trois utilisateurs système et ses règles sudo. L'installation, la frontière et les volumes fonctionnent ([rapport](https://github.com/mikamboo/okala/blob/main/spike/container/REPORT.md)) ; reste un vrai job | ⏳ |
 | 2 | Image officielle, que chaque projet étend avec ses propres outils | 💤 |
 | 3 | Une planification sans systemd | 💤 |
 | 4 | Volumes pour les tokens et les jobs, mise à jour, `doctor` | 💤 |
