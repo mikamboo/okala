@@ -41,7 +41,7 @@ Objectif : que les utilisateurs prennent chaque nouvelle version sans difficult�
 
 ## Phase 2 : installation Docker 🚧 {#phase-2-docker-install}
 
-Objectif : installer okala partout, macOS compris, sans créer de comptes sur la machine. C'est une alternative à l'installation actuelle, qui reste prise en charge (décision 050).
+Objectif : installer okala partout, macOS compris, sans créer de comptes sur la machine. C'est une alternative à l'installation actuelle, qui reste prise en charge (décision 050). Docker est le moteur de référence ; `wslc`, celui que WSL inclut, est expérimental (décision 055). La documentation utilisateur arrive avec l'image officielle.
 
 | Lot | Périmètre | État |
 |---|---|---|

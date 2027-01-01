@@ -10,7 +10,7 @@ Run by hand on `okala-sandbox`, with wslc, a GitHub token and a Claude token: [i
 
 Machine: WSL 2 (kernel 6.18), Docker Desktop 29.9.3 and wslc 3.0.5. Image: `node:22-bookworm-slim`, Claude Code 2.1.351 from npm.
 
-| Checked | Docker | wslc |
+| Checked | Docker | wslc (experimental) |
 |---|---|---|
 | `test/isolation/run.sh`: the attacks of decision 023, a job from the issue to the merge on a fake GitHub and a fake Claude, `okala upgrade` | ✅ | not run |
 | `okala install` and the 12 checks of `okala doctor --machine` that need no token | ✅ | ✅ |
@@ -32,9 +32,9 @@ The `schedule` part of the attacks is skipped: it needs systemd.
 5. **The page needs another listening address, nothing more (lot 5).** It listens on `127.0.0.1` inside the container, which a published port does not reach. Its check of the host name passes if the port is the same on both sides.
 6. **Claude Code can come from npm, at a fixed version (lot 2).** `okala` finds it in `/usr/local/bin`.
 
-## wslc
+## wslc (experimental)
 
-WSL has its own container command since version 3, so development does not need Docker Desktop. It builds the same Dockerfile and gave the same results. A published port is open on Windows, where the browser is, and refused from WSL. Two other differences: `exec -d` waits for the end of the command, and there is no `--security-opt` or `--init`, so the image brings its own `tini`.
+**Docker is the reference engine; wslc is experimental for okala**, because it is very recent. WSL includes it since version 3, so development on Windows can do without Docker Desktop. It builds the same Dockerfile and gave the same results. A published port is open on Windows, where the browser is, and refused from WSL. Two other differences: `exec -d` waits for the end of the command, and there is no `--security-opt` or `--init`, so the image brings its own `tini`.
 
 ## Not known yet
 

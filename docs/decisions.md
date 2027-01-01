@@ -64,6 +64,7 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 ### 055 · One container, with the accounts in the image
 - **Decision:** the Docker install runs one container per set of volumes, and commands enter it with `exec`. The image holds the three accounts with fixed ids, and `okala install` runs at each start. Completes 050.
 - **Why:** the trial showed it ([report](https://github.com/mikamboo/okala/blob/main/spike/container/REPORT.md)). A lock names a process, which a second container cannot see: both would work on the same job. The homes are volumes, so their owners must be the same in the next image.
+- **Engines:** Docker is the reference, the one the documentation will describe. `wslc`, which WSL includes since version 3, is experimental: very recent, handy for development on Windows. Chosen by the owner on 2027-01-01.
 - **Cost:** no `docker run okala …` for each command, and no `no-new-privileges`, which stops sudo.
 - **Limit:** tried on WSL only, with one real job. macOS is still to try.
 

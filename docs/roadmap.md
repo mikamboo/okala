@@ -41,7 +41,7 @@ Goal: users take each new version without trouble. It comes before or with `v0.1
 
 ## Phase 2: Docker install 🚧 {#phase-2-docker-install}
 
-Goal: install okala anywhere, macOS included, without creating accounts on the machine. It is an alternative to the current install, which stays supported (decision 050).
+Goal: install okala anywhere, macOS included, without creating accounts on the machine. It is an alternative to the current install, which stays supported (decision 050). Docker is the reference engine; `wslc`, the one WSL includes, is experimental (decision 055). The user documentation comes with the official image.
 
 | Lot | Scope | Status |
 |---|---|---|
