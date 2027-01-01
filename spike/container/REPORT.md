@@ -1,6 +1,12 @@
-# okala in one container: first result (2026-12-31)
+# okala in one container: result (2027-01-01)
 
-**GO without tokens; a real job is still to run.** Nothing in `src/` had to change. No real GitHub token or Claude session was used.
+**GO.** A real issue went to its merge in the container, and nothing in `src/` had to change.
+
+## The real job
+
+Run by hand on `okala-sandbox`, with wslc, a GitHub token and a Claude token: [issue 36](https://github.com/mikamboo/okala-sandbox/issues/36), "Add a clamp function", merged as [PR 37](https://github.com/mikamboo/okala-sandbox/pull/37) in one round. 4 min 30 s from the issue to the merge, $0.63 (API equivalent), low risk, no question and no approval.
+
+## What was checked without tokens
 
 Machine: WSL 2 (kernel 6.18), Docker Desktop 29.9.3 and wslc 3.0.5. Image: `node:22-bookworm-slim`, Claude Code 2.1.351 from npm.
 
@@ -12,8 +18,8 @@ Machine: WSL 2 (kernel 6.18), Docker Desktop 29.9.3 and wslc 3.0.5. Image: `node
 | `okala schedule` refuses, and says that systemd is missing | ✅ | ✅ |
 | A second container on the same volumes sees that a job is locked | ❌ | ❌ |
 | The page of `okala watch --web` answers inside the container | ✅ | ✅ |
-| The page answers on the host, asked from WSL | ❌ | ❌ |
-| The page answers on the host through a relay on the container's own address, asked from WSL | ✅ | ❌ |
+| The page answers on the host | ❌ | ❌ |
+| The page answers on the host through a relay on the container's own address | ✅ | ✅ from Windows, ❌ from WSL |
 
 The `schedule` part of the attacks is skipped: it needs systemd.
 
@@ -28,11 +34,9 @@ The `schedule` part of the attacks is skipped: it needs systemd.
 
 ## wslc
 
-WSL has its own container command since version 3, so development does not need Docker Desktop. It builds the same Dockerfile and gave the same results, except for the page: WSL is refused on the published port, even with the relay. The port may be open on the Windows side only, where the browser is; that was not tried. Two other differences: `exec -d` waits for the end of the command, and there is no `--security-opt` or `--init`, so the image brings its own `tini`.
+WSL has its own container command since version 3, so development does not need Docker Desktop. It builds the same Dockerfile and gave the same results. A published port is open on Windows, where the browser is, and refused from WSL. Two other differences: `exec -d` waits for the end of the command, and there is no `--security-opt` or `--init`, so the image brings its own `tini`.
 
 ## Not known yet
 
-- With wslc, whether the browser of Windows reaches the page.
-- A real job: a GitHub token, a Claude token, an issue to its merge.
 - macOS, and arm64.
 - The image is 840 MB; nothing was done about its size.

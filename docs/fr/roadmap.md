@@ -39,14 +39,14 @@ Objectif : que les utilisateurs prennent chaque nouvelle version sans difficult�
 | Installer | `okala install` remplace `setup-users` ✅ (décision 042) ; un seul fichier à installer, sans clone ni compilation ✅ (décision 043) ; une seule commande, du téléchargement à une machine prête ✅ (décision 044) ; sur npm depuis la `v0.2.0` : `npx okala install` ✅ | ✅ |
 | Compatibilité | Les jobs en cours et les configurations de la version précédente sont testés avec la nouvelle ; une clé retirée est annoncée une version avant. Les jobs portent un format et un job illisible n'arrête plus les autres ✅ (décision 037) ; l'avertissement pour une clé retirée est une [règle des versions](https://github.com/mikamboo/okala/blob/main/RELEASING.md#remove-a-config-key), pour le premier retrait | ✅ |
 
-## Phase 2 : installation Docker ⏳ {#phase-2-docker-install}
+## Phase 2 : installation Docker 🚧 {#phase-2-docker-install}
 
 Objectif : installer okala partout, macOS compris, sans créer de comptes sur la machine. C'est une alternative à l'installation actuelle, qui reste prise en charge (décision 050).
 
 | Lot | Périmètre | État |
 |---|---|---|
-| 1 | Essai : okala entier dans un conteneur, avec ses trois utilisateurs système et ses règles sudo. L'installation, la frontière et les volumes fonctionnent ([rapport](https://github.com/mikamboo/okala/blob/main/spike/container/REPORT.md)) ; reste un vrai job | ⏳ |
-| 2 | Image officielle, que chaque projet étend avec ses propres outils | 💤 |
+| 1 | Essai : okala entier dans un conteneur, avec ses trois utilisateurs système et ses règles sudo. Une vraie issue y est allée jusqu'à sa fusion ([rapport](https://github.com/mikamboo/okala/blob/main/spike/container/REPORT.md)) | ✅ |
+| 2 | Image officielle, que chaque projet étend avec ses propres outils | ⏳ |
 | 3 | Une planification sans systemd | 💤 |
 | 4 | Volumes pour les tokens et les jobs, mise à jour, `doctor` | 💤 |
 | 5 | `okala run --web` : le passage et sa page en une commande, avec une page accessible depuis l'hôte | 💤 |
