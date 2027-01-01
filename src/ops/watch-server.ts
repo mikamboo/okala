@@ -2,8 +2,8 @@
  * The local server of `okala watch --web`: one page, the few files it needs, and
  * a stream of states, and the files the agents wrote.
  *
- * It listens on this machine only, but every program and every web page open
- * here can reach it. So the address holds a random token, and a request that
+ * It listens on this machine only, unless told otherwise (a container, decision
+ * 056), but every program and every web page open here can reach it. So the address holds a random token, and a request that
  * does not name this server as its host is refused: another site that points its
  * own name at 127.0.0.1 learns nothing.
  */
@@ -43,6 +43,8 @@ export interface WatchServer {
 export interface ServerOptions {
   /** 0 takes a free one. */
   readonly port: number;
+  /** The address to listen on. The link, and the host a request must name, stay 127.0.0.1. */
+  readonly host?: string;
   readonly now: () => number;
   /** The text an agent wrote; `null` when there is nothing to show. */
   readonly read: (file: FileRequest) => Promise<string | null>;
@@ -52,7 +54,7 @@ export interface ServerOptions {
 
 const PACKAGE = new URL("../../", import.meta.url);
 
-export async function serveWatch({ port, now, read, root = PACKAGE }: ServerOptions): Promise<WatchServer> {
+export async function serveWatch({ port, host = "127.0.0.1", now, read, root = PACKAGE }: ServerOptions): Promise<WatchServer> {
   const files = new Map(await Promise.all(Object.entries(FILES).map(async ([name, [path, type]]) => [name, { type, body: await readFile(new URL(path, root)) }] as const)));
   const token = randomBytes(24).toString("base64url");
   const viewers = new Set<ServerResponse>();
@@ -103,9 +105,10 @@ export async function serveWatch({ port, now, read, root = PACKAGE }: ServerOpti
   const server = createServer(answer);
   await new Promise<void>((resolve, reject) => {
     server.once("error", (error: NodeJS.ErrnoException) => {
-      reject(error.code === "EADDRINUSE" || error.code === "EACCES" ? new SetupError(`port ${String(port)} cannot be used (${error.code}); choose another with --port, or leave it out`) : error);
+      if (error.code === "EADDRNOTAVAIL") reject(new SetupError(`${host} is not an address of this machine; choose another with --host, or leave it out`));
+      else reject(error.code === "EADDRINUSE" || error.code === "EACCES" ? new SetupError(`port ${String(port)} cannot be used (${error.code}); choose another with --port, or leave it out`) : error);
     });
-    server.listen(port, "127.0.0.1", resolve);
+    server.listen(port, host, resolve);
   });
   const { port: taken } = server.address() as AddressInfo;
   hosts = [`127.0.0.1:${String(taken)}`, `localhost:${String(taken)}`];

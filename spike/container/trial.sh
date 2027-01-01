@@ -90,20 +90,13 @@ has 'systemd' "$said" && ok "schedule: refuses, and says systemd is missing" || 
 
 # The page of `okala watch --web`. Without a GitHub token it has nothing to show, but
 # its server answers: 404 to a link without the secret part is an answer.
-behind okala-trial-a okala watch --web --port "$port"
+behind okala-trial-a okala watch --web --port "$port" --host 0.0.0.0
 get='fetch(process.argv[1], { signal: AbortSignal.timeout(4000) }).then((r) => { console.log("answers", r.status); }, (e) => { console.log("no answer:", String(e.cause ?? e)); })'
 page="http://127.0.0.1:$port/"
 for _ in $(seq 10); do said="$(in_a node -e "$get" "$page")"; has 'answers 404' "$said" && break; sleep 0.5; done
 has 'answers 404' "$said" && ok "page: answers inside the container" || no "page: inside the container, $said"
 said="$(node -e "$get" "$page")"
 has 'answers 404' "$said" && ok "page: answers on the host" || no "page: on the host, $said"
-# The same with a relay from the container's own address: is the listening address all that is missing?
-relay='const net = require("net"); const at = Object.values(require("os").networkInterfaces()).flat().find((i) => i.family === "IPv4" && !i.internal).address; const port = Number(process.argv[1]); net.createServer((a) => { const b = net.connect(port, "127.0.0.1"); a.pipe(b).pipe(a); a.on("error", () => b.destroy()); b.on("error", () => a.destroy()); }).listen(port, at)'
-behind okala-trial-a node -e "$relay" "$port"
-sleep 1
-said="$(node -e "$get" "$page")"
-has 'answers 404' "$said" && ok "page: answers on the host, through a relay" || no "page: on the host through a relay, $said"
-
 # Another container, as after an upgrade of the image.
 box rm -f okala-trial-a >/dev/null
 start okala-trial-a

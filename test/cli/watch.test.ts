@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { UsageError } from "../../src/cli/job.js";
-import { portNumber } from "../../src/cli/ops.js";
+import { listenAddress, portNumber } from "../../src/cli/ops.js";
 import { watch } from "../../src/cli/watch.js";
 import { WATCH_VERSION, type WatchState } from "../../src/core/watch.js";
 import { FILES } from "../../src/ops/watch-server.js";
@@ -91,5 +91,10 @@ describe("okala watch --web", () => {
   it("takes a port a user may open", () => {
     expect(portNumber("4321")).toBe(4321);
     for (const text of ["0", "80", "65536", "1e4", "-4321", "", "43210000"]) expect(() => portNumber(text), text).toThrow(UsageError);
+  });
+
+  it("takes an IP address to listen on, never a name", () => {
+    for (const text of ["0.0.0.0", "127.0.0.1", "172.17.0.2", "::"]) expect(listenAddress(text)).toBe(text);
+    for (const text of ["", "localhost", "example.com", "0.0.0.0:80", "*"]) expect(() => listenAddress(text), text).toThrow(UsageError);
   });
 });
