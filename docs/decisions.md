@@ -4,6 +4,7 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 
 | # | Date | Decision | Status |
 |---|---|---|---|
+| 053 | 2026-12-31 | The videos of the docs site are in Vercel Blob, not in Git | Accepted |
 | 052 | 2026-12-31 | The history of the jobs stays in files, with a permanent journal; agents keep no memory between jobs | Accepted |
 | 051 | 2026-12-31 | Evals come first, then another model behind Claude Code, then another harness; Hermes is dropped | Accepted, supersedes 008 in part |
 | 050 | 2026-12-31 | Docker is another way to install okala, not a new architecture | Accepted |
@@ -58,6 +59,11 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 | 001 | 2026-11-29 | Labels and commands follow Kubernetes/Prow conventions | Accepted |
 
 ---
+
+### 053 · Videos out of Git
+- **Decision:** the MP4 files are in a public Vercel Blob store, `okala-media`. Each version has its own name (`video/okala-en-v2.mp4`), never overwritten. Captions and preview images stay in `docs/public/video/`.
+- **Why:** each new version added about 14 MB to a history of 9.5 MB, for every clone. A new name avoids an old copy in a cache. Captions are text to review, and a browser wants them on the site's own address.
+- **Limits:** the free plan of Vercel allows 10 GB of transfer a month, about 1,400 full views; past it, the store is closed for 30 days and the page shows only the preview image. Cloudflare R2 is the way out if that happens. The videos already in the history stay there: rewriting it would break the clones and the tags.
 
 ### 052 · History in files, no memory
 - **Decision:** the history of the jobs stays in files. Phase 3 adds a permanent journal, one line per session: agent, harness, model, duration, cost, result. No database until runners on several machines need to share the jobs (phase 5); it would then sit behind `JobStore`. Agents keep no memory from one job to the next. Chosen by the owner on 2026-12-31.

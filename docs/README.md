@@ -4,8 +4,8 @@
 
 You write the intent, the factory does the rest.
 
-<video controls preload="none" poster="/video/okala-en-poster.jpg" width="1600" height="900" aria-label="okala presented in 1 minute 45">
-  <source src="/video/okala-en.mp4" type="video/mp4">
+<video controls preload="none" poster="/video/okala-en-poster.jpg" width="1600" height="900" aria-label="okala presented in 1 minute 48">
+  <source src="https://ys2gq0f90ekz6wqw.public.blob.vercel-storage.com/video/okala-en-v2.mp4" type="video/mp4">
   <track kind="captions" src="/video/okala-en.vtt" srclang="en" label="English">
 </video>
 

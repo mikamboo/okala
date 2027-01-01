@@ -20,12 +20,12 @@ You add the okala label, and it enters the
 factory.
 
 00:19.281 --> 00:23.026
-A first agent triages it, and rates its
-risk. Here, it's medium.
+A first agent triages it, and rates its risk.
+Here, it's medium.
 
 00:23.926 --> 00:28.088
-Another agent writes the spec: what to
-build, and how to check that it works.
+Another agent writes the spec: what to build,
+and how to check that it works.
 
 00:28.688 --> 00:33.566
 And you follow it all live: which agent is
@@ -46,12 +46,12 @@ the work moves on.
 The next agents design the architecture,
 write the tests, then the code.
 
-00:49.883 --> 00:52.718
+00:49.883 --> 00:54.882
 Then come the checks. This time, it's not an
-agent,
+agent, it's a script: you can't talk it into
 
-00:52.718 --> 00:55.219
-it's a script: you can't talk it into a yes.
+00:54.882 --> 00:55.219
+a yes.
 
 00:55.719 --> 00:57.443
 A problem? Back to the builder.
@@ -75,20 +75,24 @@ hold the keys.
 And the higher the risk, the more okala asks
 for your approval.
 
-01:23.579 --> 01:26.445
+01:23.579 --> 01:28.268
 The first real run succeeded: a small
-function,
+function, from issue to merge, in five
 
-01:26.445 --> 01:28.762
-from issue to merge, in five minutes.
+01:28.268 --> 01:28.762
+minutes.
 
 01:29.362 --> 01:34.013
 And the history keeps the trail: who coded
 it, who reviewed it, who approved it.
 
-01:35.113 --> 01:37.012
-okala is still under construction.
+01:35.113 --> 01:35.942
+Ready to try it?
 
-01:37.612 --> 01:41.612
-But the goal is clear: you write the intent,
-the factory does the rest.
+01:36.342 --> 01:41.040
+Install okala, prepare your project, start
+the factory, and watch it work, live.
+
+01:42.440 --> 01:45.120
+You write the intent, the factory does the
+rest.
