@@ -61,6 +61,12 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 
 ---
 
+### 056 · `--host` for the page in a container
+- **Decision:** `okala watch --web` takes `--host <address>`, with `--port`. The default stays `127.0.0.1`. The link and the host a request must name stay `127.0.0.1`, whatever the address. Asked for by the owner on 2027-01-01.
+- **Why:** in a container, a published port arrives at the container's own address, where nothing listened.
+- **Limit:** the published port must have the same number on both sides, and the page does not open from another machine: it has no encryption and no login, only a secret link.
+- **Rejected:** listening everywhere as soon as okala is in a container (a page must not open itself without being asked); a relay in the image (one more program for one address).
+
 ### 055 · One container, with the accounts in the image
 - **Decision:** the Docker install runs one container per set of volumes, and commands enter it with `exec`. The image holds the three accounts with fixed ids, and `okala install` runs at each start. Completes 050.
 - **Why:** the trial showed it ([report](https://github.com/mikamboo/okala/blob/main/spike/container/REPORT.md)). A lock names a process, which a second container cannot see: both would work on the same job. The homes are volumes, so their owners must be the same in the next image.

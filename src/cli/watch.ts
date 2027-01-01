@@ -58,7 +58,7 @@ export interface WatchCall {
   /** Without the options this command adds. */
   readonly args: readonly string[];
   /** Shows it on a local page, on this port (0 takes a free one), instead of the terminal. */
-  readonly web?: Pick<ServerOptions, "port" | "root">;
+  readonly web?: Pick<ServerOptions, "port" | "host" | "root">;
 }
 
 /** Watches until the person leaves; prints the state once when the output is not a terminal. Resolves to the exit code. */

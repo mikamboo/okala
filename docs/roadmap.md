@@ -49,7 +49,7 @@ Goal: install okala anywhere, macOS included, without creating accounts on the m
 | 2 | Official image, which each project extends with its own tools | ⏳ |
 | 3 | A schedule without systemd | 💤 |
 | 4 | Volumes for the tokens and the jobs, upgrade, `doctor` | 💤 |
-| 5 | `okala run --web`: the run and its page in one command, with the page reachable from the host | 💤 |
+| 5 | `okala run --web`: the run and its page in one command, with the page reachable from the host (`okala watch --web --host` ✅, decision 056) | 🚧 |
 
 **Done when** an issue goes to its merge in the container, followed from the browser of the host, on Linux and macOS.
 
