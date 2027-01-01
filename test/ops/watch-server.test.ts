@@ -36,10 +36,10 @@ afterEach(async () => {
 });
 
 /** `fetch` chooses the Host header itself and tidies paths; an attacker does not. */
-function raw(path: string, headers: Record<string, string> = {}, method = "GET"): Promise<{ status: number; body: string }> {
-  const { port } = new URL(server.url);
+function raw(path: string, headers: Record<string, string> = {}, method = "GET", to = { url: server.url, host: "127.0.0.1" }): Promise<{ status: number; body: string }> {
+  const { port } = new URL(to.url);
   return new Promise((resolve, reject) => {
-    request({ host: "127.0.0.1", port, path, method, headers }, (response) => {
+    request({ host: to.host, port, path, method, headers }, (response) => {
       let body = "";
       response.setEncoding("utf8").on("data", (chunk: string) => { body += chunk; }).on("end", () => { resolve({ status: response.statusCode ?? 0, body }); });
     }).on("error", reject).end();
@@ -109,6 +109,29 @@ describe("the server of okala watch --web", () => {
 
   it("says so when the port is taken", async () => {
     await expect(serveWatch({ port: Number(new URL(server.url).port), now: () => 0, read, root: pathToFileURL(`${dir}/`) })).rejects.toThrow("--port");
+  });
+
+  // Another address of this machine stands for the one a container's published port arrives at.
+  it("listens on 127.0.0.1 alone, unless another address is given", async () => {
+    await expect(raw("/", {}, "GET", { url: server.url, host: "127.0.0.2" })).rejects.toThrow("ECONNREFUSED");
+  });
+
+  it("on another address, still wants the token and the name of this machine", async () => {
+    const open = await serveWatch({ port: 0, host: "0.0.0.0", now: () => 42, read, root: pathToFileURL(`${dir}/`) });
+    try {
+      const { host, pathname, port } = new URL(open.url);
+      const to = { url: open.url, host: "127.0.0.2" };
+      expect(open.url).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/[\w-]{32}\/$/);
+      expect((await raw(pathname, { host }, "GET", to)).status).toBe(200);
+      expect((await raw("/", { host }, "GET", to)).status).toBe(404);
+      for (const other of [`127.0.0.2:${port}`, `0.0.0.0:${port}`, `evil.example:${port}`]) expect((await raw(pathname, { host: other }, "GET", to)).status, other).toBe(404);
+    } finally {
+      await open.close();
+    }
+  });
+
+  it("says so when the address is not one of this machine", async () => {
+    await expect(serveWatch({ port: 0, host: "192.0.2.1", now: () => 0, read, root: pathToFileURL(`${dir}/`) })).rejects.toThrow("--host");
   });
 });
 

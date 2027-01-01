@@ -41,7 +41,7 @@ okala fait travailler des agents autonomes sur ton code, avec un accès en écri
 
 `okala watch --web` sert une page en lecture seule à ton navigateur. D'autres programmes, et toute page web ouverte dans ce navigateur, peuvent atteindre le même port. *(core)*
 
-- Elle n'écoute que sur `127.0.0.1`, tant que la commande tourne, dans ton compte.
+- Elle n'écoute que sur `127.0.0.1`, tant que la commande tourne, dans ton compte. `--host` change cela, pour un conteneur : il faut toujours le lien pour lire la page, mais elle circule sans chiffrement. Ne publie le port que sur `127.0.0.1`.
 - Le lien contient un jeton aléatoire, nouveau à chaque fois. Sans lui, le serveur ne répond rien. Un autre utilisateur de la machine qui obtient le lien peut lire la page.
 - Une requête qui nomme un autre hôte est refusée : un site qui ferait pointer son propre nom vers ta machine n'apprend donc rien.
 - La page ne charge rien de l'extérieur, et le navigateur a pour consigne de le refuser. Le texte des issues et des agents y entre comme du texte, jamais comme du HTML. Les liens vers GitHub sont construits à partir du dépôt enregistré et de numéros.

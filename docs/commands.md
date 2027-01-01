@@ -179,6 +179,8 @@ Open it in a second terminal, during a run or between two, whether you or the ti
 
 `--port <n>` sets the port (1024 to 65535); without it, okala takes a free one. The link changes each time and works only on this machine, Windows included when okala runs in WSL. Do not share it: it is what gives access to the page ([why](security.md#the-local-page)).
 
+`--host <address>` is for a container: there, `127.0.0.1` is the container itself, and a published port does not reach it. Publish the port under the same number, for your machine only, as with `-p 127.0.0.1:48080:48080`, then run `okala watch --web --port 48080 --host 0.0.0.0` in the container. The link stays the same. Outside a container, leave this option out.
+
 If it asks for `okala install`, your `okala` and the installed one are not the same version.
 
 ### The timer

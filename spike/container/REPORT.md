@@ -29,7 +29,7 @@ The `schedule` part of the attacks is skipped: it needs systemd.
 2. **`no-new-privileges` cannot be used (lot 2).** This common hardening option stops sudo, and okala's boundary is made of sudo rules. `doctor` sees it: `✗ spine, called by okala-agent`.
 3. **The accounts belong in the image, with fixed ids (lot 2).** The homes are volumes. Ids chosen at each start could give one user's files to another. `okala install` accepts accounts that exist already.
 4. **`okala install` can run at each start (lots 2 and 4).** It puts back the programs and the sudo rules, which are not in a volume. The container is ready in 9 to 12 s. The repository must be named the first time only.
-5. **The page needs another listening address, nothing more (lot 5).** It listens on `127.0.0.1` inside the container, which a published port does not reach. Its check of the host name passes if the port is the same on both sides.
+5. **The page needs another listening address, nothing more (lot 5).** It listens on `127.0.0.1` inside the container, which a published port does not reach. Its check of the host name passes if the port is the same on both sides. Solved since by `--host` (decision 057).
 6. **Claude Code can come from npm, at a fixed version (lot 2).** `okala` finds it in `/usr/local/bin`.
 
 ## wslc (experimental)

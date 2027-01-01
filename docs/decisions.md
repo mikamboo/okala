@@ -4,7 +4,9 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 
 | # | Date | Decision | Status |
 |---|---|---|---|
+| 057 | 2027-01-01 | `okala watch --web --host` lets a published port reach the page in a container | Accepted |
 | 056 | 2026-12-31 | The videos of the docs site are in Vercel Blob, not in Git | Accepted |
+| 055 | 2027-01-01 | The Docker install runs one container per set of volumes, with the accounts in the image | Accepted, completes 050 |
 | 054 | 2026-12-31 | `hermes` leaves the config schema at once, without a notice | Accepted, supersedes 051 in part |
 | 053 | 2026-12-31 | VitePress runs on Vite 6.4.6, outside the range it asks for, until a stable VitePress asks for a fixed Vite | Accepted |
 | 052 | 2026-12-31 | The history of the jobs stays in files, with a permanent journal; agents keep no memory between jobs | Accepted |
@@ -61,6 +63,12 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 | 001 | 2026-11-29 | Labels and commands follow Kubernetes/Prow conventions | Accepted |
 
 ---
+
+### 057 · `--host` for the page in a container
+- **Decision:** `okala watch --web` takes `--host <address>`, with `--port`. The default stays `127.0.0.1`. The link and the host a request must name stay `127.0.0.1`, whatever the address. Asked for by the owner on 2027-01-01.
+- **Why:** in a container, a published port arrives at the container's own address, where nothing listened.
+- **Limit:** the published port must have the same number on both sides, and the page does not open from another machine: it has no encryption and no login, only a secret link.
+- **Rejected:** listening everywhere as soon as okala is in a container (a page must not open itself without being asked); a relay in the image (one more program for one address).
 
 ### 056 · Videos out of Git
 - **Decision:** the MP4 files are in a public Vercel Blob store, `okala-media`. Each version has its own name (`video/okala-en-v2.mp4`), never overwritten. Captions and preview images stay in `docs/public/video/`.
