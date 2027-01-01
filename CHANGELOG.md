@@ -15,6 +15,7 @@ Every pull request that changes behaviour (`src/`, `agents/`, `templates/`, `INS
 - **The page of `okala watch --web` from a container:** `--host 0.0.0.0`, with `--port`, lets a published port reach it. Without it, the page still listens on `127.0.0.1` only (decision 057).
 
 ### Changed
+- **A pull request waits less for CI:** the token boundary check replays its attacks only when a change can reach them (decision 060), its set-up is quicker, and a label no longer starts the whole CI again.
 - **Start okala from the first screen:** the docs home page opens with the video and the commands to run, what you need, and why you can let okala merge, and the README shows them right after the introduction. The copy button of the docs leaves out the comments.
 - **`scripts/publish-video.sh`:** one command uploads a new version of the videos, checks that it plays and seeks, and points the docs at it.
 - **The presentation video shows how to start:** the four commands replace "still under construction", the live view is the current page of `okala watch --web`, and one voice reads the whole text. The video files are no longer in the repository (decision 056).
