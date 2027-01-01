@@ -39,14 +39,14 @@ Goal: users take each new version without trouble. It comes before or with `v0.1
 | Installing | `okala install` replaces `setup-users` ✅ (decision 042); one file to install, without a clone or a build ✅ (decision 043); one command from the download to a ready machine ✅ (decision 044); on npm since `v0.2.0`: `npx okala install` ✅ | ✅ |
 | Compatibility | Jobs in progress and configs from the previous version are tested against the new one; a removed key is announced one version before. Jobs carry a format and one unreadable job no longer stops the others ✅ (decision 037); the notice for a removed key is a [rule of the releases](https://github.com/mikamboo/okala/blob/main/RELEASING.md#remove-a-config-key), for the first removal | ✅ |
 
-## Phase 2: Docker install ⏳ {#phase-2-docker-install}
+## Phase 2: Docker install 🚧 {#phase-2-docker-install}
 
-Goal: install okala anywhere, macOS included, without creating accounts on the machine. It is an alternative to the current install, which stays supported (decision 050).
+Goal: install okala anywhere, macOS included, without creating accounts on the machine. It is an alternative to the current install, which stays supported (decision 050). Docker is the reference engine; `wslc`, the one WSL includes, is experimental (decision 055). The user documentation comes with the official image.
 
 | Lot | Scope | Status |
 |---|---|---|
-| 1 | Trial: the whole of okala in one container, with its three OS users and its sudo rules | ⏳ |
-| 2 | Official image, which each project extends with its own tools | 💤 |
+| 1 | Trial: the whole of okala in one container, with its three OS users and its sudo rules. A real issue went to its merge there ([report](https://github.com/mikamboo/okala/blob/main/spike/container/REPORT.md)) | ✅ |
+| 2 | Official image, which each project extends with its own tools | ⏳ |
 | 3 | A schedule without systemd | 💤 |
 | 4 | Volumes for the tokens and the jobs, upgrade, `doctor` | 💤 |
 | 5 | `okala run --web`: the run and its page in one command, with the page reachable from the host | 💤 |
