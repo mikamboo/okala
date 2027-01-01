@@ -36,6 +36,8 @@ Videos are not in Git (decision 056): the maintainer uploads each version under 
 scripts/publish-video.sh <render-dir> <version>   # uploads, checks playback, updates the page and captions
 ```
 
+The video sources are not in this repository. The maintainer keeps them, with the production steps in their `README.md`.
+
 `test/docs/` fails when a config key, a command or an agent is undocumented, or when a French page no longer has the structure of the English one. CI fails when behaviour changes without a changelog entry.
 
 ## Isolation tests
