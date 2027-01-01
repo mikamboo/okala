@@ -24,6 +24,8 @@ okala watch --web                  # 4. suis les agents en direct, dans ton navi
 
 Lance les commandes une par une, sans `sudo`. Entre la 2 et la 3, pousse sur ta branche de base les fichiers écrits par `okala init`, et pose le label `okala` sur une issue. Lance la 4 dans un second terminal, pendant que la 3 travaille.
 
+Avec Docker, aucun compte n'est créé sur ta machine : [fais tourner okala avec Docker](docker.md).
+
 La [prise en main](getting-started.md) explique chaque étape. Tu préfères laisser Claude Code préparer le projet ? [Donne-lui ce prompt](getting-started.md#with-claude-code).
 
 ## Pourquoi tu peux le laisser fusionner {#why-you-can-let-it-merge}

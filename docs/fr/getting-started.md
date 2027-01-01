@@ -2,7 +2,7 @@
 
 Installe okala, prépare un dépôt et donne-lui une première issue, en 30 minutes environ.
 
-**Il te faut :** Linux ou WSL avec `sudo`, git, Node.js 22.12 à 24 installé pour tout le système (pas seulement avec `nvm`), un abonnement Claude, et un dépôt GitHub pour essayer (ici `your-name/your-project`). Sur Windows, [pars d'un WSL neuf](wsl.md) : cela remplace les étapes 1, 2 et 4.
+**Il te faut :** Linux ou WSL avec `sudo`, git, Node.js 22.12 à 24 installé pour tout le système (pas seulement avec `nvm`), un abonnement Claude, et un dépôt GitHub pour essayer (ici `your-name/your-project`). Sur Windows, [pars d'un WSL neuf](wsl.md) : cela remplace les étapes 1, 2 et 4. Pour ne créer aucun compte sur ta machine, [fais tourner okala avec Docker](docker.md) au lieu de ce tutoriel.
 
 ::: warning Version précoce
 Pour l'instant, les agents n'ont travaillé que sur le bac à sable d'okala. Commence avec un dépôt bac à sable et de petites issues, et lis ce qu'ils fusionnent. Pour découvrir d'abord le processus, [suis un job pas à pas](job-lifecycle.md#walk-a-job-step-by-step).

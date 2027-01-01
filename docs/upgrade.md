@@ -45,12 +45,14 @@ Installing from npm or from a file makes okala forget your clone. Install from t
 
 ### With the Docker image {#with-the-docker-image}
 
-An okala that came with its Docker image takes its upgrades with a new image. `okala upgrade` changes nothing there, with or without `--check` and `--to`: an upgrade inside the container would be lost when the container is recreated. Wait for the end of any `okala run`, then run this on the host, in the folder of `compose.yaml`:
+An okala that came with its [Docker image](docker.md#upgrade) takes its upgrades with a new image. `okala upgrade` changes nothing there, with or without `--check` and `--to`: an upgrade inside the container would be lost when the container is recreated. Wait for the end of any `okala run`, then run this on the host, in the folder of `compose.yaml`:
 
 ```bash
 docker compose pull
 docker compose up --detach --wait
 ```
+
+If you built your own image on top of it, [change its `FROM` line](docker.md#upgrade) instead.
 
 ## What an upgrade touches
 

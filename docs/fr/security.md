@@ -54,6 +54,15 @@ okala fait travailler des agents autonomes sur ton code, avec un accès en écri
 - Fusionner sans toi une PR qui touche à sa propre configuration (`.okala/**`, `.claude/**`, `CLAUDE.md`, `AGENTS.md`, workflows).
 - Déployer. okala s'arrête à la fusion. Si ta branche de base déploie à chaque fusion, ajoute d'abord une porte de mise en production (voir [Concepts](concepts.md#gates)).
 
+## Dans l'image Docker {#docker}
+
+L'[image Docker](docker.md) met okala tout entier dans un seul conteneur ([décision 050](decisions.md)).
+
+- **Elle ajoute un mur autour d'okala.** Le conteneur de son `compose.yaml` ne reçoit aucun dossier de ta machine ni le socket Docker, et publie un seul port, sur `127.0.0.1` uniquement. Ce qu'un agent ou une vérification fait reste à l'intérieur, sauf ce qu'il envoie sur le réseau.
+- **À l'intérieur, rien ne change.** Les trois mêmes utilisateurs et les mêmes règles sudo séparent les tokens, et `okala doctor` les y vérifie.
+- **Elle ne protège pas les agents les uns des autres, et ne filtre pas le réseau.** Les risques restants ci-dessous demeurent. Le token GitHub et les agents sont dans le même conteneur, fait pour une personne, pas pour plusieurs clients.
+- Qui peut lire les tokens dans les volumes, et pourquoi `no-new-privileges` est impossible : [Limites](docker.md#limits).
+
 ## Risques restants {#residual-risks}
 
 - **Le builder partage son utilisateur système avec les relecteurs et l'approver.** Un builder hostile, trompé par une issue par exemple, pourrait écrire leurs fichiers ou appeler lui-même `okala-job`. Les vérifications, les garde-fous de fusion et tes propres portes ne dépendent pas de cet utilisateur. Tant que le builder n'est pas isolé (phase 4), utilise okala sur des projets où une mauvaise fusion coûte peu, ou choisis `merge.mode: manual`.
