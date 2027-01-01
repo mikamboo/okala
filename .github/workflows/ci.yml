@@ -162,6 +162,72 @@ jobs:
           npm install --global --ignore-scripts npm@11.21.3
           npm stage publish "./okala-$VERSION.tgz"
 
+  # Publishes the image of the version just released, each architecture from its
+  # own machine (RELEASING.md). What is pushed is what was just tested there.
+  image:
+    name: Publish the image
+    needs: release
+    if: needs.release.outputs.version != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      # No token left in .git: the build copies it, and runs code of the dependencies.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and test the image
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: OKALA_VERSION=$VERSION bash test/container/run.sh
+      - name: Log in to ghcr.io
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - name: Push the tested image
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          docker tag "ghcr.io/mikamboo/okala:$VERSION" "ghcr.io/mikamboo/okala:$VERSION-$ARCH"
+          docker push "ghcr.io/mikamboo/okala:$VERSION-$ARCH"
+
+  # Gathers the two images under the version, then moves latest. It writes to the
+  # registry only: it checks out nothing.
+  image-tags:
+    name: Tag the image
+    needs: [release, image]
+    if: needs.release.outputs.version != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      packages: write
+    steps:
+      - name: Log in to ghcr.io
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      # A version tag is never overwritten: run again, this job leaves it as it is.
+      - name: Tag the version, then latest
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          image=ghcr.io/mikamboo/okala
+          if ! docker buildx imagetools inspect "$image:$VERSION"; then
+            docker buildx imagetools create --tag "$image:$VERSION" "$image:$VERSION-amd64" "$image:$VERSION-arm64"
+          fi
+          docker buildx imagetools create --tag "$image:latest" "$image:$VERSION"
+
   changelog:
     name: Changelog updated
     if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'skip-changelog')

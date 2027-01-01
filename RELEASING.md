@@ -1,6 +1,6 @@
 # Release okala
 
-For the maintainer. Merging the release pull request publishes the version on GitHub. You then approve it on npm.
+For the maintainer. Merging the release pull request publishes the version on GitHub, and its [Docker image](#the-docker-image) on ghcr.io. You then approve it on npm.
 
 ## Choose the number
 
@@ -76,3 +76,28 @@ npm publish /tmp/okala-0.2.0.tgz
 ```
 
 Never publish the archive of the GitHub release: it lacks the mark of `--npm`, so `okala upgrade` would stop there. `"private": true` in `package.json` stops an accidental `npm publish` from the repository; the package does not carry it.
+
+## The Docker image
+
+Once the GitHub release is out, CI publishes `ghcr.io/mikamboo/okala`, with no approval to give: merging the release pull request was it.
+
+1. **Publish the image**, once for `amd64` and once for `arm64`, each on a machine of that architecture: builds the image, tests it with `test/container/run.sh`, and pushes the one it tested as `0.4.0-amd64` or `0.4.0-arm64`.
+2. **Tag the image:** makes `0.4.0` from the two, then points `latest` at it. A version tag that exists is left as it is.
+
+Check it: `docker buildx imagetools inspect ghcr.io/mikamboo/okala:0.4.0` shows `linux/amd64` and `linux/arm64`.
+
+### When a job of the image fails
+
+The GitHub release and the npm package do not depend on it. Run the failed jobs again on GitHub. Do it before the next version is out: run later, they would move `latest` back to the older one. If the failure is not a passing one, fix it and release the next number.
+
+### Make the package public, once
+
+After the first publication only. On GitHub, in the settings of the package `okala`, change its visibility to public. Then check that it is, without being logged in:
+
+```bash
+docker logout ghcr.io && docker pull ghcr.io/mikamboo/okala:latest
+```
+
+### Take a newer Claude Code
+
+The image fixes its version: `ENV OKALA_CLAUDE_VERSION` in `docker/Dockerfile`. Take a version at least 14 days old (`npm view @anthropic-ai/claude-code time` gives the dates), then run `test/container/run.sh`, which needs Docker. It ships with the next release: add its line to the changelog.

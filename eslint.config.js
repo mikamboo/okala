@@ -3,6 +3,8 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   { ignores: ["dist/**", "coverage/**", "node_modules/**", "docs/.vitepress/cache/**", "docs/.vitepress/dist/**",
+    // Local folder of Claude Code: its worktrees hold copies of the whole repository.
+    ".claude/**",
     // Vue components of the docs site: built by VitePress, outside the TypeScript project (vue is not a direct dependency).
     "docs/.vitepress/theme/**", "test/isolation/**"] },
   js.configs.recommended,
