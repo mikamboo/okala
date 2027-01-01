@@ -7,6 +7,9 @@ import { refuseRoot, registerOpsCommands, requireRoot } from "../../src/cli/ops.
 import { UsageError } from "../../src/cli/job.js";
 import { askLine, askYes, personHost } from "../../src/cli/person.js";
 import { Cancelled, readSecret } from "../../src/cli/secret-input.js";
+import { refuseInImage } from "../../src/ops/upgrade.js";
+
+vi.mock("../../src/ops/upgrade.js", async (original) => ({ ...(await original()), refuseInImage: vi.fn() }));
 
 class FakeInput extends EventEmitter {
   raw = false;
@@ -138,4 +141,17 @@ it("doctor --json goes with --machine", async () => {
   const program = new Command().exitOverride();
   registerOpsCommands(program, { out: () => undefined, setExitCode: () => undefined }, "0.0.0");
   await expect(program.parseAsync(["node", "okala", "doctor", "--json"])).rejects.toThrow("--json goes with --machine");
+});
+
+it("upgrade in the image is refused before anything about sudo, whatever the option", async () => {
+  vi.spyOn(process, "getuid").mockReturnValue(0);
+  vi.mocked(refuseInImage).mockImplementation(() => { throw new Error("comes with its image"); });
+  const io = { out: () => undefined, setExitCode: () => undefined };
+  for (const args of [[], ["--check"], ["--to", "v0.1.0"]]) {
+    const program = new Command();
+    registerOpsCommands(program, io, "1.2.3");
+    await expect(program.parseAsync(["upgrade", ...args], { from: "user" })).rejects.toThrow(/comes with its image/);
+  }
+  expect(refuseInImage).toHaveBeenCalledWith("/usr/local/lib/okala");
+  vi.restoreAllMocks();
 });

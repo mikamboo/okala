@@ -12,9 +12,10 @@ const buildSchema = z.object({
 });
 const manifestSchema = z.object({ version: z.string().regex(/^[\w.+-]+$/) });
 
-const channelSchema = z.object({ okala: z.object({ channel: z.literal("npm") }) });
+const channelSchema = z.object({ okala: z.object({ channel: z.enum(["npm", "docker"]) }) });
 
 export type Build = z.infer<typeof buildSchema>;
+export type Channel = z.infer<typeof channelSchema>["okala"]["channel"];
 
 function readJsonFile<T>(path: string, schema: z.ZodType<T>): T | null {
   try {
@@ -37,8 +38,8 @@ export function versionOf(dir: string): string | null {
   return build === null ? manifest.version : `${manifest.version} (${shortCommit(build.commit)}, ${build.date}${build.dirty ? ", with local changes" : ""})`;
 }
 
-/** Whether the okala in `dir` was published on npm, and takes its upgrades there. */
-export const cameFromNpm = (dir: string): boolean => readJsonFile(join(dir, "package.json"), channelSchema) !== null;
+/** Where the okala in `dir` takes its upgrades; `null` for a clone or a file. */
+export const channelOf = (dir: string): Channel | null => readJsonFile(join(dir, "package.json"), channelSchema)?.okala.channel ?? null;
 
 /** The number of the okala in `dir`, without its commit: what a job records, and what a person installs. */
 export const numberOf = (dir: string): string | undefined => readJsonFile(join(dir, "package.json"), manifestSchema)?.version;

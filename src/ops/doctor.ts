@@ -9,7 +9,7 @@ import type { AdminRequest } from "./admin.js";
 import { passwordlessFinding } from "./passwordless.js";
 import { fail, findingSchema, messageOf, ok, warn, type Finding } from "./report.js";
 import { compareVersions, formatVersion, parseVersion, releasesFrom, releasesIn, type Release } from "../core/version.js";
-import { cameFromNpm, numberOf, versionOf } from "./build.js";
+import { channelOf, numberOf, versionOf } from "./build.js";
 import { SUDOERS_PATH, findAccount, installCommandOf, installedPrograms, recordedSource, unsafeAccount } from "./install.js";
 import { untrusted, type System } from "./system.js";
 import { holds, listReleases } from "./upgrade.js";
@@ -114,7 +114,7 @@ async function releaseFinding(system: System, published: DoctorOptions["publishe
   const root = join(system.root, installRoot);
   const name = "okala release";
   const source = await recordedSource(system);
-  if (source === null && cameFromNpm(root)) {
+  if (source === null && channelOf(root) === "npm") {
     try {
       const [latest] = releasesFrom([await published()]);
       return latest === undefined ? warn(name, "not checked: npm names no release number", "okala upgrade --check") : compareRelease(root, latest);

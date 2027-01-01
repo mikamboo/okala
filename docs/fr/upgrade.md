@@ -43,6 +43,15 @@ okala est avant la 1.0.0. Un **correctif** (de `0.1.0` à `0.1.1`) ne te demande
 
 Installer depuis npm ou depuis un fichier fait oublier ton clone à okala. Pour recommencer à compiler dans le clone, installe de nouveau depuis lui.
 
+### Avec l'image Docker {#with-the-docker-image}
+
+Un okala venu avec son image Docker se met à jour avec une nouvelle image. `okala upgrade` n'y change rien, avec ou sans `--check` et `--to` : une mise à jour faite dans le conteneur serait perdue quand le conteneur est recréé. Attends la fin de tout `okala run`, puis lance ceci sur l'hôte, dans le dossier de `compose.yaml` :
+
+```bash
+docker compose pull
+docker compose up --detach --wait
+```
+
 ## Ce que touche une mise à jour {#what-an-upgrade-touches}
 
 Avec un clone, il y a deux copies d'okala : ton clone, où tu le compiles, et la copie installée, celle qui tourne. `okala upgrade` compile la première, puis `okala install` la copie à la place de la seconde.
