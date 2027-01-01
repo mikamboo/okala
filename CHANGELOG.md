@@ -6,24 +6,24 @@ Every pull request that changes behaviour (`src/`, `agents/`, `templates/`, `INS
 
 ## [Unreleased]
 
+## [0.4.0] - 2027-01-01
+
+### What to do
+- **If your `.okala/config.yml` says `orchestrator: hermes`,** use `claude-code` or remove the line **before** you upgrade. okala 0.4.0 refuses that config in every command, `okala upgrade` included (decision 054).
+
 ### Added
-- **A page for the Docker image,** [docs/docker.md](docs/docker.md), in English and French: start the container, store the two tokens, prepare the project, run, add tools or repositories, upgrade, limits and removal.
-- **A docs page on [harness engineering](docs/harness.md):** what okala's harness does, what depends on Claude Code and what comes next, with new lots in the roadmap (decision 059).
-- **A Docker image of okala, with its `compose.yaml`**, in `docker/`: okala and its three accounts in one container. Claude Code is not in the image: the first start installs it from Anthropic (decision 058). From the next release, CI publishes it as `ghcr.io/mikamboo/okala`, for `amd64` and `arm64`, once both are tested.
-- **`okala upgrade` knows an okala that came with its Docker image:** it changes nothing there and prints the two `docker compose` commands to run on the host. `scripts/package.mjs --docker` packs such an okala.
-- **The current version on the docs site:** a menu shows it on every page, with its release notes, all the releases and the changelog. A notice says when the docs may be ahead of it (decision 047).
+- **A Docker image of okala,** `ghcr.io/mikamboo/okala`, for `amd64` and `arm64`, with its `compose.yaml`: okala and its three accounts in one container, and no account created on your machine. Claude Code is not in the image: the first start installs it from Anthropic (decision 058). The [Docker page](https://github.com/mikamboo/okala/blob/v0.4.0/docs/docker.md), in English and French, goes from the first start to removal. In the container, `okala upgrade` changes nothing and prints the two `docker compose` commands to run on the host.
 - **The page of `okala watch --web` from a container:** `--host 0.0.0.0`, with `--port`, lets a published port reach it. Without it, the page still listens on `127.0.0.1` only (decision 057).
+- **A docs page on [harness engineering](https://github.com/mikamboo/okala/blob/v0.4.0/docs/harness.md):** what okala's harness does, what depends on Claude Code and what comes next (decision 059).
+- **The current version on the docs site:** a menu shows it on every page, with its release notes. A notice says when the docs may be ahead of it (decision 047).
 
 ### Changed
-- **A pull request waits less for CI:** the token boundary check replays its attacks only when a change can reach them (decision 060), its set-up is quicker, and a label no longer starts the whole CI again.
-- **Start okala from the first screen:** the docs home page opens with the video and the commands to run, what you need, and why you can let okala merge, and the README shows them right after the introduction. The copy button of the docs leaves out the comments.
-- **`scripts/publish-video.sh`:** one command uploads a new version of the videos, checks that it plays and seeks, and points the docs at it.
-- **The presentation video shows how to start:** the four commands replace "still under construction", the live view is the current page of `okala watch --web`, and one voice reads the whole text. The video files are no longer in the repository (decision 056).
 - **The documentation has a new address:** [okala-sdlc.vercel.app](https://okala-sdlc.vercel.app).
+- **Start okala from the first screen:** the docs home page and the README open with the commands to run, and the presentation video shows them.
 - **A new roadmap after the prototype:** Docker install, evals with other models and harnesses, real use, then scale (decisions 049 to 052).
 
 ### Removed
-- **`orchestrator: hermes`** in `.okala/config.yml`. `okala run` never worked with it. If your config names it, use `claude-code` or remove the line (decision 054).
+- **`orchestrator: hermes`** in `.okala/config.yml`. `okala run` never worked with it (decision 054).
 
 ### Fixed
 - **The docs said `concurrency` works on several jobs at the same time.** It limits how many are in progress; okala moves them one after the other.

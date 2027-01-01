@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "okala": "0.4.0",
+  "id": "issue-4",
+  "issue": 4,
+  "kind": "feature",
+  "stage": "design",
+  "round": 0,
+  "routing": {
+    "risk": "high",
+    "g1": "human",
+    "design": "human",
+    "reviewers": {
+      "code": "sonnet",
+      "ux": "sonnet",
+      "security": "opus"
+    }
+  },
+  "approvals": {
+    "g1": true
+  },
+  "pendingGate": null,
+  "costUsd": 0.42,
+  "createdAt": "2026-12-27T10:00:00.000Z",
+  "updatedAt": "2026-12-27T10:02:00.000Z",
+  "history": [
+    {
+      "from": "intake",
+      "to": "spec",
+      "at": "2026-12-27T10:01:00.000Z"
+    },
+    {
+      "from": "spec",
+      "to": "design",
+      "at": "2026-12-27T10:02:00.000Z"
+    }
+  ]
+}

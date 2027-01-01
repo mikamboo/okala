@@ -70,7 +70,7 @@ Toutes les commandes qui suivent se lancent dans ce dossier. Quand un message d'
 
 ## Enregistrer les deux tokens {#tokens}
 
-Créez un token GitHub à permissions fines pour ton dépôt : [Token GitHub](github-token.md) liste ses permissions. Puis :
+Crée un token GitHub à permissions fines pour ton dépôt : [Token GitHub](github-token.md) liste ses permissions. Puis :
 
 ```bash
 docker compose exec okala okala auth github                        # colle le token GitHub
