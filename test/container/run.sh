@@ -31,7 +31,7 @@ as_agent() { in_box sudo -H -u okala-agent "$@"; }
 
 context="$(mktemp -d)"
 clean() {
-  docker rm --force okala-test-offline okala-test-tools >/dev/null 2>&1 || true
+  docker rm --force okala-test-offline okala-test-version okala-test-tools >/dev/null 2>&1 || true
   compose down --volumes --remove-orphans >/dev/null 2>&1 || true
   docker rmi okala-test-tools >/dev/null 2>&1 || true
   rm -rf "$context"
@@ -118,6 +118,12 @@ docker run --detach --name okala-test-offline --network none --env "OKALA_REPO=$
 check "no network, no volume: ready" ready okala-test-offline
 said="$(docker logs okala-test-offline 2>&1)"
 has 'was not installed' "$said" && ok "no network: says Claude Code was not installed" || no "no network: the logs do not say it"
+
+# A word such as stable never matches what claude --version prints.
+docker run --detach --name okala-test-version --network none --env "OKALA_REPO=$OKALA_REPO" --env OKALA_CLAUDE_VERSION=stable "$image" >/dev/null
+check "version 'stable': ready" ready okala-test-version
+said="$(docker logs okala-test-version 2>&1)"
+has 'must be a version number' "$said" && ! has 'downloading it from' "$said" && ok "version 'stable': refused, nothing downloaded" || no "version 'stable': not refused"
 
 # A project's own tools: one script, which the checks must be able to run.
 mkdir "$context/tools"

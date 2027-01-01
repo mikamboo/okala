@@ -5,6 +5,8 @@ services:
     image: ghcr.io/mikamboo/okala:${OKALA_VERSION:-latest}
     environment:
       OKALA_REPO: ${OKALA_REPO:?write OKALA_REPO=your-name/your-project in .env}
+      # Another Claude Code: add OKALA_CLAUDE_VERSION here, an exact version, never empty.
+      # A line in .env alone does not reach the container.
     ports:
       - "127.0.0.1:48080:48080" # the page of okala watch --web
     volumes:
