@@ -6,6 +6,7 @@ import { copyFile, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { z } from "zod";
+import type { Channel } from "./build.js";
 import { copyPackage } from "./package-copy.js";
 import { SetupError, realSystem } from "./system.js";
 
@@ -14,12 +15,12 @@ const manifestSchema = z.looseObject({ version: z.string(), dependencies: z.reco
 const PUBLIC_KEYS = ["name", "version", "description", "license", "repository", "homepage", "type", "bin", "engines", "dependencies"];
 
 export interface PackOptions {
-  /** Made to be published on npm: the okala it installs then takes its upgrades from there. */
-  readonly npm: boolean;
+  /** Where the okala it installs takes its upgrades: npm, or a new Docker image. None for a file. */
+  readonly channel?: Channel;
 }
 
 /** Packs the okala built in `source` as `okala-<version>.tgz` in the folder `out`; resolves to its path. */
-export async function packOkala(source: string, out: string, { npm }: PackOptions): Promise<string> {
+export async function packOkala(source: string, out: string, { channel }: PackOptions): Promise<string> {
   const staging = await mkdtemp(join(tmpdir(), "okala-pack-"));
   try {
     await copyPackage(source, staging);
@@ -28,7 +29,7 @@ export async function packOkala(source: string, out: string, { npm }: PackOption
     const packed = {
       ...Object.fromEntries(PUBLIC_KEYS.flatMap((key) => (manifest[key] === undefined ? [] : [[key, manifest[key]]]))),
       bundleDependencies: Object.keys(manifest.dependencies),
-      ...(npm ? { okala: { channel: "npm" } } : {}),
+      ...(channel === undefined ? {} : { okala: { channel } }),
     };
     await writeFile(join(staging, "package.json"), `${JSON.stringify(packed, null, 2)}\n`);
     const { code, stderr } = await realSystem.run("npm", ["pack", staging, "--ignore-scripts", "--pack-destination", resolve(out)], { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? "" });

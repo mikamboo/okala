@@ -3,7 +3,7 @@ import { appendFile, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { upgrade, type UpgradeHost, type UpgradeOptions } from "../../src/ops/upgrade.js";
+import { refuseInImage, upgrade, type UpgradeHost, type UpgradeOptions } from "../../src/ops/upgrade.js";
 import type { RunResult } from "../../src/ops/system.js";
 import { FakeMachine } from "./fake-system.js";
 import { plainLine } from "../../src/ops/terminal.js";
@@ -323,5 +323,25 @@ describe("okala upgrade, for an okala that came from npm", () => {
   it("says what is still installed when the installation fails", async () => {
     codes.set("install", 2);
     await expect(upgradeFromNpm()).rejects.toThrow(/0\.2\.0 was not installed.*0\.1\.0 .*still installed/);
+  });
+});
+
+describe("refuseInImage", () => {
+  const holding = async (manifest: object): Promise<string> => {
+    const dir = await mkdtemp(join(tmpdir(), "okala-image-"));
+    await writeFile(join(dir, "package.json"), JSON.stringify({ version: "1.2.3", ...manifest }));
+    return dir;
+  };
+
+  it("refuses an okala that came with its image, and says what to run on the host", async () => {
+    const dir = await holding({ okala: { channel: "docker" } });
+    expect(() => { refuseInImage(dir); }).toThrow(/comes with its image.*nothing was changed.*on the host.*compose\.yaml[\s\S]*\n {4}docker compose pull\n {4}docker compose up --detach --wait$/);
+  });
+
+  it("lets every other okala go on", async () => {
+    for (const manifest of [{ okala: { channel: "npm" } }, {}, { okala: { channel: "brew" } }]) {
+      const dir = await holding(manifest);
+      expect(() => { refuseInImage(dir); }).not.toThrow();
+    }
   });
 });

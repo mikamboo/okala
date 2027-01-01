@@ -13,7 +13,7 @@ import { Option, type Command } from "commander";
 import { z } from "zod";
 import { commandCall, type Call } from "../io/frame.js";
 import { readRegistry, registeredRepo } from "../io/installed.js";
-import { AGENT_USER, REGISTRY_PATH, SPINE_USER, asUser, programPath } from "../io/layout.js";
+import { AGENT_USER, REGISTRY_PATH, SPINE_USER, asUser, installRoot, programPath } from "../io/layout.js";
 import type { AdminRequest } from "../ops/admin.js";
 import { initProject } from "../ops/init.js";
 import { doctor } from "../ops/doctor.js";
@@ -25,7 +25,7 @@ import { schedule, unschedule } from "../ops/schedule.js";
 import { NODE_CANDIDATES, installAsPerson, installOkala, trustedNode } from "../ops/install.js";
 import { realSystem } from "../ops/system.js";
 import { question } from "../ops/terminal.js";
-import { upgrade } from "../ops/upgrade.js";
+import { refuseInImage, upgrade } from "../ops/upgrade.js";
 import { UsageError, type JobIo } from "./job.js";
 import { askLine, personHost } from "./person.js";
 import { readSecret } from "./secret-input.js";
@@ -163,6 +163,8 @@ export function registerOpsCommands(program: Command, io: JobIo, version: string
     .option("--check", "only say whether there is a newer version")
     .option("--to <version>", "install this release instead, such as v0.1.0, also to go back")
     .action(async (options: { check?: boolean; to?: string }) => {
+      // First: in the container the person is root, and "without sudo" would mislead them.
+      refuseInImage(installRoot);
       refuseRoot("upgrade");
       // Ctrl-C ends the step in progress; okala then puts the clone back.
       process.on("SIGINT", () => undefined);

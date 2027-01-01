@@ -43,6 +43,15 @@ okala is before 1.0.0. A **fix** (`0.1.0` to `0.1.1`) never asks you to do anyth
 
 Installing from npm or from a file makes okala forget your clone. Install from the clone again to go back to building there.
 
+### With the Docker image {#with-the-docker-image}
+
+An okala that came with its Docker image takes its upgrades with a new image. `okala upgrade` changes nothing there, with or without `--check` and `--to`: an upgrade inside the container would be lost when the container is recreated. Wait for the end of any `okala run`, then run this on the host, in the folder of `compose.yaml`:
+
+```bash
+docker compose pull
+docker compose up --detach --wait
+```
+
 ## What an upgrade touches
 
 With a clone, there are two copies of okala: your clone, where you build it, and the installed copy, which runs. `okala upgrade` builds the first, then `okala install` copies it over the second.

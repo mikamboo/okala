@@ -15,7 +15,7 @@ import { notesBetween } from "../core/changelog.js";
 import { compareVersions, formatVersion, parseVersion, releasesFrom, releasesIn, skipsMinor, type Release, type Version } from "../core/version.js";
 import { readRegistry } from "../io/installed.js";
 import { REGISTRY_PATH, installRoot } from "../io/layout.js";
-import { cameFromNpm, numberOf, readBuild, versionOf } from "./build.js";
+import { channelOf, numberOf, readBuild, versionOf } from "./build.js";
 import { NPM_PACKAGE } from "./npm.js";
 import { runningPrograms } from "./processes.js";
 import { recordedSource, trustedNode, NODE_CANDIDATES } from "./install.js";
@@ -48,6 +48,12 @@ export function holds(dir: string, { version, commit }: Release): boolean {
   return commit === null || build === null || (build.commit === commit && !build.dirty);
 }
 
+/** An upgrade inside the container would change the container only, and be lost when it is recreated. */
+export function refuseInImage(dir: string): void {
+  if (channelOf(dir) !== "docker") return;
+  throw new SetupError("this okala comes with its image: an upgrade here would be lost with the container, so nothing was changed. Run these on the host, in the folder of compose.yaml:\n\n    docker compose pull\n    docker compose up --detach --wait");
+}
+
 /** Resolves to `false` when the version is installed but `doctor` found a problem. */
 export async function upgrade(system: System, host: UpgradeHost, options: UpgradeOptions): Promise<boolean> {
   const installed = join(system.root, installRoot);
@@ -55,7 +61,7 @@ export async function upgrade(system: System, host: UpgradeHost, options: Upgrad
   const clone = await recordedSource(system);
   if (current === null) throw new SetupError("no okala installed by okala install here; see docs/upgrade.md for a manual setup");
   if (clone !== null) return upgradeFromClone(system, host, options, { installed, current, clone });
-  if (cameFromNpm(installed)) return upgradeFromNpm(system, host, options, { installed, current });
+  if (channelOf(installed) === "npm") return upgradeFromNpm(system, host, options, { installed, current });
   throw new SetupError(`okala ${formatVersion(current)} was installed from a file, so it does not know where the next one is. Download the next okala-X.Y.Z.tgz, then run npx ./okala-X.Y.Z.tgz install in its folder`);
 }
 

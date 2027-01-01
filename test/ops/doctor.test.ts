@@ -151,6 +151,10 @@ describe("doctor", () => {
     it("never asks npm about an okala that came from a file", async () => {
       expect(await fromNpm(() => Promise.reject(new Error("asked")), {})).toBeUndefined();
     });
+
+    it("says nothing about releases for an okala that came with its image", async () => {
+      expect(await fromNpm(() => Promise.reject(new Error("asked")), { okala: { channel: "docker" } })).toBeUndefined();
+    });
   });
 
   it("fails when an account answers badly or not at all", async () => {
