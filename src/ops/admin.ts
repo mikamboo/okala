@@ -18,6 +18,7 @@ import { ConfigMissing, readToken, tokenPath, trustedConfig, type RegisteredRepo
 import { jobStore, writeAtomic } from "../io/job-store.js";
 import { AGENT_USER, CHECKS_USER, SPINE_USER, homeOf, programPath } from "../io/layout.js";
 import { ConfigError, DEFAULT_QUEUE_LABEL, type OkalaConfig } from "../config/schema.js";
+import type { Channel } from "./build.js";
 import { fail, messageOf, ok, warn, withId, type Finding } from "./report.js";
 import type { System } from "./system.js";
 
@@ -47,6 +48,8 @@ export interface AdminDeps {
   readonly now: () => number;
   readonly github: (repo: RegisteredRepo, token: string) => Pick<GitHubPort, "labelNames" | "ensureLabel">;
   readonly probe?: typeof probeToken;
+  /** Where the installed okala takes its upgrades: in the Docker image, Claude Code comes with the start. */
+  readonly channel?: Channel | null;
 }
 
 /** First version the headless run was proven on (phase 0 spike). */
@@ -271,11 +274,11 @@ export async function findClaude(home: string): Promise<string | null> {
 
 async function claudeFindings(deps: AdminDeps): Promise<Finding[]> {
   const claude = await findClaude(deps.home);
-  if (claude === null) return [withId("claude-missing", fail("Claude Code", `not installed for ${AGENT_USER}`, `sudo -iu ${AGENT_USER} bash -c 'curl -fsSL https://claude.ai/install.sh | bash'`))];
+  if (claude === null) return [withId("claude-missing", fail("Claude Code", `not installed for ${AGENT_USER}`, deps.channel === "docker" ? "on the host: docker compose restart okala" : `sudo -iu ${AGENT_USER} bash -c 'curl -fsSL https://claude.ai/install.sh | bash'`))];
   const env = { HOME: deps.home };
   const version = /^\d+\.\d+\.\d+/.exec((await deps.system.run(claude, ["--version"], env)).stdout)?.[0] ?? "0.0.0";
   const findings = [
-    withId("claude-code", atLeast(version, MIN_CLAUDE) ? ok("Claude Code", version) : fail("Claude Code", `${version}, okala needs ${MIN_CLAUDE} or later`, `sudo -iu ${AGENT_USER} ${claude} update`)),
+    withId("claude-code", atLeast(version, MIN_CLAUDE) ? ok("Claude Code", version) : fail("Claude Code", `${version}, okala needs ${MIN_CLAUDE} or later`, deps.channel === "docker" ? "on the host: docker compose pull && docker compose up --detach --wait (or a newer OKALA_CLAUDE_VERSION in compose.yaml)" : `sudo -iu ${AGENT_USER} ${claude} update`)),
   ];
   const token = await readPrivate(claudeTokenPath(deps.home));
   const status = await deps.system.run(claude, ["auth", "status"], { ...env, ...(token === null ? {} : { CLAUDE_CODE_OAUTH_TOKEN: token }) });

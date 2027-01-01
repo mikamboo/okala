@@ -39,3 +39,18 @@ describe("the npm job of ci.yml", () => {
     expect(Number(minor)).toBeGreaterThanOrEqual(15);
   });
 });
+
+describe("the container job of ci.yml", () => {
+  const { container, release } = workflow.jobs as Record<string, Job & { readonly "runs-on"?: string; readonly "timeout-minutes"?: number; readonly strategy?: { readonly matrix?: Record<string, string[]> } }>;
+
+  it("tests the image on both architectures, without emulation", () => {
+    expect(container?.strategy?.matrix).toEqual({ runner: ["ubuntu-latest", "ubuntu-24.04-arm"] });
+    expect(container?.["runs-on"]).toBe("${{ matrix.runner }}");
+    expect(container?.["timeout-minutes"]).toBeLessThanOrEqual(15);
+    expect(container?.steps.map(({ uses, run }) => uses ?? run)).toEqual(["actions/checkout@v4", "bash test/container/run.sh"]);
+  });
+
+  it("must pass before a release", () => {
+    expect(release?.needs).toEqual(["verify", "isolation", "container"]);
+  });
+});

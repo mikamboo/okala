@@ -223,4 +223,17 @@ describe("doctor, inside the unprivileged accounts", () => {
     await send(deps("okala-agent"), { op: "store-claude" }, "sk-ant-oat01-x");
     expect((await diagnose(deps("okala-agent"))).get("Claude login")?.status).toBe("ok");
   });
+
+  it("in the Docker image, does not suggest installing or updating Claude Code by hand", async () => {
+    const claude = join(home, ".local/bin/claude");
+    const inImage = (): AdminDeps => deps("okala-agent", { channel: "docker" });
+    // Without the version, as the paths of the machine running the tests may hold a Claude Code.
+    if ((await findClaude(home)) === null) expect((await diagnose(inImage())).get("Claude Code")?.fix).toBe("on the host: docker compose restart okala");
+    await mkdir(dirname(claude), { recursive: true });
+    await writeFile(claude, "");
+    await chmod(claude, 0o755);
+    machine.answers.set(`${claude} --version`, { stdout: "2.1.99 (Claude Code)" });
+    // The next start would put the version of the image back over any other one.
+    expect((await diagnose(inImage())).get("Claude Code")?.fix).toMatch(/docker compose pull.*OKALA_CLAUDE_VERSION/);
+  });
 });

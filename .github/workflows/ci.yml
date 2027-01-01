@@ -68,12 +68,26 @@ jobs:
           sudo install -o root -g root -m 0755 "$(readlink -f "$(command -v node)")" /usr/local/bin/node
           sudo env "PATH=$PATH" OKALA_DISPOSABLE=1 bash test/isolation/run.sh
 
+  # Builds the official image and starts it, on each architecture it is published
+  # for, without emulation (decision 058).
+  container:
+    name: Docker image
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash test/container/run.sh
+
   # Publishes the version of package.json, once its pull request is merged
   # (RELEASING.md). Every other push to main ends at the first step.
   release:
     name: Publish the release
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [verify, isolation]
+    needs: [verify, isolation, container]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:

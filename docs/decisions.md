@@ -4,6 +4,7 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 
 | # | Date | Decision | Status |
 |---|---|---|---|
+| 058 | 2027-01-01 | The official Docker image holds no Claude Code; it is installed at the first start, at a version the image fixes | Accepted |
 | 057 | 2027-01-01 | `okala watch --web --host` lets a published port reach the page in a container | Accepted |
 | 056 | 2026-12-31 | The videos of the docs site are in Vercel Blob, not in Git | Accepted |
 | 055 | 2027-01-01 | The Docker install runs one container per set of volumes, with the accounts in the image | Accepted, completes 050 |
@@ -63,6 +64,12 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 | 001 | 2026-11-29 | Labels and commands follow Kubernetes/Prow conventions | Accepted |
 
 ---
+
+### 058 · No Claude Code in the image
+- **Decision:** the official image holds no Claude Code. The container installs it at its first start, with Anthropic's installer, as `okala-agent`, at a version the image fixes (`OKALA_CLAUDE_VERSION`); a managed setting stops it from updating itself. The image is published on ghcr.io for `amd64` and `arm64`, and tokens are typed in the container. Chosen by the owner on 2027-01-01.
+- **Why:** Anthropic asks for its Commercial Terms to preinstall Claude Code in a product ([source](https://code.claude.com/docs/en/legal-and-compliance)).
+- **Cost:** the first start needs the network. Without it, the container still starts and says how to try again.
+- **Rejected:** Claude Code in the image (those terms); each project adding it in its own Dockerfile (everyone must build an image before trying okala).
 
 ### 057 · `--host` for the page in a container
 - **Decision:** `okala watch --web` takes `--host <address>`, with `--port`. The default stays `127.0.0.1`. The link and the host a request must name stay `127.0.0.1`, whatever the address. Asked for by the owner on 2027-01-01.
