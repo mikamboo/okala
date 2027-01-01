@@ -21,6 +21,7 @@ pnpm build
   - any behaviour change → a line under `## [Unreleased]` in `CHANGELOG.md` (CI fails otherwise);
   - a change to a page of `docs/` → the same change in French in `docs/fr/`, with the same section ids `{#…}` (`test/docs/pages.test.ts` compares the structure and the commands, not the sentences);
   - progress on a lot or phase → `docs/roadmap.md`;
+  - a change to the harness (how agents are launched, their rights, hooks, sandbox, checks, budgets) → `docs/harness.md`; Claude Code stays replaceable (decision 059);
   - a design decision or a reversal → a new entry in `docs/decisions.md`. Never rewrite an old entry; supersede it.
 - **The core stays pure.** `src/core` does no I/O: no filesystem, no network, no clock (pass `now` in).
 - **Never weaken a gate to make a test pass.** The state machine refuses illegal moves on purpose.

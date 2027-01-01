@@ -65,6 +65,7 @@ Objectif : ne plus dépendre d'un seul modèle ni d'un seul harnais, et prouver 
 | 4 | Fournisseur au choix : Claude Code avec DeepSeek, par son API compatible Anthropic ; clé API et tarifs | 💤 |
 | 5 | Une interface de harnais, puis OpenCode avec une API compatible OpenAI | 💤 |
 | 6 | Harnais, fournisseur et modèle réglés par agent | 💤 |
+| 7 | Ce qu'apporte chaque pièce du [harnais](harness.md) : la retirer, rejouer les évaluations, comparer | 💤 |
 
 **Terminée quand** le même jeu compare trois configurations (Claude Code et Claude, Claude Code et DeepSeek, OpenCode et un modèle compatible OpenAI) sur le résultat, les tours, le coût et la durée.
 
@@ -79,6 +80,10 @@ Objectif : utiliser okala sur des projets qui comptent.
 | 3 | Une notification quand une porte t'attend | 💤 |
 | 4 | Le builder isolé des autres agents, dans son propre conteneur | 💤 |
 | 5 | Liste d'accès réseau autorisés, clés API protégées | 💤 |
+| 6 | Essai d'une sandbox autour de toute la session du builder, hook `Stop` compris, quel que soit le harnais ([harnais](harness.md#isolate)) | 💤 |
+| 7 | Le réseau des vérifications coupé ou filtré | 💤 |
+| 8 | Les remarques de relecture qui reviennent deviennent un changement de `CLAUDE.md` ou des vérifications, validé par une personne | 💤 |
+| 9 | La page du harnais découpée en `docs/harness/` (carte, sandbox, évaluations, veille), quand il y aura de quoi la remplir | 💤 |
 
 **Terminée quand** 30 vraies issues sont traitées, dont 70 % fusionnées sans reprise, et que le builder ne peut plus falsifier un verdict.
 
