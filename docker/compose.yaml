@@ -1,0 +1,18 @@
+# okala in one container. In .env, next to this file: OKALA_REPO=your-name/your-project
+name: okala
+services:
+  okala:
+    image: ghcr.io/mikamboo/okala:${OKALA_VERSION:-latest}
+    environment:
+      OKALA_REPO: ${OKALA_REPO:?write OKALA_REPO=your-name/your-project in .env}
+    ports:
+      - "127.0.0.1:48080:48080" # the page of okala watch --web
+    volumes:
+      - spine:/home/okala # the GitHub token and the jobs
+      - agent:/home/okala-agent # the Claude token and Claude Code
+      - etc:/etc/okala # the repositories
+    restart: unless-stopped
+volumes:
+  spine:
+  agent:
+  etc:
