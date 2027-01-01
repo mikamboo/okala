@@ -24,6 +24,8 @@ okala watch --web                  # 4. follow the agents live, in your browser
 
 Run the commands one at a time, without `sudo`. Between 2 and 3, push the files `okala init` wrote to your base branch, and label an issue `okala`. Start 4 in a second terminal, while 3 works.
 
+With Docker, no account is created on your machine: [run okala with Docker](docker.md).
+
 [Getting started](getting-started.md) explains every step. Prefer to let Claude Code prepare the project? [Give it this prompt](getting-started.md#with-claude-code).
 
 ## Why you can let it merge

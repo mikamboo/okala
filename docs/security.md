@@ -54,6 +54,15 @@ okala runs autonomous agents on your code with write access to your repository. 
 - Merge a PR that touches its own configuration (`.okala/**`, `.claude/**`, `CLAUDE.md`, `AGENTS.md`, workflows) without you.
 - Deploy. okala stops at the merge. If your base branch deploys on merge, add a release gate first (see [Concepts](concepts.md#gates)).
 
+## In the Docker image {#docker}
+
+The [Docker image](docker.md) puts the whole of okala in one container ([decision 050](decisions.md)).
+
+- **It adds a wall around okala.** The container of its `compose.yaml` gets no folder of your machine and no Docker socket, and publishes one port, on `127.0.0.1` only. What an agent or a check does stays inside, apart from what it sends over the network.
+- **Inside, nothing changes.** The same three users and sudo rules keep the tokens apart, and `okala doctor` checks them there.
+- **It does not protect the agents from each other, and does not filter the network.** The residual risks below remain. The GitHub token and the agents are in the same container, made for one person, not for several customers.
+- Who can read the tokens in the volumes, and why `no-new-privileges` cannot be used: [Limits](docker.md#limits).
+
 ## Residual risks
 
 - **The builder shares its OS user with the reviewers and the approver.** A hostile builder, misled by an issue for example, could write their files or call `okala-job` itself. The checks, the merge guards and your own gates do not depend on that user. Until the builder is isolated (phase 4), use okala on projects where a bad merge is cheap, or set `merge.mode: manual`.

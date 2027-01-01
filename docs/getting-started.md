@@ -2,7 +2,7 @@
 
 Install okala, prepare a repository and give it a first issue, in about 30 minutes.
 
-**You need:** Linux or WSL with `sudo`, git, Node.js 22.12 to 24 installed system-wide (not only under `nvm`), a Claude plan, and a GitHub repository to play with (here `your-name/your-project`). On Windows, [start from a fresh WSL](wsl.md): it replaces steps 1, 2 and 4.
+**You need:** Linux or WSL with `sudo`, git, Node.js 22.12 to 24 installed system-wide (not only under `nvm`), a Claude plan, and a GitHub repository to play with (here `your-name/your-project`). On Windows, [start from a fresh WSL](wsl.md): it replaces steps 1, 2 and 4. To create no account on your machine, [run okala with Docker](docker.md) instead of this tutorial.
 
 ::: warning Early version
 The agents have only worked on okala's own sandbox so far. Start with a sandbox repository and small issues, and read what they merge. To learn the workflow first, [walk a job step by step](job-lifecycle.md#walk-a-job-step-by-step).

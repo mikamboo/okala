@@ -39,6 +39,7 @@ const en: LocaleSpecificConfig<SiteTheme> = {
         items: [
           { text: "Getting started (tutorial)", link: "/getting-started" },
           { text: "Start from a fresh WSL", link: "/wsl" },
+          { text: "Run with Docker", link: "/docker" },
           { text: "Upgrade okala", link: "/upgrade" },
           { text: "Configuration", link: "/configuration" },
           { text: "Commands and labels", link: "/commands" },
@@ -85,6 +86,7 @@ const fr: LocaleSpecificConfig<SiteTheme> = {
         items: [
           { text: "Prise en main (tutoriel)", link: "/fr/getting-started" },
           { text: "Partir d'un WSL neuf", link: "/fr/wsl" },
+          { text: "Avec Docker", link: "/fr/docker" },
           { text: "Mettre à jour okala", link: "/fr/upgrade" },
           { text: "Configuration", link: "/fr/configuration" },
           { text: "Commandes et labels", link: "/fr/commands" },
