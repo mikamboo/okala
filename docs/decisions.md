@@ -4,6 +4,7 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 
 | # | Date | Decision | Status |
 |---|---|---|---|
+| 059 | 2027-01-01 | The harness has its own page, and Claude Code stays a replaceable harness | Accepted, completes 051 |
 | 058 | 2027-01-01 | The official Docker image holds no Claude Code; it is installed at the first start, at a version the image fixes | Accepted |
 | 057 | 2027-01-01 | `okala watch --web --host` lets a published port reach the page in a container | Accepted |
 | 056 | 2026-12-31 | The videos of the docs site are in Vercel Blob, not in Git | Accepted |
@@ -64,6 +65,12 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 | 001 | 2026-11-29 | Labels and commands follow Kubernetes/Prow conventions | Accepted |
 
 ---
+
+### 059 · A page for the harness, which stays replaceable
+- **Decision:** [harness engineering](harness.md) has one page, with what is in place, what depends on Claude Code and a checklist. It changes in the same pull request as the harness. Claude Code must stay replaceable: a new dependency on it joins the list of that page, and a test in `test/docs/` fails otherwise. A sandbox wraps the process, so that it works with any harness. The order of 051 stands: evals, models, then harnesses. Chosen by the owner on 2027-01-01.
+- **Why:** the harness is where okala improves, and its state was spread over the architecture, the security model and the roadmap. A list kept by a test shows what replacing Claude Code would cost.
+- **Cost:** one more page in two languages. The test reads words, not behaviour: a new dependency inside a file already listed goes unseen.
+- **Rejected:** a folder of pages now (mostly empty; planned in phase 4); the roadmap only (no overview).
 
 ### 058 · No Claude Code in the image
 - **Decision:** the official image holds no Claude Code. The container installs it at its first start, with Anthropic's installer, as `okala-agent`, at a version the image fixes (`OKALA_CLAUDE_VERSION`); a managed setting stops it from updating itself. The image is published on ghcr.io for `amd64` and `arm64`, and tokens are typed in the container. Chosen by the owner on 2027-01-01.

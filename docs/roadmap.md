@@ -65,6 +65,7 @@ Goal: no longer depend on one model or one harness, and prove what each choice i
 | 4 | Choice of provider: Claude Code with DeepSeek, through its Anthropic-compatible API; API key and prices | 💤 |
 | 5 | A harness interface, then OpenCode with an OpenAI-compatible API | 💤 |
 | 6 | Harness, provider and model set per agent | 💤 |
+| 7 | What each part of the [harness](harness.md) brings: remove it, run the evals, compare | 💤 |
 
 **Done when** the same set compares three configurations (Claude Code and Claude, Claude Code and DeepSeek, OpenCode and an OpenAI-compatible model) on outcome, rounds, cost and duration.
 
@@ -79,6 +80,10 @@ Goal: use okala on projects that matter.
 | 3 | A notification when a gate waits for you | 💤 |
 | 4 | The builder isolated from the other agents, in its own container | 💤 |
 | 5 | Network allowlist, protected API keys | 💤 |
+| 6 | Trial of a sandbox around the builder's whole session, `Stop` hook included, with any harness ([harness](harness.md#isolate)) | 💤 |
+| 7 | The network of the checks cut or filtered | 💤 |
+| 8 | Review findings that come back become a change to `CLAUDE.md` or the checks, approved by a person | 💤 |
+| 9 | The harness page split into `docs/harness/` (map, sandbox, evals, research), once there is enough to fill it | 💤 |
 
 **Done when** 30 real issues are handled, 70% of them merged without rework, and the builder can no longer forge a verdict.
 

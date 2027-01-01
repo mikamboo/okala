@@ -32,6 +32,7 @@ const en: LocaleSpecificConfig<SiteTheme> = {
           { text: "Concepts", link: "/concepts" },
           { text: "Job lifecycle", link: "/job-lifecycle" },
           { text: "Security model", link: "/security" },
+          { text: "Harness engineering", link: "/harness" },
         ],
       },
       {
@@ -53,7 +54,6 @@ const en: LocaleSpecificConfig<SiteTheme> = {
         items: [
           { text: "Roadmap", link: "/roadmap" },
           { text: "Design decisions", link: "/decisions" },
-          { text: "Study: resume in place (021)", link: "/proposals/021-resume-in-place" },
         ],
       },
     ],
@@ -79,6 +79,7 @@ const fr: LocaleSpecificConfig<SiteTheme> = {
           { text: "Concepts", link: "/fr/concepts" },
           { text: "Cycle de vie d'un job", link: "/fr/job-lifecycle" },
           { text: "Modèle de sécurité", link: "/fr/security" },
+          { text: "Harness engineering", link: "/fr/harness" },
         ],
       },
       {
@@ -100,7 +101,6 @@ const fr: LocaleSpecificConfig<SiteTheme> = {
         items: [
           { text: "Feuille de route", link: "/fr/roadmap" },
           { text: "Décisions de conception (en anglais)", link: "/decisions" },
-          { text: "Étude : reprendre sur place (021, en anglais)", link: "/proposals/021-resume-in-place" },
         ],
       },
     ],

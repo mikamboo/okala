@@ -8,6 +8,7 @@ Every pull request that changes behaviour (`src/`, `agents/`, `templates/`, `INS
 
 ### Added
 - **A page for the Docker image,** [docs/docker.md](docs/docker.md), in English and French: start the container, store the two tokens, prepare the project, run, add tools or repositories, upgrade, limits and removal.
+- **A docs page on [harness engineering](docs/harness.md):** what okala's harness does, what depends on Claude Code and what comes next, with new lots in the roadmap (decision 059).
 - **A Docker image of okala, with its `compose.yaml`**, in `docker/`: okala and its three accounts in one container. Claude Code is not in the image: the first start installs it from Anthropic (decision 058). From the next release, CI publishes it as `ghcr.io/mikamboo/okala`, for `amd64` and `arm64`, once both are tested.
 - **`okala upgrade` knows an okala that came with its Docker image:** it changes nothing there and prints the two `docker compose` commands to run on the host. `scripts/package.mjs --docker` packs such an okala.
 - **The current version on the docs site:** a menu shows it on every page, with its release notes, all the releases and the changelog. A notice says when the docs may be ahead of it (decision 047).
