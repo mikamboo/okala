@@ -4,6 +4,7 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 
 | # | Date | Decision | Status |
 |---|---|---|---|
+| 056 | 2026-12-31 | The videos of the docs site are in Vercel Blob, not in Git | Accepted |
 | 054 | 2026-12-31 | `hermes` leaves the config schema at once, without a notice | Accepted, supersedes 051 in part |
 | 053 | 2026-12-31 | VitePress runs on Vite 6.4.6, outside the range it asks for, until a stable VitePress asks for a fixed Vite | Accepted |
 | 052 | 2026-12-31 | The history of the jobs stays in files, with a permanent journal; agents keep no memory between jobs | Accepted |
@@ -60,6 +61,11 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 | 001 | 2026-11-29 | Labels and commands follow Kubernetes/Prow conventions | Accepted |
 
 ---
+
+### 056 · Videos out of Git
+- **Decision:** the MP4 files are in a public Vercel Blob store, `okala-media`. Each version has its own name (`video/okala-en-v2.mp4`), never overwritten. Captions and preview images stay in `docs/public/video/`.
+- **Why:** each new version added about 14 MB to a history of 9.5 MB, for every clone. A new name avoids an old copy in a cache. Captions are text to review, and a browser wants them on the site's own address.
+- **Limits:** the free plan of Vercel allows 10 GB of transfer a month, about 1,400 full views; past it, the store is closed for 30 days and the page shows only the preview image. Cloudflare R2 is the way out if that happens. The videos already in the history stay there: rewriting it would break the clones and the tags.
 
 ### 055 · One container, with the accounts in the image
 - **Decision:** the Docker install runs one container per set of volumes, and commands enter it with `exec`. The image holds the three accounts with fixed ids, and `okala install` runs at each start. Completes 050.

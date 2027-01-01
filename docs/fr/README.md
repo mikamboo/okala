@@ -4,8 +4,8 @@
 
 Tu écris l'intention, l'usine fait le reste.
 
-<video controls preload="none" poster="/video/okala-fr-poster.jpg" width="1600" height="900" aria-label="Présentation d'okala en 1 minute 47">
-  <source src="/video/okala-fr.mp4" type="video/mp4">
+<video controls preload="none" poster="/video/okala-fr-poster.jpg" width="1600" height="900" aria-label="Présentation d'okala en 1 minute 51">
+  <source src="https://ys2gq0f90ekz6wqw.public.blob.vercel-storage.com/video/okala-fr-v2.mp4" type="video/mp4">
   <track kind="captions" src="/video/okala-fr.vtt" srclang="fr" label="Français">
 </video>
 

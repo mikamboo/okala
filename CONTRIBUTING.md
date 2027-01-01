@@ -30,6 +30,14 @@ Read [the architecture](docs/architecture.md) and [the design decisions](docs/de
 
 The pages of `docs/` are published at [okala-sdlc.vercel.app](https://okala-sdlc.vercel.app), in English and in French, and rebuilt on every merge to `main`: write nothing private there. To read them locally, run `corepack pnpm docs:dev`.
 
+Videos are not in Git (decision 056): the maintainer uploads each version under a new name to the `okala-media` Blob store, then the page takes the new address.
+
+```bash
+scripts/publish-video.sh <render-dir> <version>   # uploads, checks playback, updates the page and captions
+```
+
+The video sources are not in this repository. The maintainer keeps them, with the production steps in their `README.md`.
+
 `test/docs/` fails when a config key, a command or an agent is undocumented, or when a French page no longer has the structure of the English one. CI fails when behaviour changes without a changelog entry.
 
 ## Isolation tests

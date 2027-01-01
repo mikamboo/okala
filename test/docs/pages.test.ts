@@ -70,3 +70,17 @@ describe("pages of the docs", () => {
     });
   });
 });
+
+describe("the videos", () => {
+  it("are not in the repository (decision 056)", () => {
+    const files = readdirSync(new URL("public/", docs), { recursive: true, encoding: "utf8" });
+    expect(files.filter((name) => /\.(?:mp4|webm|mov)$/i.test(name))).toEqual([]);
+  });
+
+  it.each([["README.md", "en"], ["fr/README.md", "fr"]])("%s plays a numbered version from Blob, with captions of the site", (page, language) => {
+    const text = read(page);
+    expect(text).toMatch(new RegExp(`<source src="https://[a-z0-9]+\\.public\\.blob\\.vercel-storage\\.com/video/okala-${language}-v\\d+\\.mp4"`));
+    expect(existsSync(new URL(`public/video/okala-${language}.vtt`, docs))).toBe(true);
+    expect(text).toContain(`src="/video/okala-${language}.vtt"`);
+  });
+});
