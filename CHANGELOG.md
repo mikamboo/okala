@@ -7,6 +7,7 @@ Every pull request that changes behaviour (`src/`, `agents/`, `templates/`, `INS
 ## [Unreleased]
 
 ### Added
+- **A Docker image of okala, with its `compose.yaml`**, in `docker/`: okala and its three accounts in one container. Claude Code is not in the image: the first start installs it from Anthropic (decision 058). The image is not published yet.
 - **`okala upgrade` knows an okala that came with its Docker image:** it changes nothing there and prints the two `docker compose` commands to run on the host. `scripts/package.mjs --docker` packs such an okala.
 - **The current version on the docs site:** a menu shows it on every page, with its release notes, all the releases and the changelog. A notice says when the docs may be ahead of it (decision 047).
 - **The page of `okala watch --web` from a container:** `--host 0.0.0.0`, with `--port`, lets a published port reach it. Without it, the page still listens on `127.0.0.1` only (decision 057).

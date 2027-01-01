@@ -40,6 +40,16 @@ The video sources are not in this repository. The maintainer keeps them, with th
 
 `test/docs/` fails when a config key, a command or an agent is undocumented, or when a French page no longer has the structure of the English one. CI fails when behaviour changes without a changelog entry.
 
+## The Docker image
+
+`docker/` holds the official image and its `compose.yaml`. To build and check it, with Docker and git only:
+
+```bash
+bash test/container/run.sh
+```
+
+It builds from a clone of the last commit, so commit first. It needs port 48080 free and the network, and removes the containers and volumes it creates. CI runs it on `amd64` and `arm64`.
+
 ## Isolation tests
 
 `test/isolation/` creates real OS users: run it on a disposable machine only, or let CI do it.
