@@ -32,6 +32,7 @@ const en: LocaleSpecificConfig<SiteTheme> = {
           { text: "Concepts", link: "/concepts" },
           { text: "Job lifecycle", link: "/job-lifecycle" },
           { text: "Security model", link: "/security" },
+          { text: "Harness engineering", link: "/harness" },
         ],
       },
       {
@@ -78,6 +79,7 @@ const fr: LocaleSpecificConfig<SiteTheme> = {
           { text: "Concepts", link: "/fr/concepts" },
           { text: "Cycle de vie d'un job", link: "/fr/job-lifecycle" },
           { text: "Modèle de sécurité", link: "/fr/security" },
+          { text: "Harness engineering", link: "/fr/harness" },
         ],
       },
       {
