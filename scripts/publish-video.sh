@@ -39,6 +39,19 @@ probe() {
     END { print code, type, size }'
 }
 
+# A new upload can answer 404 for a while: ask again for a little over two minutes before giving up.
+wait_online() { # <url> <expected probe>
+  local got="" delay
+  for delay in 0 5 10 20 40 60; do
+    [ "$delay" -eq 0 ] || echo "not online yet, new check in ${delay}s"
+    sleep "$delay"
+    got=$(probe "$1") || got="no answer"
+    [ "$got" != "$2" ] || return 0
+  done
+  echo "error: ${1##*/}: expected '$2', got '$got'" >&2
+  return 1
+}
+
 for lang in fr en; do
   name="okala-$lang-v$version.mp4"
   expected="206 video/mp4 $(wc -c <"$dir/$name" | tr -d ' ')"
@@ -48,8 +61,7 @@ for lang in fr en; do
     continue
   fi
   pnpm dlx vercel@69.5.1 blob put "$dir/$name" --pathname "video/$name" --access public
-  got=$(probe "$base/video/$name")
-  [ "$got" = "$expected" ] || die "$name: expected '$expected', got '$got'"
+  wait_online "$base/video/$name" "$expected"
   echo "$name: online and seekable"
 done
 
