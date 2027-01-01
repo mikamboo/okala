@@ -72,7 +72,7 @@ describe("pages of the docs", () => {
 });
 
 describe("the videos", () => {
-  it("are not in the repository (decision 053)", () => {
+  it("are not in the repository (decision 056)", () => {
     const files = readdirSync(new URL("public/", docs), { recursive: true, encoding: "utf8" });
     expect(files.filter((name) => /\.(?:mp4|webm|mov)$/i.test(name))).toEqual([]);
   });
