@@ -208,7 +208,8 @@ echo "ok - schedule: systemd runs the agents as okala-agent, and --off leaves no
 # An upgrade from the clone, with a timer and somebody at work. Last: it removes the fakes.
 upgrade() { node "$here/../../dist/cli/index.js" install; }
 okala schedule --repo o/job --every 45m
-sleep 30 | (cd / && sudo -u okala-agent "$lib/bin/okala-session" watch --repo o/job) >/dev/null 2>&1 &
+# Its input stays open without a pipe, so that `wait` below does not sit out the sleep.
+(cd / && sudo -u okala-agent "$lib/bin/okala-session" watch --repo o/job) < <(sleep 30) >/dev/null 2>&1 &
 for _ in {1..50}; do pgrep -f "^\S*node $lib/dist/cli/session.js watch" >/dev/null && break; sleep 0.2; done
 if upgrade 2>/tmp/okala-upgrade.err; then die "okala install replaced okala while it was at work"; fi
 grep -qF 'okala is working (okala watch for o/job)' /tmp/okala-upgrade.err || die "$(cat /tmp/okala-upgrade.err)"

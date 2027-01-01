@@ -1,12 +1,14 @@
 import { execFileSync } from "node:child_process";
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 
 interface Step {
+  readonly id?: string;
+  readonly if?: string;
   readonly uses?: string;
   readonly run?: string;
   readonly with?: Record<string, unknown>;
@@ -21,10 +23,13 @@ interface Job {
   readonly "runs-on"?: string;
   readonly steps: readonly Step[];
 }
-const workflow = parse(readFileSync(fileURLToPath(new URL("../../.github/workflows/ci.yml", import.meta.url)), "utf8")) as {
+interface Workflow {
+  readonly on: { readonly pull_request?: { readonly types?: string[] } | null };
   readonly permissions: Record<string, string>;
-  readonly jobs: Record<string, Job>;
-};
+  readonly jobs: Record<string, Job & { readonly name?: string }>;
+}
+const load = (file: string): Workflow => parse(readFileSync(fileURLToPath(new URL(`../../.github/workflows/${file}`, import.meta.url)), "utf8")) as Workflow;
+const workflow = load("ci.yml");
 
 describe("the npm job of ci.yml", () => {
   const { npm, ...others } = workflow.jobs;
@@ -168,9 +173,101 @@ describe("the jobs that publish the image", () => {
   });
 });
 
-describe("every job of ci.yml", () => {
+/** Runs `script` on the merge commit GitHub checks out for a pull request that does `change`. */
+function reachesBoundary(script: string, change: (repo: string) => void, event = "pull_request"): string {
+  const dir = mkdtempSync(join(tmpdir(), "okala-ci-"));
+  try {
+    const repo = join(dir, "repo");
+    const git = (...args: string[]): void => {
+      execFileSync("git", ["-C", repo, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", ...args], { stdio: "pipe" });
+    };
+    execFileSync("git", ["init", "-q", "-b", "main", repo]);
+    write(repo, "src/old.ts", "export const old = 1;\n");
+    git("add", "-A");
+    git("commit", "-qm", "base");
+    git("switch", "-qc", "change");
+    change(repo);
+    git("add", "-A");
+    git("commit", "-qm", "change");
+    git("switch", "-q", "main");
+    git("merge", "-q", "--no-ff", "-m", "merge", "change");
+    const output = join(dir, "output");
+    writeFileSync(output, "");
+    execFileSync("bash", ["-eu", "-c", script], { cwd: repo, env: { PATH: process.env.PATH ?? "", HOME: dir, GITHUB_EVENT_NAME: event, GITHUB_OUTPUT: output }, stdio: "pipe" });
+    return readFileSync(output, "utf8").trim();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+function write(repo: string, path: string, content = "new\n"): void {
+  mkdirSync(dirname(join(repo, path)), { recursive: true });
+  writeFileSync(join(repo, path), content);
+}
+const adds =
+  (...paths: string[]) =>
+  (repo: string): void => {
+    for (const path of paths) write(repo, path);
+  };
+
+describe("the token boundary job of ci.yml", () => {
+  const steps = workflow.jobs.isolation?.steps ?? [];
+  const decides = steps.findIndex(({ id }) => id === "changes");
+  const script = steps[decides]?.run ?? "";
+
+  it("always reports, as main requires it, and skips only its steps", () => {
+    expect(workflow.jobs.isolation?.if).toBeUndefined();
+    expect(steps[0]).toMatchObject({ uses: "actions/checkout@v4", with: { "fetch-depth": 2 } });
+    expect(decides).toBe(1);
+    expect(steps.length).toBeGreaterThan(2);
+    for (const step of steps.slice(decides + 1)) expect(step.if, step.run ?? step.uses).toBe("steps.changes.outputs.run == 'true'");
+  });
+
+  it.each([["docs/roadmap.md"], ["docs/fr/roadmap.md"], ["docs/public/video/en.vtt"], ["test/docs/pages.test.ts"], ["README.md"], ["CHANGELOG.md"], ["vercel.json"]])(
+    "skips a pull request that changes only %s",
+    (path) => {
+      expect(reachesBoundary(script, adds(path))).toBe("run=false");
+    },
+  );
+
+  it.each([["src/core/a.ts"], ["agents/builder.md"], ["templates/a.md"], ["INSTALL.md"], ["test/isolation/run.sh"], [".github/workflows/ci.yml"], ["package.json"], ["a-new-folder/a.txt"]])(
+    "runs for a pull request that changes %s, even next to docs",
+    (path) => {
+      expect(reachesBoundary(script, adds("docs/roadmap.md", path))).toBe("run=true");
+    },
+  );
+
+  it("runs when a file leaves the code for the docs", () => {
+    expect(reachesBoundary(script, (repo) => {
+      mkdirSync(join(repo, "docs"), { recursive: true });
+      renameSync(join(repo, "src/old.ts"), join(repo, "docs/old.ts"));
+    })).toBe("run=true");
+  });
+
+  it("runs on every push to main, which may publish a release", () => {
+    expect(reachesBoundary(script, adds("docs/roadmap.md"), "push")).toBe("run=true");
+  });
+});
+
+describe("the changelog check", () => {
+  it("is the only thing a label change starts again", () => {
+    const changelog = load("changelog.yml");
+    expect(changelog.on.pull_request?.types).toEqual(["opened", "synchronize", "reopened", "labeled", "unlabeled"]);
+    expect(workflow.on.pull_request?.types).toBeUndefined();
+    expect(workflow.jobs).not.toHaveProperty("changelog");
+  });
+
+  it("keeps the name main requires, and can only read", () => {
+    const changelog = load("changelog.yml");
+    expect(changelog.jobs.changelog?.name).toBe("Changelog updated");
+    expect(changelog.permissions).toEqual({ contents: "read" });
+    expect(changelog.jobs.changelog?.if).toBe("!contains(github.event.pull_request.labels.*.name, 'skip-changelog')");
+  });
+});
+
+describe("every job of every workflow", () => {
   it("uses only GitHub's own actions", () => {
-    for (const [name, job] of Object.entries(workflow.jobs)) {
+    for (const [name, job] of Object.entries({ ...workflow.jobs, ...load("changelog.yml").jobs })) {
       for (const { uses } of job.steps) if (uses !== undefined) expect(uses, name).toMatch(/^actions\//);
     }
   });

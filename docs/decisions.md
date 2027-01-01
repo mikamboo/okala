@@ -4,6 +4,7 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 
 | # | Date | Decision | Status |
 |---|---|---|---|
+| 060 | 2027-01-01 | The token boundary job reports on every pull request, and replays the attacks only when a change can reach the boundary | Accepted |
 | 059 | 2027-01-01 | The harness has its own page, and Claude Code stays a replaceable harness | Accepted, completes 051 |
 | 058 | 2027-01-01 | The official Docker image holds no Claude Code; it is installed at the first start, at a version the image fixes | Accepted |
 | 057 | 2027-01-01 | `okala watch --web --host` lets a published port reach the page in a container | Accepted |
@@ -65,6 +66,13 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 | 001 | 2026-11-29 | Labels and commands follow Kubernetes/Prow conventions | Accepted |
 
 ---
+
+### 060 · The attacks are replayed when a change can reach them
+- **Decision:** on a pull request that changes only `docs/`, `test/docs/`, `vercel.json` or a Markdown file at the root (`INSTALL.md` apart, which ships in the package), the `Token boundary` job passes without replaying the attacks of 023. Every other file runs them, as does every push to `main`.
+- **Why:** the job took nearly five minutes, three times the rest of CI, and about one pull request in three changed nothing it reads.
+- **How:** the job starts and decides by itself. `main` requires it: a workflow filtered by path would never report, and a skipped job behind another one would pass if that other one failed.
+- **Cost:** a list to keep true. A file outside it runs the job, and the push to `main`, before any release, runs it whatever the pull request said.
+- **Rejected:** `paths-ignore` on the workflow; a third-party action to read the changed paths (the repository allows GitHub's only).
 
 ### 059 · A page for the harness, which stays replaceable
 - **Decision:** [harness engineering](harness.md) has one page, with what is in place, what depends on Claude Code and a checklist. It changes in the same pull request as the harness. Claude Code must stay replaceable: a new dependency on it joins the list of that page, and a test in `test/docs/` fails otherwise. A sandbox wraps the process, so that it works with any harness. The order of 051 stands: evals, models, then harnesses. Chosen by the owner on 2027-01-01.

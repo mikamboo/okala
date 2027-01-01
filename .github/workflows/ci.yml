@@ -2,7 +2,6 @@ name: CI
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [main]
 
@@ -47,25 +46,46 @@ jobs:
         run: pnpm docs:build
 
   # Creates real OS users and sudo rules on the throwaway runner and replays
-  # the attacks of decision 023.
+  # the attacks of decision 023. main requires this job: it always reports, and
+  # skips its steps when a pull request changes only what the replay never
+  # reads (decision 060).
   isolation:
     name: Token boundary
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2 # the merge commit of a pull request, and its base
+      - id: changes
+        name: Can this change reach the boundary?
+        run: |
+          run=true
+          if [[ $GITHUB_EVENT_NAME == pull_request ]]; then
+            files="$(git diff --no-renames --name-only HEAD^1 HEAD)"
+            grep -qvE '^(docs|test/docs)/|^[^/]+\.md$|^vercel\.json$' <<<"$files" || run=false
+            # INSTALL.md ships in the package.
+            if grep -qx 'INSTALL\.md' <<<"$files"; then run=true; fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
+        if: steps.changes.outputs.run == 'true'
         with:
           node-version: 22
       - name: Install and build
+        if: steps.changes.outputs.run == 'true'
         run: corepack enable && pnpm install --frozen-lockfile && pnpm build
       - name: Install with okala install, then replay the attacks
+        if: steps.changes.outputs.run == 'true'
         # GitHub's image lets every user write to /usr/local, Node.js included;
-        # okala install refuses such a machine, so give it a sound one.
+        # okala install refuses such a machine, so give it a sound one. It looks
+        # at the folders on the way to okala, not at all they hold.
+        # Its /etc/skel also holds whole toolchains, which every new account
+        # would copy: keep only the files, as on a real machine.
         run: |
-          sudo chmod -R go-w /usr/local/bin /usr/local/lib
-          sudo chmod go-w /usr/local
+          sudo chmod go-w /usr/local /usr/local/bin /usr/local/lib
           sudo install -o root -g root -m 0755 "$(readlink -f "$(command -v node)")" /usr/local/bin/node
+          sudo find /etc/skel -mindepth 1 -maxdepth 1 -type d -exec rm -r {} +
           sudo env "PATH=$PATH" OKALA_DISPOSABLE=1 bash test/isolation/run.sh
 
   # Builds the official image and starts it, on each architecture it is published
@@ -227,15 +247,3 @@ jobs:
             docker buildx imagetools create --tag "$image:$VERSION" "$image:$VERSION-amd64" "$image:$VERSION-arm64"
           fi
           docker buildx imagetools create --tag "$image:latest" "$image:$VERSION"
-
-  changelog:
-    name: Changelog updated
-    if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'skip-changelog')
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Check CHANGELOG.md
-        run: scripts/check-changelog.sh "origin/${{ github.base_ref }}"
