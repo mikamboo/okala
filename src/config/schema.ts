@@ -31,7 +31,7 @@ export const configFileSchema = z
     owners: z.array(z.string().min(1)).min(1),
     base_branch: z.string().min(1).default("main"),
     queue_label: z.string().min(1).default(DEFAULT_QUEUE_LABEL),
-    orchestrator: z.enum(["claude-code", "hermes", "daemon"]).default("claude-code"),
+    orchestrator: z.enum(["claude-code", "daemon"]).default("claude-code"),
     schedule_every: z
       .string()
       .regex(/^\d+[mh]$/, "expected a duration such as 10m or 1h")

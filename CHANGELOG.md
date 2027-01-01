@@ -12,9 +12,12 @@ Every pull request that changes behaviour (`src/`, `agents/`, `templates/`, `INS
 ### Changed
 - **Start okala from the first screen:** the docs home page opens with the video and the commands to run, what you need, and why you can let okala merge, and the README shows them right after the introduction. The copy button of the docs leaves out the comments.
 - **`scripts/publish-video.sh`:** one command uploads a new version of the videos, checks that it plays and seeks, and points the docs at it.
-- **The presentation video shows how to start:** the four commands replace "still under construction", the live view is the current page of `okala watch --web`, and one voice reads the whole text. The video files are no longer in the repository (decision 053).
+- **The presentation video shows how to start:** the four commands replace "still under construction", the live view is the current page of `okala watch --web`, and one voice reads the whole text. The video files are no longer in the repository (decision 056).
 - **The documentation has a new address:** [okala-sdlc.vercel.app](https://okala-sdlc.vercel.app).
 - **A new roadmap after the prototype:** Docker install, evals with other models and harnesses, real use, then scale (decisions 049 to 052).
+
+### Removed
+- **`orchestrator: hermes`** in `.okala/config.yml`. `okala run` never worked with it. If your config names it, use `claude-code` or remove the line (decision 054).
 
 ### Fixed
 - **The docs said `concurrency` works on several jobs at the same time.** It limits how many are in progress; okala moves them one after the other.

@@ -1,0 +1,5 @@
+overrides:
+  # VitePress 1.6.4 asks for Vite ^5.4.14, and Vite 5 has no fixed version for
+  # GHSA-p4f5-76q4-ffq7 (critical) and GHSA-587h-7wmj-h5pm (high).
+  # Remove this line once a stable VitePress asks for a fixed Vite (issue #20).
+  "vitepress>vite": 6.4.6

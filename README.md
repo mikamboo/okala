@@ -44,7 +44,7 @@ Read it in [docs/](docs/README.md), or on the [docs site](https://okala-sdlc.ver
 
 ## Roadmap and changes
 
-- [Roadmap](docs/roadmap.md): phase 0 done (spike GO), phase 1 in progress.
+- [Roadmap](docs/roadmap.md): phases 0 and 1 done (spike, prototype), phase 2 in progress (Docker install).
 - [Design decisions](docs/decisions.md): why okala is built this way.
 - [Changelog](CHANGELOG.md).
 

@@ -62,6 +62,11 @@ surface_reviewers: { ui: { ux: haiku } }
     expect(() => parseConfig(`${minimal}\nmerge: { mode: yolo }`)).toThrow(/merge\.mode/);
   });
 
+  it("rejects a launcher okala does not have", () => {
+    expect(() => parseConfig(`${minimal}orchestrator: hermes\n`)).toThrow(/orchestrator/);
+    expect(parseConfig(`${minimal}orchestrator: daemon\n`).orchestrator).toBe("daemon");
+  });
+
   it("rejects an invalid schedule interval", () => {
     expect(() => parseConfig(`${minimal}\nschedule_every: often`)).toThrow(/schedule_every/);
   });

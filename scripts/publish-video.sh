@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publishes one version of the presentation videos (decision 053), then points the docs at it.
+# Publishes one version of the presentation videos (decision 056), then points the docs at it.
 # Usage: scripts/publish-video.sh <render-dir> <version>
 #   <render-dir> holds okala-{fr,en}-v<version>.mp4 and okala-horizontal{,-en}.vtt
 #   BLOB_READ_WRITE_TOKEN is read from the environment, or asked for.

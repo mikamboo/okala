@@ -4,7 +4,9 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 
 | # | Date | Decision | Status |
 |---|---|---|---|
-| 053 | 2026-12-31 | The videos of the docs site are in Vercel Blob, not in Git | Accepted |
+| 056 | 2026-12-31 | The videos of the docs site are in Vercel Blob, not in Git | Accepted |
+| 054 | 2026-12-31 | `hermes` leaves the config schema at once, without a notice | Accepted, supersedes 051 in part |
+| 053 | 2026-12-31 | VitePress runs on Vite 6.4.6, outside the range it asks for, until a stable VitePress asks for a fixed Vite | Accepted |
 | 052 | 2026-12-31 | The history of the jobs stays in files, with a permanent journal; agents keep no memory between jobs | Accepted |
 | 051 | 2026-12-31 | Evals come first, then another model behind Claude Code, then another harness; Hermes is dropped | Accepted, supersedes 008 in part |
 | 050 | 2026-12-31 | Docker is another way to install okala, not a new architecture | Accepted |
@@ -60,10 +62,29 @@ Short records of the decisions that shape okala, newest first. Each entry says w
 
 ---
 
-### 053 · Videos out of Git
+### 056 · Videos out of Git
 - **Decision:** the MP4 files are in a public Vercel Blob store, `okala-media`. Each version has its own name (`video/okala-en-v2.mp4`), never overwritten. Captions and preview images stay in `docs/public/video/`.
 - **Why:** each new version added about 14 MB to a history of 9.5 MB, for every clone. A new name avoids an old copy in a cache. Captions are text to review, and a browser wants them on the site's own address.
 - **Limits:** the free plan of Vercel allows 10 GB of transfer a month, about 1,400 full views; past it, the store is closed for 30 days and the page shows only the preview image. Cloudflare R2 is the way out if that happens. The videos already in the history stay there: rewriting it would break the clones and the tags.
+
+### 055 · One container, with the accounts in the image
+- **Decision:** the Docker install runs one container per set of volumes, and commands enter it with `exec`. The image holds the three accounts with fixed ids, and `okala install` runs at each start. Completes 050.
+- **Why:** the trial showed it ([report](https://github.com/mikamboo/okala/blob/main/spike/container/REPORT.md)). A lock names a process, which a second container cannot see: both would work on the same job. The homes are volumes, so their owners must be the same in the next image.
+- **Engines:** Docker is the reference, the one the documentation will describe. `wslc`, which WSL includes since version 3, is experimental: very recent, handy for development on Windows. Chosen by the owner on 2027-01-01.
+- **Cost:** no `docker run okala …` for each command, and no `no-new-privileges`, which stops sudo.
+- **Limit:** tried on WSL only, with one real job. macOS is still to try.
+
+### 054 · `hermes` leaves the config
+- **Decision:** `orchestrator: hermes` is refused when the config is read. It goes without the notice one version before that a removed key gets. `daemon` stays, for `okala serve`. Supersedes the last point of 051. Chosen by the owner on 2026-12-31.
+- **Why:** `okala run` always refused to start with this value, so no project can depend on it. Its message said "not available yet", for something that will not come.
+- **Cost:** a config that still names it is now refused by every command, `okala upgrade` included, which says which key to change.
+
+### 053 · A fixed Vite for the docs site
+- **Decision:** an override in `pnpm-workspace.yaml` gives VitePress 1.6.4 Vite 6.4.6 instead of Vite 5. It applies to VitePress only: Vitest keeps its own Vite.
+- **Why:** Vite 5 has no fixed version for a critical advisory (GHSA-p4f5-76q4-ffq7) and a high one (GHSA-587h-7wmj-h5pm), and the latest stable VitePress asks for `^5.4.14`. The published site is static files, so the risk was for a person who works on the docs.
+- **Why not VitePress 2:** it is still an alpha.
+- **Cost:** VitePress does not test this pair. `pnpm docs:dev` prints a warning about `/@localSearchIndex`; the search works.
+- **Revisit:** when a stable VitePress asks for a fixed Vite, remove the override.
 
 ### 052 · History in files, no memory
 - **Decision:** the history of the jobs stays in files. Phase 3 adds a permanent journal, one line per session: agent, harness, model, duration, cost, result. No database until runners on several machines need to share the jobs (phase 5); it would then sit behind `JobStore`. Agents keep no memory from one job to the next. Chosen by the owner on 2026-12-31.

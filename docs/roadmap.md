@@ -8,9 +8,9 @@ Legend: ✅ done · 🚧 in progress · ⏳ next · 💤 later
 
 Prove `claude -p` headless + background subagents + spine via sudo, on a Claude plan. **GO on 2026-12-08, 9/9 criteria** ([report](https://github.com/mikamboo/okala/blob/main/spike/REPORT.md)).
 
-## Phase 1: v0.1.0, the prototype 🚧 {#phase-1-v0-1-0-the-prototype}
+## Phase 1: v0.1.0, the prototype ✅ {#phase-1-v0-1-0-the-prototype}
 
-Goal: an issue labeled `okala` on `okala-sandbox` goes to a merged PR without help; a high-risk feature stops at G1 and G2.
+Goal: an issue labeled `okala` on `okala-sandbox` goes to a merged PR without help; a high-risk feature stops at G1 and G2. **Reached on 2026-12-28.** By 2026-12-29, okala had merged 11 jobs there: 10 low-risk ones without an approval (8 in one round, and one after okala asked for a detail missing from its issue), and a [high-risk one](https://github.com/mikamboo/okala-sandbox/issues/25) that stopped at G1 and G2 for an approval. They are small changes in a witness project: they do not replace the evals of [phase 3](#phase-3-evals-models-and-harnesses).
 
 | Lot | Scope | Status |
 |---|---|---|
@@ -23,9 +23,9 @@ Goal: an issue labeled `okala` on `okala-sandbox` goes to a merged PR without he
 | M2 | Manual test of the spine on `okala-sandbox` | ✅ |
 | 6 | Operations CLI: `init`, `auth`, `install`, `doctor`, `run`, `schedule`, `status`, `chat`. In four parts: token boundary ✅, accounts ✅ (`install`, `auth`, `doctor`), project ✅ (`init`, `labels`), execution ✅ (`run`, `schedule`, `status`, `chat`), then `passwordless` ✅ | ✅ |
 | 7 | Agents. In four parts: what the spine gives them ✅ (full text at G1/G2, diff, agents to launch, merge message), the 8 agents launched one by one by `okala run` ✅, `INSTALL.md` and a first real job on `okala-sandbox` ✅ (2026-12-27: issue to merge in 5 minutes, one round, $0.67), live view ✅ (`okala watch`, which replaces the dashboard: journal of the run ✅, terminal ✅, local page ✅; tried on WSL) | ✅ |
-| 8 | End-to-end on `okala-sandbox` ✅, [release management](#release-management) 🚧, release `v0.1.0` ✅ | 🚧 |
+| 8 | End-to-end on `okala-sandbox` ✅, [release management](#release-management) ✅, release `v0.1.0` ✅ | ✅ |
 
-### Release management 🚧 {#release-management}
+### Release management ✅ {#release-management}
 
 Goal: users take each new version without trouble. It comes before or with `v0.1.0`.
 
@@ -37,16 +37,16 @@ Goal: users take each new version without trouble. It comes before or with `v0.1
 | Publishing | Merging the release pull request publishes it: checks, tag, GitHub release with its notes and an archive ([how](https://github.com/mikamboo/okala/blob/main/RELEASING.md), decision 038). CI then stages it on npm, where a person approves it ✅ (decision 046) | ✅ |
 | Receiving a version | Users install a tag; `okala upgrade` takes the next one or goes back, and `doctor` tells when a newer release exists (decision 040) | ✅ |
 | Installing | `okala install` replaces `setup-users` ✅ (decision 042); one file to install, without a clone or a build ✅ (decision 043); one command from the download to a ready machine ✅ (decision 044); on npm since `v0.2.0`: `npx okala install` ✅ | ✅ |
-| Compatibility | Jobs in progress and configs from the previous version are tested against the new one; a removed key is announced one version before. Jobs carry a format and one unreadable job no longer stops the others ✅ (decision 037); the notice for a removed key comes with the first removal | 🚧 |
+| Compatibility | Jobs in progress and configs from the previous version are tested against the new one; a removed key is announced one version before. Jobs carry a format and one unreadable job no longer stops the others ✅ (decision 037); the notice for a removed key is a [rule of the releases](https://github.com/mikamboo/okala/blob/main/RELEASING.md#remove-a-config-key), for the first removal | ✅ |
 
-## Phase 2: Docker install ⏳ {#phase-2-docker-install}
+## Phase 2: Docker install 🚧 {#phase-2-docker-install}
 
-Goal: install okala anywhere, macOS included, without creating accounts on the machine. It is an alternative to the current install, which stays supported (decision 050).
+Goal: install okala anywhere, macOS included, without creating accounts on the machine. It is an alternative to the current install, which stays supported (decision 050). Docker is the reference engine; `wslc`, the one WSL includes, is experimental (decision 055). The user documentation comes with the official image.
 
 | Lot | Scope | Status |
 |---|---|---|
-| 1 | Trial: the whole of okala in one container, with its three OS users and its sudo rules | ⏳ |
-| 2 | Official image, which each project extends with its own tools | 💤 |
+| 1 | Trial: the whole of okala in one container, with its three OS users and its sudo rules. A real issue went to its merge there ([report](https://github.com/mikamboo/okala/blob/main/spike/container/REPORT.md)) | ✅ |
+| 2 | Official image, which each project extends with its own tools | ⏳ |
 | 3 | A schedule without systemd | 💤 |
 | 4 | Volumes for the tokens and the jobs, upgrade, `doctor` | 💤 |
 | 5 | `okala run --web`: the run and its page in one command, with the page reachable from the host | 💤 |
