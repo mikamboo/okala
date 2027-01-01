@@ -1,6 +1,6 @@
 {
   "name": "okala",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Agentic SDLC factory: GitHub issues in, merged pull requests out. Claude Code orchestrates, a deterministic spine enforces the workflow.",
   "license": "MIT",
   "private": true,

@@ -1,10 +1,10 @@
 {
   "format": 1,
-  "okala": "0.2.0",
-  "id": "issue-7",
-  "issue": 7,
-  "kind": "docs",
-  "stage": "review",
+  "okala": "0.4.0",
+  "id": "issue-8",
+  "issue": 8,
+  "kind": "feature",
+  "stage": "approve",
   "round": 1,
   "routing": {
     "risk": "high",
@@ -24,7 +24,7 @@
   "gatedSha": "0123456789abcdef0123456789abcdef01234567",
   "costUsd": 0.42,
   "createdAt": "2026-12-27T10:00:00.000Z",
-  "updatedAt": "2026-12-27T10:05:00.000Z",
+  "updatedAt": "2026-12-27T10:06:00.000Z",
   "history": [
     {
       "from": "intake",
@@ -50,6 +50,11 @@
       "from": "gate",
       "to": "review",
       "at": "2026-12-27T10:05:00.000Z"
+    },
+    {
+      "from": "review",
+      "to": "approve",
+      "at": "2026-12-27T10:06:00.000Z"
     }
   ]
 }
