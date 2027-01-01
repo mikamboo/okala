@@ -6,6 +6,7 @@
  */
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
+import { isIP } from "node:net";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Option, type Command } from "commander";
@@ -43,6 +44,12 @@ export function portNumber(text: string): number {
   const port = /^\d{4,5}$/.test(text) ? Number(text) : NaN;
   if (!(port >= 1024 && port <= 65535)) throw new UsageError(`${text}: a port is a number from 1024 to 65535`);
   return port;
+}
+
+/** An address, not a name: what a name leads to can change. */
+export function listenAddress(text: string): string {
+  if (isIP(text) === 0) throw new UsageError(`${text}: --host takes an IP address, such as 0.0.0.0 in a container`);
+  return text;
 }
 
 const currentUid = (): number | undefined => process.getuid?.();
@@ -236,11 +243,13 @@ export function registerOpsCommands(program: Command, io: JobIo, version: string
   inRepo(program.command("watch").description("watch okala run live: jobs, agents at work, costs, and what waits for you; changes nothing"))
     .option("--web", "show it on a page of this machine, and print its link")
     .option("--port <n>", "port of the page (default: a free one)", portNumber)
-    .action(async (options: { repo?: string; web?: boolean; port?: number }) => {
+    .option("--host <address>", "address the page listens on, for a container (default: 127.0.0.1)", listenAddress)
+    .action(async (options: { repo?: string; web?: boolean; port?: number; host?: string }) => {
       if (options.port !== undefined && options.web !== true) throw new UsageError("--port goes with --web");
+      if (options.host !== undefined && (options.web !== true || options.port === undefined)) throw new UsageError("--host goes with --web and --port: the link names the port, so it must be the one the container publishes");
       const registered = await registeredRepo(options.repo);
       const name = `${registered.owner}/${registered.repo}`;
-      const code = await watch({ repo: name, ...agentCall(sessionWords("watch", registered)), ...(options.web === true ? { web: { port: options.port ?? 0 } } : {}) });
+      const code = await watch({ repo: name, ...agentCall(sessionWords("watch", registered)), ...(options.web === true ? { web: { port: options.port ?? 0, ...(options.host === undefined ? {} : { host: options.host }) } } : {}) });
       if (code !== 0) io.setExitCode(code);
     });
 

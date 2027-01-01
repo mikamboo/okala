@@ -41,7 +41,7 @@ okala runs autonomous agents on your code with write access to your repository. 
 
 `okala watch --web` serves a read-only page to your browser. Other programs, and any web page open in that browser, can reach the same port. *(core)*
 
-- It listens on `127.0.0.1` only, for as long as the command runs, in your account.
+- It listens on `127.0.0.1` only, for as long as the command runs, in your account. `--host` changes that, for a container: whoever reaches the port still needs the link, but the page travels unencrypted. Publish the port on `127.0.0.1` only.
 - The link holds a random token, new each time. Without it the server answers nothing. Another user of the machine who gets the link can read the page.
 - A request that names another host is refused, so a site that points its own name at your machine learns nothing.
 - The page loads nothing from outside, and the browser is told to refuse it. Text from issues and agents goes in as text, never as HTML. Links to GitHub are built from the registered repository and numbers.
