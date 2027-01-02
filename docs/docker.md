@@ -60,13 +60,6 @@ For a shell in your okala, type `docker compose exec okala bash`. `docker run �
 - a Claude plan;
 - a **sandbox** GitHub repository (here `your-name/your-project`), cloned on your machine. okala is still young: do not start with a project that matters.
 
-| | With Docker | [Normal install](getting-started.md) |
-|---|---|---|
-| You need | Docker | Linux or WSL with `sudo`, git, Node.js |
-| On your machine | a container and three volumes | three users, sudo rules, the program |
-| `okala run` on a schedule | not yet | `sudo okala schedule` |
-| Upgrade | a new image | `okala upgrade` |
-
 ```text
 ghcr.io/mikamboo/okala            container                  volumes
   Debian, Node.js, git, sudo  ─▶    okala install         ─▶   okala_spine  /home/okala
