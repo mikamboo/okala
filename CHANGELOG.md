@@ -7,6 +7,7 @@ Every pull request that changes behaviour (`src/`, `agents/`, `templates/`, `INS
 ## [Unreleased]
 
 ### Changed
+- **The docs site names the link to the repository:** "Star on GitHub" stands next to the icon.
 - **The Docker page opens with a quick start:** the commands to copy, in four steps, from the download of `compose.yaml` to the first run.
 
 ### Fixed
