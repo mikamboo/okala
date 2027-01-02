@@ -6,6 +6,9 @@ Every pull request that changes behaviour (`src/`, `agents/`, `templates/`, `INS
 
 ## [Unreleased]
 
+### Fixed
+- **A Docker container started without a repository** now says to set `OKALA_REPO`. It used to ask for `--repo`, which nobody types there.
+
 ## [0.4.0] - 2027-01-01
 
 ### What to do
