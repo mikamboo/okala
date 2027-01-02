@@ -10,7 +10,7 @@ import { registerOpsCommands } from "../../src/cli/ops.js";
 const read = (path: string): string => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
 const PAGES = ["docs/docker.md", "docs/fr/docker.md"];
-const SECTIONS = ["start", "tokens", "project", "run", "tools", "repositories", "upgrade", "limits", "remove"];
+const SECTIONS = ["quick-start", "start", "tokens", "project", "run", "tools", "repositories", "upgrade", "limits", "remove"];
 
 const blocks = (text: string, language: string): string[] =>
   [...text.matchAll(/^```(\w*)\n([\s\S]*?)^```$/gm)].filter(([, found]) => found === language).map(([, , block = ""]) => block);

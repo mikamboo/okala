@@ -2,18 +2,63 @@
 
 okala in one container: one `compose.yaml`, two tokens, no account created on your machine. The image `ghcr.io/mikamboo/okala` is published with each release, from `v0.4.0`.
 
+<div class="start-hero">
+
+## Quick start {#quick-start}
+
+**1. Start okala.** Replace `your-name/your-project` with your repository.
+
+```bash
+mkdir ~/okala-docker && cd ~/okala-docker
+curl -fsSLO \
+  https://raw.githubusercontent.com/mikamboo/okala/main/docker/compose.yaml
+echo "OKALA_REPO=your-name/your-project" > .env
+docker compose up --detach --wait
+```
+
+**2. Connect GitHub and Claude.** One command at a time: they ask you for a [GitHub token](github-token.md), then give you the Claude token to paste.
+
+```bash
+docker compose exec okala okala auth github
+docker compose exec okala sudo -iu okala-agent claude setup-token
+docker compose exec okala okala auth claude
+docker compose exec okala okala labels
+```
+
+**3. Prepare your project,** in your clone. Check that `.okala/checks.sh` runs your tests ([why](#project)), then commit the files and merge them into `main`.
+
+```bash
+cd ~/your-project
+docker run --rm --user "$(id -u):$(id -g)" --volume "$PWD:/project" \
+  --workdir /project --entrypoint node ghcr.io/mikamboo/okala \
+  /opt/okala/dist/cli/index.js init
+```
+
+**4. Label an issue `okala`,** and turn it into a pull request.
+
+```bash
+cd ~/okala-docker
+docker compose exec okala okala doctor
+docker compose exec okala okala run
+```
+
+**Watch it live,** from a second terminal in `~/okala-docker`, and open the link it prints.
+
+```bash
+docker compose exec okala okala watch --web --port 48080 --host 0.0.0.0
+```
+
+</div>
+
+::: tip Always go through `docker compose`
+For a shell in your okala, type `docker compose exec okala bash`. `docker run … bash` starts another, empty container, which stops because no repository is named.
+:::
+
 **You need:**
 
-- Docker with Compose, and the port `48080` free;
+- Docker with Compose, `curl`, and the port `48080` free;
 - a Claude plan;
 - a **sandbox** GitHub repository (here `your-name/your-project`), cloned on your machine. okala is still young: do not start with a project that matters.
-
-| | With Docker | [Normal install](getting-started.md) |
-|---|---|---|
-| You need | Docker | Linux or WSL with `sudo`, git, Node.js |
-| On your machine | a container and three volumes | three users, sudo rules, the program |
-| `okala run` on a schedule | not yet | `sudo okala schedule` |
-| Upgrade | a new image | `okala upgrade` |
 
 ```text
 ghcr.io/mikamboo/okala            container                  volumes
@@ -27,7 +72,7 @@ The image holds no Claude Code: the container downloads it from Anthropic at its
 
 ## Start the container {#start}
 
-In a new folder, outside your project, save this as `compose.yaml`:
+The quick start downloads `compose.yaml` into a new folder, outside your project. You can also save it yourself:
 
 ```yaml
 # okala in one container. In .env, next to this file: OKALA_REPO=your-name/your-project

@@ -9,3 +9,21 @@
   margin: 24px 0;
   border-radius: 12px;
 }
+
+/* The icon of the repository alone is easy to miss: a few words say what it is. */
+.VPSocialLink[href="https://github.com/mikamboo/okala"] {
+  width: auto;
+  gap: 6px;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.VPSocialLink[href="https://github.com/mikamboo/okala"]::after {
+  content: "Star on GitHub";
+  white-space: nowrap;
+}
+
+:root:lang(fr) .VPSocialLink[href="https://github.com/mikamboo/okala"]::after {
+  content: "Étoile sur GitHub";
+}
