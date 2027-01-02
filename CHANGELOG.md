@@ -6,6 +6,9 @@ Every pull request that changes behaviour (`src/`, `agents/`, `templates/`, `INS
 
 ## [Unreleased]
 
+### Changed
+- **The Docker page opens with a quick start:** the commands to copy, in four steps, from the download of `compose.yaml` to the first run.
+
 ## [0.4.0] - 2027-01-01
 
 ### What to do

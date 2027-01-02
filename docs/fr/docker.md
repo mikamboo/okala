@@ -2,9 +2,61 @@
 
 okala dans un seul conteneur : un `compose.yaml`, deux tokens, aucun compte créé sur ta machine. L'image `ghcr.io/mikamboo/okala` est publiée à chaque version, à partir de `v0.4.0`.
 
+<div class="start-hero">
+
+## Démarrage rapide {#quick-start}
+
+**1. Démarre okala.** Remplace `your-name/your-project` par ton dépôt.
+
+```bash
+mkdir ~/okala-docker && cd ~/okala-docker
+curl -fsSLO \
+  https://raw.githubusercontent.com/mikamboo/okala/main/docker/compose.yaml
+echo "OKALA_REPO=your-name/your-project" > .env
+docker compose up --detach --wait
+```
+
+**2. Connecte GitHub et Claude.** Une commande à la fois : elles te demandent un [token GitHub](github-token.md), puis te donnent le token Claude à coller.
+
+```bash
+docker compose exec okala okala auth github
+docker compose exec okala sudo -iu okala-agent claude setup-token
+docker compose exec okala okala auth claude
+docker compose exec okala okala labels
+```
+
+**3. Prépare ton projet,** dans ton clone. Vérifie que `.okala/checks.sh` lance tes tests ([pourquoi](#project)), puis valide les fichiers et fusionne-les dans `main`.
+
+```bash
+cd ~/your-project
+docker run --rm --user "$(id -u):$(id -g)" --volume "$PWD:/project" \
+  --workdir /project --entrypoint node ghcr.io/mikamboo/okala \
+  /opt/okala/dist/cli/index.js init
+```
+
+**4. Ajoute le label `okala` à une issue,** et transforme-la en pull request.
+
+```bash
+cd ~/okala-docker
+docker compose exec okala okala doctor
+docker compose exec okala okala run
+```
+
+**Suis-le en direct,** depuis un second terminal dans `~/okala-docker`, et ouvre le lien affiché.
+
+```bash
+docker compose exec okala okala watch --web --port 48080 --host 0.0.0.0
+```
+
+</div>
+
+::: tip Passe toujours par `docker compose`
+Pour un shell dans ton okala, tape `docker compose exec okala bash`. `docker run … bash` démarre un autre conteneur, vide, qui s'arrête faute de dépôt nommé.
+:::
+
 **Il te faut :**
 
-- Docker avec Compose, et le port `48080` libre ;
+- Docker avec Compose, `curl`, et le port `48080` libre ;
 - un abonnement Claude ;
 - un dépôt GitHub **bac à sable** (ici `your-name/your-project`), cloné sur ta machine. okala est encore jeune : ne commence pas par un projet qui compte.
 
@@ -27,7 +79,7 @@ L'image ne contient pas Claude Code : le conteneur le télécharge chez Anthropi
 
 ## Démarrer le conteneur {#start}
 
-Dans un nouveau dossier, en dehors de ton projet, enregistre ceci sous le nom `compose.yaml` :
+Le démarrage rapide télécharge `compose.yaml` dans un nouveau dossier, en dehors de ton projet. Tu peux aussi l'enregistrer toi-même :
 
 ```yaml
 # okala in one container. In .env, next to this file: OKALA_REPO=your-name/your-project
