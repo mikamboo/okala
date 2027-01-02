@@ -12,7 +12,7 @@ import { parseRegistry, readRegistry, type RegisteredRepo } from "../io/installe
 import type { Call } from "../io/frame.js";
 import { plain } from "../core/activity.js";
 import { configAnswer, type AdminRequest } from "./admin.js";
-import { readBuild, shortCommit, versionOf } from "./build.js";
+import { channelOf, readBuild, shortCommit, versionOf } from "./build.js";
 import { copyPackage } from "./package-copy.js";
 import { runningPrograms } from "./processes.js";
 import { messageOf } from "./report.js";
@@ -197,7 +197,11 @@ async function updateRegistry(system: System, options: InstallOptions): Promise<
   } else if (options.baseBranch !== undefined) {
     throw new SetupError("--base-branch needs --repo");
   }
-  if (repos.length === 0) throw new SetupError("name the repository okala works on: --repo owner/repo");
+  if (repos.length === 0) {
+    // In the Docker image, the entrypoint passes the repository from OKALA_REPO: nobody types --repo there.
+    const how = channelOf(options.source) === "docker" ? "set OKALA_REPO=owner/repo (in .env next to compose.yaml, or with docker run -e)" : "--repo owner/repo";
+    throw new SetupError(`name the repository okala works on: ${how}`);
+  }
   repos.sort((a, b) => (`${a.owner}/${a.repo}` < `${b.owner}/${b.repo}` ? -1 : 1));
   const content = `${JSON.stringify({ repos: repos.map((r) => ({ owner: r.owner, repo: r.repo, base_branch: r.baseBranch })) }, null, 2)}\n`;
   parseRegistry(content, REGISTRY_PATH);

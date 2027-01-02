@@ -101,6 +101,13 @@ describe("installOkala", () => {
     expect(machine.users.size).toBe(0);
   });
 
+  it("names OKALA_REPO when okala came with its Docker image, where --repo is not typed", async () => {
+    const manifest = JSON.parse(await readFile(join(source, "package.json"), "utf8")) as object;
+    await writeFile(join(source, "package.json"), JSON.stringify({ ...manifest, okala: { channel: "docker" } }));
+    await expect(setup()).rejects.toThrow(/OKALA_REPO=owner\/repo/);
+    expect(machine.users.size).toBe(0);
+  });
+
   it("repairs a home that is open or gone", async () => {
     await setup({ repo: "o/r" });
     await chmod(at("home/okala"), 0o755);
